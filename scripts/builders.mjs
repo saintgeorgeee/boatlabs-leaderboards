@@ -205,11 +205,15 @@ export function renderMostPlayedTracks(data) {
 </main><script>
 const list=[...document.querySelectorAll("#rows .row")];
 const index=list.map(row=>row.querySelector(".name").textContent.toLowerCase());
-document.getElementById("search").addEventListener("input",event=>{
- const q=event.target.value.trim().toLowerCase();let found=false;
+const search=document.getElementById("search");
+function filterTracks(){
+ const q=search.value.trim().toLowerCase();let found=false;
  list.forEach((row,i)=>{row.hidden=!index[i].includes(q);found ||= !row.hidden});
  document.getElementById("empty").hidden=found;
-});
+}
+search.addEventListener("input",filterTracks);
+search.value=new URLSearchParams(location.search).get("search") ?? "";
+filterTracks();
 </script></body></html>`;
 }
 
