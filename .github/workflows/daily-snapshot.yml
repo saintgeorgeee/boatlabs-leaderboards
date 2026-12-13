@@ -1,6 +1,8 @@
 name: Update BoatLabs leaderboards
 
 on:
+  push:
+    branches: [main]
   workflow_dispatch:
     inputs:
       refresh_data:
@@ -25,6 +27,9 @@ concurrency:
 jobs:
   build-and-deploy:
     runs-on: ubuntu-latest
+    env:
+      SEARCH_CONSOLE_TOKEN: ${{ vars.SEARCH_CONSOLE_TOKEN }}
+      BING_TOKEN: ${{ vars.BING_TOKEN }}
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
@@ -40,9 +45,9 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
           NAMES_ONLY: ${{ github.event.schedule == '17 */3 * * *' }}
-          CACHE_ONLY: ${{ github.event_name == 'workflow_dispatch' && inputs.refresh_data == false }}
+          CACHE_ONLY: ${{ github.event_name == 'push' || (github.event_name == 'workflow_dispatch' && inputs.refresh_data == false) }}
         run: |
-          run_ids="$(gh api "repos/${GITHUB_REPOSITORY}/actions/workflows/daily-snapshot.yml/runs?status=success&per_page=30" --jq '.workflow_runs[].id')"
+          run_ids="$(gh api "repos/${GITHUB_REPOSITORY}/actions/workflows/daily-snapshot.yml/runs?status=success&per_page=100" --jq '.workflow_runs[].id')"
           artifact_url=""
           for run_id in ${run_ids}; do
             artifact_url="$(gh api "repos/${GITHUB_REPOSITORY}/actions/runs/${run_id}/artifacts?name=github-pages" --jq '.artifacts[] | select(.expired == false) | .archive_download_url' | head -n 1)"
@@ -56,28 +61,29 @@ jobs:
             exit 0
           fi
           curl --fail --location --silent --show-error -H "Authorization: Bearer ${GH_TOKEN}" "${artifact_url}" -o previous-pages.zip
-          if [ "$NAMES_ONLY" = true ] || [ "$CACHE_ONLY" = true ]; then
-            unzip -p previous-pages.zip artifact.tar | tar --extract --no-same-owner ./.leaderboard-cache.json ./tt/index.html
-          else
-            unzip -p previous-pages.zip artifact.tar | tar --extract --no-same-owner ./.leaderboard-cache.json
-          fi
+          unzip -p previous-pages.zip artifact.tar | tar --extract --no-same-owner ./.leaderboard-cache.json
       - name: Build daily snapshot
         if: ${{ github.event.schedule == '30 22 * * *' || (github.event_name == 'workflow_dispatch' && inputs.refresh_data != false) }}
         run: npm run build
       - name: Rebuild from cache
-        if: ${{ github.event.schedule == '17 */3 * * *' || (github.event_name == 'workflow_dispatch' && inputs.refresh_data == false) }}
+        if: ${{ github.event.schedule == '17 */3 * * *' || (github.event_name == 'push' || (github.event_name == 'workflow_dispatch' && inputs.refresh_data == false)) }}
         env:
           REFRESH_BUILDER_NAMES: ${{ (github.event.schedule == '17 */3 * * *') && '1' || '0' }}
-        run: node scripts/rebuild-from-cache.mjs tt/index.html
+        run: node scripts/rebuild-from-cache.mjs
       - name: Check whether there is a new snapshot
         id: snapshot
         run: |
           if test -f site/index.html; then echo "publish=true" >> "$GITHUB_OUTPUT"; fi
+      - name: Test desktop, mobile and no-script views before publishing code changes
+        if: github.event_name == 'push' && steps.snapshot.outputs.publish == 'true'
+        run: |
+          python -m pip install playwright==1.51.0
+          python scripts/browser-test.py
       - uses: actions/upload-pages-artifact@v3
         if: steps.snapshot.outputs.publish == 'true'
         with:
           path: ./site
-          retention-days: 3
+          retention-days: 14
       - id: deployment
         if: steps.snapshot.outputs.publish == 'true'
         uses: actions/deploy-pages@v4

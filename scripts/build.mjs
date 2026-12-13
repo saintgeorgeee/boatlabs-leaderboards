@@ -1,8 +1,7 @@
-import { mkdir, readFile, writeFile } from "node:fs/promises";
-import { renderSite } from "./site-template.mjs";
-import { renderHomePage } from "./home-template.mjs";
+import { readFile } from "node:fs/promises";
+import { publish } from "./publish.mjs";
 import { PERFORMANCE_POINTS } from "./performance-weighting.mjs";
-import { collectBuilders, writeBuilderPages } from "./builders.mjs";
+import { collectBuilders } from "./builders.mjs";
 
 const API = "https://api.boatlabs.net/v1/timingsystems";
 const CONCURRENCY = 3;
@@ -20,7 +19,7 @@ async function requestJson(url) {
   } finally { clearTimeout(timeout); }
 }
 
-async function loadCache() { try { return JSON.parse(await readFile(CACHE_FILE, "utf8")); } catch { return null; } }
+async function loadCache() { try { return JSON.parse(await readFile(CACHE_FILE, "utf8")); } catch (error) { if (error.code === "ENOENT") return null; throw error; } }
 
 function formatTime(milliseconds) {
   const total = Number(milliseconds);
@@ -34,17 +33,9 @@ function formatTime(milliseconds) {
 function finishCount(track) { const value = Number(track.total_finishes ?? track.totalFinishes); return Number.isFinite(value) ? value : null; }
 function rescore(placements) { return placements.map((placement) => ({ ...placement, basePoints: PERFORMANCE_POINTS[placement.position - 1], points: PERFORMANCE_POINTS[placement.position - 1] })); }
 
-async function writeSite(snapshot, cache) {
-  await mkdir("site/wr", { recursive: true }); await mkdir("site/tt", { recursive: true });
-  await writeFile("site/index.html", renderHomePage(snapshot, cache.builders));
-  await writeBuilderPages(cache.builders);
-  await writeFile("site/wr/index.html", renderSite(snapshot, "wr"));
-  await writeFile("site/tt/index.html", renderSite(snapshot, "performance"));
-  await writeFile(`site/${CACHE_FILE}`, JSON.stringify(cache)); await writeFile("site/.nojekyll", "");
-}
-
 const catalog = await requestJson(`${API}/getTracks`);
 const tracks = (Array.isArray(catalog) ? catalog : catalog.tracks || []).filter((track) => track && track.open !== false && track.command_name);
+if (!tracks.length) throw Error("No open tracks");
 const previous = await loadCache();
 const now = new Date();
 const previousFullScan = Date.parse(previous?.lastFullScan || "");
@@ -78,7 +69,9 @@ async function worker() {
       if (first?.name && first.time != null) winners.push({ ...trackData, player: first.name, time: formatTime(first.time), verified: Boolean(first.verified) });
       topList.forEach((entry, index) => {
         if (!entry?.name || entry.time == null) return;
-        performances.push({ ...trackData, player: entry.name, position: index + 1, basePoints: PERFORMANCE_POINTS[index], points: PERFORMANCE_POINTS[index], time: formatTime(entry.time), verified: Boolean(entry.verified) });
+        const uuid = String(entry.player_uuid ?? entry.uuid ?? "").replaceAll("-", "").toLowerCase();
+        const identity = /^[a-f0-9]{32}$/.test(uuid) && !/^0+$/.test(uuid) ? {uuid} : {};
+        performances.push({ ...trackData, ...identity, player: entry.name, position: index + 1, basePoints: PERFORMANCE_POINTS[index], points: PERFORMANCE_POINTS[index], time: formatTime(entry.time), verified: Boolean(entry.verified) });
       });
     } catch (error) { failures.push({ track: track.command_name, error: error.message }); }
   }
@@ -91,6 +84,7 @@ const snapshot = { fetchedAt: now.toISOString(), tracksScanned: tracks.length, r
 let builders = previous?.builders;
 try { builders = await collectBuilders(catalog, builders); }
 catch (error) { console.warn("Keeping previous builder snapshot:", error.message); }
-const cache = { version: 6, lastFullScan: fullScan ? snapshot.fetchedAt : previous.lastFullScan, trackFinishes: currentCounts, snapshot, builders };
-await writeSite(snapshot, cache);
+if (failures.length) throw Error(`Incomplete results: ${failures.length} failed; preserving published snapshot`);
+const cache = { ...previous, version: 7, lastFullScan: fullScan ? snapshot.fetchedAt : previous.lastFullScan, trackFinishes: currentCounts, snapshot, builders };
+await publish(cache);
 console.log(`${fullScan ? "Full" : "Incremental"} scan: ${targets.length} track details requested; ${winners.length} WRs and ${performances.length} placements from ${tracks.length} tracks; ${failures.length} failed.`);

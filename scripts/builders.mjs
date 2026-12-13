@@ -1,4 +1,3 @@
-import { mkdir, writeFile } from "node:fs/promises";
 import { leaderboardStyles } from "./site-template.mjs";
 
 const DAY = 86_400_000;
@@ -117,7 +116,7 @@ export function renderBuilderChoices(data) {
   if (!data?.tracks?.length) return "";
   return '<h2 class="group-title">Builders</h2><section class="choices">'+builderModes.map(mode=>{
     const rows = rankBuilders(data,mode).slice(0,3).map(p=>`<div class="preview-row"><span class="rank">${p.rank}</span>${builderAvatar(p,32,data.fetchedAt,true)}<span class="name" title="${escape(mode.single?p.best.track:p.name)}">${escape(p.name)}${mode.single?`<small style="display:block;overflow:hidden;text-overflow:ellipsis;color:var(--muted)">${escape(p.best.track)}</small>`:""}</span><strong>${hours(p.score)} h</strong></div>`).join("");
-    return `<a class="choice performance" href="./${mode.slug}/"><span class="tag">BUILDERS</span><h1>${mode.label}</h1><div class="preview">${rows}</div><span class="arrow">View full leaderboard →</span></a>`;
+    return `<a class="choice performance" href="./${mode.slug}/"><span class="tag">BUILDERS</span><h3>${mode.label}</h3><div class="preview">${rows}</div><span class="arrow">View full leaderboard →</span></a>`;
   }).join("")+'</section>'+trackRankingLink('./');
 }
 
@@ -133,7 +132,7 @@ export function renderBuilderPage(data, mode) {
   const details = builders.map(p=>`<template id="builder-${p.id}"><div class="detail-head">${avatar(p)}<div class="detail-title"><h3>${escape(p.name)}</h3><p>${single?"Most played track":`${p.tracks.length} ${p.tracks.length===1?"track":"tracks"} · ${hours(p.total)} h total${average?" · "+hours(p.score)+" h average":""}`}</p></div>
     <button class="close" type="button" aria-label="Close builder details">×</button></div>
     <div class="cards">${(single?[p.best]:[...p.tracks].sort(byPlaytime)).map(t=>
-      `<article class="card"><a class="track-link" href="https://boatlabs.net/tracks/${encodeURIComponent(t.command)}" target="_blank" rel="noopener noreferrer" title="${escape(t.track)}">${escape(t.track)}</a><div class="card-bottom">${t.difficulty?`<span class="badge ${difficultyClass(t.difficulty)}">${escape(t.difficulty)}</span>`:""}<span class="time">${hours(t.ms)} h</span></div></article>`).join("")}</div></template>`).join("");
+      `<article class="card"><a class="track-link" href="${t.path}" target="_blank" rel="noopener noreferrer" title="${escape(t.track)}">${escape(t.track)}</a><div class="card-bottom">${t.difficulty?`<span class="badge ${difficultyClass(t.difficulty)}">${escape(t.difficulty)}</span>`:""}<span class="time">${hours(t.ms)} h</span></div></article>`).join("")}</div></template>`).join("");
   return `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>BoatLabs Builders · ${mode.label}</title>
 <style>${leaderboardStyles}
 .list-head,.row{grid-template-columns:52px minmax(0,1fr) minmax(84px,auto)${single?"":" 70px"}}
@@ -144,11 +143,11 @@ export function renderBuilderPage(data, mode) {
 @media(max-width:620px){.list-head,.row{grid-template-columns:36px minmax(0,1fr) minmax(70px,auto)${single?"":" 49px"}}.site-nav a{padding:5px 6px}.top h1{font-size:12px}}
 @media(max-width:420px){.top{flex-wrap:wrap}.site-nav{margin-left:0}}
 </style></head><body><main class="shell">
-<header class="top"><a class="mark" href="../" aria-label="Home" style="text-decoration:none;flex:none">BL</a><div><div class="eyebrow">COMMUNITY TOOL · UNOFFICIAL</div><h1>BOATLABS BUILDERS</h1></div><nav class="site-nav" aria-label="Builder leaderboards">${builderModes.map(x=>`<a href="../${x.slug}/"${x===mode?' class="active" aria-current="page"':""}>${x.nav}</a>`).join("")}</nav><div class="meta"><strong>Snapshot · ${escape(data.fetchedAt.slice(0,10))}</strong><span>${data.tracks.length} tracks</span></div></header>
+<header class="top"><a class="mark" href="../" aria-label="Home" style="text-decoration:none;flex:none">BL</a><div><div class="eyebrow">COMMUNITY TOOL · UNOFFICIAL</div><h1>BUILDERS · ${mode.nav.toUpperCase()}</h1></div><nav class="site-nav" aria-label="Builder leaderboards">${builderModes.map(x=>`<a href="../${x.slug}/"${x===mode?' class="active" aria-current="page"':""}>${x.nav}</a>`).join("")}</nav><div class="meta"><strong>Snapshot · ${escape(data.fetchedAt.slice(0,10))}</strong><span>${data.tracks.length} tracks</span></div></header>
 <div class="tools"><input id="search" class="search" type="search" placeholder="Search builder or track" aria-label="Search builder or track" autocomplete="off"></div>
 ${average?`<section class="points-panel"><div class="tt-points-details"><strong>Only players with AT LEAST ${MIN_AVERAGE_TRACKS} tracks appear here</strong></div></section>`:""}
 <section id="layout" class="layout"><div class="panel"><div class="list-head"><span>RANK</span><span>PLAYER</span><span>${mode.column}</span>${single?"":"<span>TRACKS</span>"}</div><div id="rows">${rows}<p id="empty" class="empty" hidden>No matching builders or tracks.</p></div></div><aside id="detail" class="panel" aria-label="Builder tracks"><div class="detail-empty">Select a builder to see their tracks.</div></aside></section>
-<footer class="foot">Credits use the official BoatLabs track owner. ${single?"Only the most played track per builder counts.":average?"Average = total hours divided by tracks built.":"Ranked by total played time; displayed to the nearest hour."}</footer>
+<footer class="foot"><a href="../tracks/">Tracks</a> · Credits use the official BoatLabs track owner. ${single?"Only the most played track per builder counts.":average?"Average = total hours divided by tracks built.":"Ranked by total played time; displayed to the nearest hour."}</footer>
 ${trackRankingLink("../")}
 </main>${details}<script>
 const rows=document.getElementById("rows"),panel=document.getElementById("detail"),layout=document.getElementById("layout");
@@ -188,7 +187,7 @@ export function renderMostPlayedTracks(data) {
   const tracks = [...data.tracks].sort(byPlaytime);
   const rows = tracks.map((t,i)=>{
     const owner = t.owner ? data.profiles?.[t.owner]?.name : null;
-    return `<a class="row ${["podium-gold","podium-silver","podium-bronze"][i]||""}" href="https://boatlabs.net/tracks/${encodeURIComponent(t.command)}" target="_blank" rel="noopener noreferrer">
+    return `<a class="row ${["podium-gold","podium-silver","podium-bronze"][i]||""}" href="${t.path}" target="_blank" rel="noopener noreferrer">
       <span class="rank">#${i+1}</span><span class="name" title="${escape(t.track)}">${escape(t.track)}${owner?`<small class="secondary owner">${escape(owner)}</small>`:""}</span>
       <span class="track-difficulty">${t.difficulty?`<span class="badge ${difficultyClass(t.difficulty)}">${escape(t.difficulty)}</span>`:""}</span><span class="score">${hours(t.ms)}</span>
     </a>`;
@@ -215,14 +214,4 @@ search.addEventListener("input",filterTracks);
 search.value=new URLSearchParams(location.search).get("search") ?? "";
 filterTracks();
 </script></body></html>`;
-}
-
-export async function writeBuilderPages(data) {
-  if (!data?.tracks?.length) return;
-  await mkdir("site/tracks-most-played",{recursive:true});
-  await writeFile("site/tracks-most-played/index.html",renderMostPlayedTracks(data));
-  for (const mode of builderModes) {
-    await mkdir("site/"+mode.slug,{recursive:true});
-    await writeFile("site/"+mode.slug+"/index.html",renderBuilderPage(data,mode));
-  }
 }

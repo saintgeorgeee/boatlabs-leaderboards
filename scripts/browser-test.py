@@ -1,0 +1,50 @@
+from playwright.sync_api import sync_playwright
+from pathlib import Path
+import xml.etree.ElementTree as ET
+import shutil
+assert len(ET.parse('site/sitemap.xml').getroot())>10
+base="https://saintgeorgeee.github.io/boatlabs-leaderboards/"
+def route(r):
+ u=r.request.url.split('?')[0]
+ if not u.startswith(base):return r.abort()
+ file=Path('site')/u[len(base):]
+ if file.is_dir():file=file/'index.html'
+ r.fulfill(path=file)
+with sync_playwright() as pw:
+ b=pw.chromium.launch(executable_path=shutil.which('google-chrome'))
+ for width,js in [(375,True),(1366,True),(360,False),(1280,False)]:
+  p=b.new_page(viewport={"width":width,"height":800},java_script_enabled=js,user_agent="Mozilla/5.0" if js else "Googlebot")
+  p.set_default_timeout(9000)
+  errors=[]
+  p.on("pageerror",lambda e:errors.append(str(e)))
+  p.route('**/*',route)
+  for path in ['','wr/','tt/','builders-average/','builders-most-played/','builders-total/','tracks-most-played/?search=GlitchTM','about/','tracks/','players/',]:
+   p.goto(base+path,wait_until='domcontentloaded')
+   assert p.locator('h1').is_visible(),path
+   assert p.evaluate('document.documentElement.scrollWidth<=innerWidth'),path
+   rows=p.locator('#rows .row:visible')
+   if path in ['wr/','tt/'] or path.startswith('builders'):
+    assert rows.count()>0
+    if js:
+     if path=='tt/':
+      p.locator('#search').fill(rows.first.locator('.name').inner_text())
+      assert rows.count()>=1
+      p.locator('#shared').uncheck()
+     rows.first.click()
+     assert p.locator('#detail .card').count()
+     p.locator('#detail .close').click()
+     assert not p.locator('#detail .card').count()
+    elif path=='tt/':
+     rows.first.click()
+     assert '/players/' in p.url
+   if js and path.startswith('tracks-most'):
+    assert p.locator('#search').input_value()=='GlitchTM'
+    p.locator('#search').fill('')
+    assert rows.count()>0
+   if path in ['players/','tracks/']:
+    p.locator('tbody a').first.click()
+    assert p.locator('h1').is_visible()
+   assert not errors,errors
+  print(width,js,"OK")
+  p.close()
+ b.close()
