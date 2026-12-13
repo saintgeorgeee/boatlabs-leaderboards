@@ -28,7 +28,7 @@ jobs:
   build-and-deploy:
     runs-on: ubuntu-latest
     env:
-      SEARCH_CONSOLE_TOKEN: ${{ vars.SEARCH_CONSOLE_TOKEN }}
+      SEARCH_CONSOLE_TOKEN: ${{ vars.SEARCH_CONSOLE_TOKEN || 'Hx_uT7n7SgP-uQ6qhDVakA7wcZF6d1oP0D7WnpCmNXY' }}
       BING_TOKEN: ${{ vars.BING_TOKEN }}
     environment:
       name: github-pages
@@ -79,6 +79,10 @@ jobs:
         run: |
           python -m pip install playwright==1.51.0
           python scripts/browser-test.py
+      - name: Require Search Console verification in every homepage build
+        if: steps.snapshot.outputs.publish == 'true'
+        run: |
+          node -e 'const head = require("node:fs").readFileSync("site/index.html","utf8").split("</head>")[0]; require("node:assert")(head.includes(`<meta name="google-site-verification" content="${process.env.SEARCH_CONSOLE_TOKEN}">`))'
       - uses: actions/upload-pages-artifact@v3
         if: steps.snapshot.outputs.publish == 'true'
         with:
@@ -87,3 +91,24 @@ jobs:
       - id: deployment
         if: steps.snapshot.outputs.publish == 'true'
         uses: actions/deploy-pages@v4
+      - name: Verify the public homepage after code changes
+        if: github.event_name == 'push' && steps.snapshot.outputs.publish == 'true'
+        env:
+          PAGE_URL: ${{ steps.deployment.outputs.page_url }}
+        run: |
+          node --input-type=module <<'JS'
+          import {setTimeout as delay} from 'node:timers/promises';
+          const tag = `<meta name="google-site-verification" content="${process.env.SEARCH_CONSOLE_TOKEN}">`;
+          for (let i=0; i<6; i++) {
+            const url = new URL(process.env.PAGE_URL);
+            if (i) url.searchParams.set('check', process.env.GITHUB_RUN_ID + '-' + i);
+            const response = await fetch(url, {signal: AbortSignal.timeout(10000)});
+            const head = (await response.text()).split('</head>')[0];
+            if (response.ok && head.includes(tag)) {
+              console.log(response.status, response.url, 'HTML head:', tag);
+              process.exit(0);
+            }
+            await delay(5000);
+          }
+          throw Error('Verification meta tag missing from public homepage');
+          JS
