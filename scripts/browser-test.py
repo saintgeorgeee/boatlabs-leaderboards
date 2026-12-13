@@ -41,6 +41,22 @@ with sync_playwright() as pw:
     assert p.locator('#search').input_value()=='GlitchTM'
     p.locator('#search').fill('')
     assert rows.count()>0
+   if path=='players/':
+    if js:
+     p.locator('#member-filters select').select_option('Builder')
+     assert p.locator('tbody tr:visible').count()>0
+     p.locator('#member-filters input').fill('zzzzzzzzzzzzzzzzzzzzzz')
+     assert p.locator('#no-results').is_visible()
+     p.locator('#member-filters input').fill('')
+    for label in ['Builder','Racer & Builder','Racer']:
+     role=p.get_by_text(label,exact=True).and_(p.locator('small.role')).first
+     if not role.count():continue
+     url=role.locator('..').locator('a').get_attribute('href')
+     p.goto(base+url.removeprefix('/boatlabs-leaderboards/'),wait_until='domcontentloaded')
+     assert p.locator('.roles').inner_text().lower()==label.lower()
+     assert bool(p.locator('#built tbody tr').count())==('Builder' in label)
+     assert p.evaluate('document.documentElement.scrollWidth<=innerWidth')
+     p.goto(base+path,wait_until='domcontentloaded')
    if path in ['players/','tracks/']:
     p.locator('tbody a').first.click()
     assert p.locator('h1').is_visible()

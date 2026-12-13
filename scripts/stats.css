@@ -23,3 +23,17 @@ th{font-size:11px;text-transform:uppercase;letter-spacing:.04em;color:#9ca8b5}
 .scale span{background:#10151d;padding:8px;font-size:13px;border-radius:6px;color:#9ca8b5}
 b{color:#54dc96}
 @media(max-width:600px){td,th{padding:9px 5px}td{font-size:12px}th{font-size:10px}header .archive{gap:12px}img{width:48px;height:48px}}
+.role{display:block;color:#9ca8b5;font-weight:500}
+.roles{display:inline-block;color:#ffc85c;font-size:12px;text-transform:uppercase;letter-spacing:.08em}
+.facts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:12px 0}
+.facts div{background:#10151d;border:1px solid #242c37;border-radius:12px;padding:12px}
+.facts dt{color:#9ca8b5;font-size:12px}
+.facts dd{margin:3px 0 0;font-weight:750;font-size:21px;font-variant-numeric:tabular-nums}
+.facts small{display:block;font-size:12px;color:#9ca8b5}
+.ranks{font-size:14px}
+.ranks a{white-space:nowrap}
+@media(max-width:600px){.facts{gap:4px}.facts div{padding:9px 5px}.facts dd{font-size:clamp(13px,3.8vw,17px)}.facts dt,.role{font-size:11px}.ranks{font-size:12px}}
+#member-filters:not([hidden]){display:flex;gap:8px;margin:12px 0}
+#member-filters input,#member-filters select{color:inherit;background:#10151d;border:1px solid #354050;border-radius:9px;padding:10px;font-size:16px}
+#member-filters input{min-width:0;flex:1}
+#member-filters select{max-width:44%}

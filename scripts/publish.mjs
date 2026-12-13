@@ -1,3 +1,4 @@
+import { addBuilders, publishProfiles } from "./profiles.mjs";
 import { mkdir, writeFile, copyFile } from "node:fs/promises";
 import assert from "node:assert/strict";
 import { renderSite } from "./site-template.mjs";
@@ -9,7 +10,6 @@ import { escape as e, documentPage, root, origin, source, table, link } from "./
 const scale=PERFORMANCE_POINTS.map((v,i)=>`<span>P${i+1} <b>${v}</b></span>`).join("");
 const slug=s=>s.toLowerCase().replace(/[^a-z0-9_-]+/g,"-")||"unknown";
 const hours=ms=>ms==null?"—":(ms/3600000).toFixed(2);
-const rank=r=>r?"#"+r:"—";
 const alpha=(a,b)=>a.name.localeCompare(b.name);
 const group=(rows,key)=> {
   const groups=new Map();
@@ -45,7 +45,7 @@ export async function publish(cache){
   }
 
   const byTrack=group(s.performances,"commandName");
-  const tracks=new Map(b.tracks.map(t=>[t.command,{...t}]));
+  const tracks=new Map([...b.tracks,...(b.unmeasured||[])].map(t=>[t.command,{...t}]));
   for(const command of Object.keys(cache.trackFinishes)) {
     if(!tracks.has(command)) tracks.set(command,{command,track:command});
   }
@@ -118,7 +118,9 @@ export async function publish(cache){
     assert(r.player===w.player && r.time===w.time && r.verified===w.verified);
   }
   const directory=[...tracks.values()].sort(alpha);
-  const catalog={...b,tracks:b.tracks.map(t=>({...t,path:root+tracks.get(t.command).path}))};
+  const people=addBuilders(cache,tracks,players,activePaths,taken);
+  const ownerLink=t=>t.ownerPath?link(t.ownerPath,t.ownerName):"—";
+  const catalog={...b,ownerPaths:cache.builderPaths,tracks:b.tracks.map(t=>({...t,path:root+tracks.get(t.command).path}))};
   add("","Minecraft Ice Boat Racing","Compare BoatLabs world records, time trial points, track playtime and builders. Browse player profiles and individual track times.",{html:renderHomePage(s,b),type:"CollectionPage"});
   for(const [key,list,title,desc] of [
     ["wr",wr,"World record leaderboard","World records and verified wins by player"],
@@ -127,38 +129,13 @@ export async function publish(cache){
   for(const mode of builderModes) add(mode.slug+"/","Builders: "+mode.label,"BoatLabs builders ranked by "+mode.label.toLowerCase()+" across open tracks with recorded playtime.",{at:b.fetchedAt,html:renderBuilderPage(catalog,mode),type:"CollectionPage"});
   add("tracks-most-played/","Most played tracks","BoatLabs tracks ranked by hours played, with difficulty and builder credits.",{at:b.fetchedAt,html:renderMostPlayedTracks(catalog),type:"CollectionPage"});
 
-  add("players/","Ice boat racers","Find BoatLabs racers by Minecraft username, TT rank, points and world records.",{
-    type:"CollectionPage",body:`<p>${players.length} usernames in the current ${link("tt/","TT points")} standings. Ranks include ties.</p>`+
-    table(["Player","TT rank","Points","WRs"],players.sort(alpha).map(p=>[link(p.path,p.name),rank(p.tt),p.points,p.wins]))
-  });
+  publishProfiles(add,cache,people,tracks);
   const playerLink=name=>names.has(name)?link(names.get(name).path,name):e(name);
   add("tracks/","Ice boat tracks","Explore BoatLabs tracks by name, builder and current world record.",{
     type:"CollectionPage",body:`<p>${directory.length} tracks · ${link("tracks-most-played/","Sort by played hours")}</p>`+
-    table(["Track","Builder","WR holder","Time"],directory.map(t=>[link(t.path,t.name),e(t.ownerName||"—"),t.wr?playerLink(t.wr.player):"—",e(t.wr?.time||"—")]))
+    table(["Track","Builder","WR holder","Time"],directory.map(t=>[link(t.path,t.name),ownerLink(t),t.wr?playerLink(t.wr.player):"—",e(t.wr?.time||"—")]))
   });
 
-  const history=cache.playerHistory??={};
-  for(const p of players){
-    const log=history[p.path]??=[];
-    const stats=[day,p.tt,p.points,p.wr||null,p.wins,p.verified];
-    if(log.at(-1)?.[0]===day) log.pop();
-    log.push(stats);
-    const previous=log.at(-2);
-    const delta=previous?previous[1]-p.tt:0;
-    const desc=`As of ${day}, ${p.name} ranks #${p.tt} in BoatLabs time trials with ${p.points} TT points and holds ${p.wins} world record${p.wins===1?"":"s"} (${p.verified} verified).`;
-    const results=p.rows.sort((a,b)=>a.position-b.position||a.track.localeCompare(b.track)).map(r=>[
-      link(tracks.get(r.commandName).path,r.track),"P"+r.position,e(r.time)+(r.verified?' <b title="Verified">✓</b>':""),r.points
-    ]);
-    const trend=previous?`<h2>Recent snapshots</h2><p>TT rank since ${previous[0]}: ${delta>0?"up "+delta:delta<0?"down "+(-delta):"unchanged"}.</p>`+
-      table(["UTC day","TT rank","Points","WR rank","WRs"],log.slice(-30).reverse().map(([d,tt,pts,wr,w])=>[d,rank(tt),pts,rank(wr),w])):"";
-    add(p.path,p.name+" – Ice boat racing stats",desc,{
-      heading:p.name,parent:["players/","Players"],index:p.rows.length>=2||p.rows[0].position<=3,
-      entity:{"@type":"Thing",name:p.name,description:"Minecraft username in the BoatLabs time trial standings"},
-      body:`<img width="64" height="64" src="https://minotar.net/helm/${encodeURIComponent(p.name)}/64" alt="" onerror="this.onerror=null;this.src='https://mc-heads.net/avatar/${encodeURIComponent(p.name)}/64'">
-<p>${e(desc)}</p><p>${link("wr/","WR rank")} ${rank(p.wr)} · ${link("tt/","TT rank")} ${rank(p.tt)}</p>
-<h2>Top 20 finishes · ${p.rows.length}</h2>${table(["Track","Place","Time","TT pts"],results)}<p><b>✓</b> Verified by source flag</p>${trend}`
-    });
-  }
   for(const t of directory){
     const w=t.wr;
     const desc=`${t.name} (${t.difficulty}) on BoatLabs. ${w?`${w.player} holds the world record at ${w.time} as of ${day}.`:"No recorded top time in this snapshot."}`;
@@ -168,7 +145,7 @@ export async function publish(cache){
       heading:t.name,parent:["tracks/","Tracks"],index:!!w,
       entity:{"@type":"Thing",name:t.name,alternateName:t.command,url:official},
       body:`<p>${e(desc)}</p>
-<p>${t.name!==t.command?"Command: "+e(t.command)+" · ":""}Builder: ${e(t.ownerName||"Unavailable")} · ${link("tracks-most-played/","Played hours")}: ${hours(t.ms)}</p>
+<p>${t.name!==t.command?"Command: "+e(t.command)+" · ":""}Builder: ${ownerLink(t)} · ${link("tracks-most-played/","Played hours")}: ${hours(t.ms)} · Finishes: ${t.finishes?.toLocaleString("en-US")??"—"}</p>
 <p><a href="${official}">Original BoatLabs track ↗</a> · ${link("wr/","World records")} · ${link("tt/","TT points")}</p>
 ${times.length?"<h2>Time trial results · Top 20</h2>"+table(["Player","Place","Time","Verified","TT pts"],times):""}`
     });
@@ -179,6 +156,7 @@ ${times.length?"<h2>Time trial results · Top 20</h2>"+table(["Player","Place","
 <h2>World records</h2><p>The first entry on a BoatLabs track is its world record (WR) here. A verified WR is a first-place time with the source’s verified flag set. We do not judge runs. An unmarked time still counts. Times show seconds with milliseconds, with minutes before a colon for longer runs.</p>
 <h2>Time trial points</h2><p>We add points for each top 20 placement across open tracks. No difficulty or playtime multiplier applies. Results outside the top 20 are not available here.</p><div class="scale">${scale}</div>
 <p>Shared rank uses the last position in a tie: two racers tied for positions 4 and 5 both show #5. With sharing off, equal WR totals are ordered by verified wins, equal TT totals by wins, then by name. Home previews show list order.</p>
+<h2>Community profiles</h2><p>Racer means a current top 20 entry. Builder means a named owner of an open track. These are observed roles, not a complete membership roster. Profiles use matching UUIDs when available, otherwise a unique current username match (ignoring case). Name matches are not verified account links. We never infer co-builders. Finishes count completed runs, including repeat runs. A dash indicates missing or inapplicable data. Partial sums show how many tracks reported data; averages require full coverage.</p>
 <h2>Builder standings</h2><p>We credit the owner listed by BoatLabs, not every collaborator. Total hours sum all recorded playtime across their tracks. Average divides that total by track count (minimum three). Top track counts only their most played course. Ranking uses unrounded values.</p>
 <h2>Coverage and updates</h2><p>${s.records} WRs and ${s.placements} results across ${s.tracksScanned} open tracks. Source: <a href="${source}">BoatLabs</a>, via its public TimingSystems catalog and track leaderboards. Playtime snapshot: ${b.fetchedAt.slice(0,10)}. Tracks without recorded times contribute no driver results.</p>
 <p>The daily job checks new tracks and changes in finish counts. Missing counters, corrections, name changes and verification updates can lag until the next full scan (normally weekly). Last full scan: ${cache.lastFullScan?.slice(0,10)||"unknown"}. The snapshot date is not a record date.</p>
@@ -202,5 +180,5 @@ ${times.length?"<h2>Time trial results · Top 20</h2>"+table(["Player","Place","
   await writeFile("site/sitemap.xml",'<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">'+urls.join("\n")+"</urlset>");
   await writeFile("site/.leaderboard-cache.json",JSON.stringify(cache));
   await writeFile("site/.nojekyll","");
-  console.log(`${pageList.size} pages; ${urls.length} sitemap entries; ${players.length} players; ${directory.length} tracks.`);
+  console.log(`${pageList.size} pages; ${urls.length} sitemap entries; ${people.length} players; ${directory.length} tracks.`);
 }

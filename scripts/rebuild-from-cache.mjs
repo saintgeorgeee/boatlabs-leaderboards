@@ -16,7 +16,7 @@ if (process.env.REFRESH_BUILDERS === "1") {
     process.exit(0);
   }
   const {tracks,fetchedAt} = cache.builders;
-  const catalog = tracks.map(t=>({command_name:t.command,display_name:t.track,owner:t.owner,total_time_spent:t.ms,difficulty:t.difficulty}));
+  const catalog = [...tracks,...(cache.builders.unmeasured||[])].map(t=>({command_name:t.command,display_name:t.track,owner:t.owner,total_time_spent:t.ms,difficulty:t.difficulty}));
   const next = await collectBuilders(catalog, cache.builders, fetch, Date.now(), {missingOnly:true});
   if (JSON.stringify(next.profiles) === JSON.stringify(cache.builders.profiles) &&
       next.lookupAfter === (cache.builders.lookupAfter ?? 0)) {

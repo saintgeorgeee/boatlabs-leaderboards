@@ -17,16 +17,16 @@ export async function collectBuilders(catalog, previous = {}, fetcher = fetch, n
   const raw = Array.isArray(catalog) ? catalog : catalog?.tracks;
   if (!Array.isArray(raw) || !raw.length) throw new Error("Empty BoatLabs track catalog");
   const seen = new Set();
-  const tracks = [];
+  const tracks = [], unmeasured = [];
   for (const t of raw) {
     if (!t?.command_name || t.open === false || seen.has(t.command_name.toLowerCase())) continue;
     seen.add(t.command_name.toLowerCase());
     const owner = String(t.owner ?? "").replace(/-/g, "").toLowerCase();
-    if (!Number.isSafeInteger(t.total_time_spent) || t.total_time_spent < 0) continue;
-    tracks.push({owner:/^[a-f0-9]{32}$/.test(owner) && !/^0+$/.test(owner) ? owner : null, track:t.display_name || t.name || t.command_name, command:t.command_name, ms:t.total_time_spent, difficulty:t.difficulty || null});
+    const measured=Number.isSafeInteger(t.total_time_spent) && t.total_time_spent>=0;
+    (measured?tracks:unmeasured).push({owner:/^[a-f0-9]{32}$/.test(owner) && !/^0+$/.test(owner) ? owner : null, track:t.display_name || t.name || t.command_name, command:t.command_name, ms:measured?t.total_time_spent:null, difficulty:t.difficulty || null});
   }
   if (!tracks.length) throw new Error("No tracks with builder and played time");
-  const owners = [...new Set(tracks.map(t=>t.owner).filter(Boolean))];
+  const owners = [...new Set([...tracks,...unmeasured].map(t=>t.owner).filter(Boolean))];
   const profiles = Object.fromEntries(owners.map(id=>[id,previous.profiles?.[id] ?? null]));
   let lookupAfter = previous.lookupAfter ?? 0;
   const pending = lookupAfter > now ? [] : owners.filter(id=>!(profiles[id]?.retryAt > now) && (!missingOnly || !profiles[id]?.name))
@@ -68,7 +68,7 @@ export async function collectBuilders(catalog, previous = {}, fetcher = fetch, n
     }
   }));
   console.log(`Builders: ${tracks.length} tracks, ${owners.length} owners, ${owners.filter(id=>!profiles[id]?.name).length} unresolved names. Profile lookup responses: ${JSON.stringify(outcomes)}`);
-  return {fetchedAt:new Date(now).toISOString(), tracks, profiles, lookupAfter};
+  return {fetchedAt:new Date(now).toISOString(), tracks, unmeasured, profiles, lookupAfter};
 }
 
 export function rankBuilders(data, mode) {
@@ -129,7 +129,7 @@ export function renderBuilderPage(data, mode) {
   const podium = ["podium-gold","podium-silver","podium-bronze"];
   const rows = builders.map((p,i)=>`<button type="button" class="row ${podium[i]||""}" data-builder="${p.id}" aria-controls="detail" aria-expanded="false">
     <span class="rank">#${p.rank}</span><span class="who">${avatar(p)}<span class="name">${escape(p.name)}${single?`<small class="best-track" title="${escape(p.best.track)}">${escape(p.best.track)}</small>`:""}</span></span><span class="score">${scoreText(p.score)}</span>${single?"":`<span class="secondary">${p.tracks.length}</span>`}</button>`).join("");
-  const details = builders.map(p=>`<template id="builder-${p.id}"><div class="detail-head">${avatar(p)}<div class="detail-title"><h3>${escape(p.name)}</h3><p>${single?"Most played track":`${p.tracks.length} ${p.tracks.length===1?"track":"tracks"} · ${hours(p.total)} h total${average?" · "+hours(p.score)+" h average":""}`}</p></div>
+  const details = builders.map(p=>`<template id="builder-${p.id}"><div class="detail-head">${avatar(p)}<div class="detail-title"><h3>${data.ownerPaths?.[p.id]?`<a href="../${data.ownerPaths[p.id]}">${escape(p.name)} ↗</a>`:escape(p.name)}</h3><p>${single?"Most played track":`${p.tracks.length} ${p.tracks.length===1?"track":"tracks"} · ${hours(p.total)} h total${average?" · "+hours(p.score)+" h average":""}`}</p></div>
     <button class="close" type="button" aria-label="Close builder details">×</button></div>
     <div class="cards">${(single?[p.best]:[...p.tracks].sort(byPlaytime)).map(t=>
       `<article class="card"><a class="track-link" href="${t.path}" target="_blank" rel="noopener noreferrer" title="${escape(t.track)}">${escape(t.track)}</a><div class="card-bottom">${t.difficulty?`<span class="badge ${difficultyClass(t.difficulty)}">${escape(t.difficulty)}</span>`:""}<span class="time">${hours(t.ms)} h</span></div></article>`).join("")}</div></template>`).join("");
