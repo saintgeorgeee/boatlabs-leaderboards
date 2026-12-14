@@ -1,3 +1,4 @@
+import {homeButton} from "./html.mjs";
 import { leaderboardStyles } from "./site-template.mjs";
 
 const DAY = 86_400_000;
@@ -143,7 +144,7 @@ export function renderBuilderPage(data, mode) {
 @media(max-width:620px){.list-head,.row{grid-template-columns:36px minmax(0,1fr) minmax(70px,auto)${single?"":" 49px"}}.site-nav a{padding:5px 6px}.top h1{font-size:12px}}
 @media(max-width:420px){.top{flex-wrap:wrap}.site-nav{margin-left:0}}
 </style></head><body><main class="shell">
-<header class="top"><a class="mark" href="../" aria-label="Home" style="text-decoration:none;flex:none">BL</a><div><div class="eyebrow">COMMUNITY TOOL · UNOFFICIAL</div><h1>BUILDERS · ${mode.nav.toUpperCase()}</h1></div><nav class="site-nav" aria-label="Builder leaderboards">${builderModes.map(x=>`<a href="../${x.slug}/"${x===mode?' class="active" aria-current="page"':""}>${x.nav}</a>`).join("")}</nav><div class="meta"><strong>Snapshot · ${escape(data.fetchedAt.slice(0,10))}</strong><span>${data.tracks.length} tracks</span></div></header>
+<header class="top">${homeButton}<div><div class="eyebrow">COMMUNITY TOOL · UNOFFICIAL</div><h1>BUILDERS · ${mode.nav.toUpperCase()}</h1></div><nav class="site-nav" aria-label="Builder leaderboards">${builderModes.map(x=>`<a href="../${x.slug}/"${x===mode?' class="active" aria-current="page"':""}>${x.nav}</a>`).join("")}</nav><div class="meta"><strong>Snapshot · ${escape(data.fetchedAt.slice(0,10))}</strong><span>${data.tracks.length} tracks</span></div></header>
 <div class="tools"><input id="search" class="search" type="search" placeholder="Search builder or track" aria-label="Search builder or track" autocomplete="off"></div>
 ${average?`<section class="points-panel"><div class="tt-points-details"><strong>Only players with AT LEAST ${MIN_AVERAGE_TRACKS} tracks appear here</strong></div></section>`:""}
 <section id="layout" class="layout"><div class="panel"><div class="list-head"><span>RANK</span><span>PLAYER</span><span>${mode.column}</span>${single?"":"<span>TRACKS</span>"}</div><div id="rows">${rows}<p id="empty" class="empty" hidden>No matching builders or tracks.</p></div></div><aside id="detail" class="panel" aria-label="Builder tracks"><div class="detail-empty">Select a builder to see their tracks.</div></aside></section>
@@ -197,7 +198,7 @@ export function renderMostPlayedTracks(data) {
 .track-board{flex:1}[hidden]{display:none!important}.row,.list-head{grid-template-columns:56px minmax(0,1fr) 100px 112px}.row{text-decoration:none}.row:hover .name{text-decoration:underline}.score,.list-head>:last-child{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}.owner{display:block;overflow:hidden;text-overflow:ellipsis}.list-head>:last-child{letter-spacing:.06em}
 @media(max-width:620px){.row,.list-head{grid-template-columns:40px minmax(0,1fr) 65px 75px;gap:5px}.score{font-size:13px}.track-difficulty .badge{font-size:8px;padding:3px}.list-head{font-size:9px}}
 </style></head><body><main class="shell">
-<header class="top"><a class="mark" href="../" style="flex:none;text-decoration:none" aria-label="Home">BL</a><div><div class="eyebrow">COMMUNITY TOOL · UNOFFICIAL</div><h1>BOATLABS MOST PLAYED TRACKS</h1></div><div class="meta" style="margin-left:auto"><strong>${tracks.length} tracks</strong><span>Snapshot · ${escape(data.fetchedAt.slice(0,10))}</span></div></header>
+<header class="top">${homeButton}<div><div class="eyebrow">COMMUNITY TOOL · UNOFFICIAL</div><h1>BOATLABS MOST PLAYED TRACKS</h1></div><div class="meta" style="margin-left:auto"><strong>${tracks.length} tracks</strong><span>Snapshot · ${escape(data.fetchedAt.slice(0,10))}</span></div></header>
 <div class="tools"><input id="search" class="search" type="search" placeholder="Search track or builder" aria-label="Search track or builder" autocomplete="off"></div>
 <section class="panel track-board" aria-label="All tracks by playtime"><div class="list-head"><span>RANK</span><span>TRACK</span><span>DIFFICULTY</span><span>PLAYED HOURS</span></div><div id="rows">${rows}<p id="empty" class="empty" hidden>No matching tracks.</p></div></section>
 <footer class="foot">All open BoatLabs tracks with recorded playtime · Ranked by total hours played</footer>

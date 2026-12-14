@@ -21,6 +21,10 @@ with sync_playwright() as pw:
   for path in ['','wr/','tt/','builders-average/','builders-most-played/','builders-total/','tracks-most-played/?search=GlitchTM','about/','tracks/','players/',]:
    p.goto(base+path,wait_until='domcontentloaded')
    assert p.locator('h1').is_visible(),path
+   boat=p.locator('.mark .brand-boat')
+   assert boat.is_visible() and boat.get_attribute('src')==p.locator('link[rel="icon"]').get_attribute('href')
+   assert boat.evaluate('(img)=>img.decode().then(()=>img.naturalWidth===192 && img.clientWidth===img.clientHeight)'),path
+   if path: assert p.locator('a.mark').get_attribute('href')=='/boatlabs-leaderboards/'
    assert p.evaluate('document.documentElement.scrollWidth<=innerWidth'),path
    rows=p.locator('#rows .row:visible')
    if path in ['wr/','tt/'] or path.startswith('builders'):

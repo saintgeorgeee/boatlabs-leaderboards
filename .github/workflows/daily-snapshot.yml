@@ -156,7 +156,7 @@ jobs:
         if: github.event_name == 'push' && steps.snapshot.outputs.publish == 'true'
         run: |
           node --input-type=module <<'JS'
-          import {origin,root,iconFile,logoFile} from './scripts/html.mjs';
+          import {origin,root,iconFile} from './scripts/html.mjs';
           import {readFile} from 'node:fs/promises';
           import {createHash} from 'node:crypto';
           import assert from 'node:assert/strict';
@@ -164,7 +164,7 @@ jobs:
           const base=origin+root;
           const host=await fetch(origin+'/',{redirect:'manual'});
           console.log('Hostname root:',host.status,host.headers.get('location'),(await host.text()).match(/<title>(.*?)<\/title>/is)?.[1]?.slice(0,100));
-          for(const file of [iconFile,logoFile,'','wr/','players/']){
+          for(const file of [iconFile,'','wr/','players/','events/points/','builders-total/']){
             const asset=file.endsWith('.webp');
             const local=await readFile('site/'+file+(asset?'':'index.html'));
             for(let i=0;i<6;i++){

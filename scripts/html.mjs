@@ -1,11 +1,13 @@
 export const root = "/boatlabs-leaderboards/";
 export const origin = "https://saintgeorgeee.github.io";
-export const iconFile="boatlabs-favicon-192.webp";
-export const logoFile="boatlabs-logo-512.webp";
+export const iconFile="boatlabs-favicon-gold-192.webp";
+export const logoFile=iconFile;
 const home=origin+root;
+export const brandImage=`<img class="brand-boat" src="${home+iconFile}" width="38" height="38" alt="">`;
+export const homeButton=`<a class="mark" href="${root}" aria-label="Home">${brandImage}</a>`;
 const brand="BoatLabs Leaderboards";
 const website={"@type":"WebSite","@id":home+"#website",url:home,name:brand,inLanguage:"en",
-  image:{"@type":"ImageObject",url:home+logoFile,width:512,height:512,caption:brand+" logo"}};
+  image:{"@type":"ImageObject",url:home+logoFile,width:192,height:192,caption:brand+" logo"}};
 export const source = "https://boatlabs.net/tracks";
 export const escape = s => String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"})[c]);
 export const link = (path,label) => `<a href="${root}${path}">${escape(label)}</a>`;
@@ -32,7 +34,7 @@ ${verification}<link rel="canonical" href="${url}">
 <meta name="application-name" content="${brand}">
 <meta property="og:image" content="${home+logoFile}">
 <meta property="og:image:type" content="image/webp">
-<meta property="og:image:width" content="512"><meta property="og:image:height" content="512">
+<meta property="og:image:width" content="192"><meta property="og:image:height" content="192">
 <meta property="og:image:alt" content="${brand} logo">
 <meta name="twitter:card" content="summary"><meta name="twitter:image" content="${home+logoFile}">
 <meta name="twitter:image:alt" content="${brand} logo">
@@ -41,12 +43,12 @@ ${index?"":'<meta name="robots" content="noindex">'}
 <meta property="og:type" content="website"><meta property="og:site_name" content="BoatLabs Leaderboards">
 <meta property="og:title" content="${escape(name)}"><meta property="og:description" content="${escape(description)}"><meta property="og:url" content="${url}">
 <script type="application/ld+json">${JSON.stringify(schema).replace(/</g,"\\u003c")}</script>
-<style>.archive{display:flex;flex-wrap:wrap;justify-content:center;gap:21px;font-weight:700;font-size:14px;margin:14px 0}.archive a,.detail-title a{color:#ffc85c;text-decoration:none}a.row,a.mark{text-decoration:none}.row[hidden]{display:none!important}.mark{flex:none}</style>
+<style>.archive{display:flex;flex-wrap:wrap;justify-content:center;gap:21px;font-weight:700;font-size:14px;margin:14px 0}.archive a,.detail-title a{color:#ffc85c;text-decoration:none}a.row,a.mark{text-decoration:none}.row[hidden]{display:none!important}.mark{flex:none}.mark .brand-boat{display:block;width:100%;height:100%;object-fit:contain;float:none;margin:0;border-radius:20%}</style>
 <noscript><style>.tools,#detail{display:none!important}.layout{grid-template-columns:1fr!important;grid-template-rows:1fr!important}</style></noscript>`;
   if(html) return html.replace(/<title>.*?<\/title>|<meta name="description"[^>]*>/gi,"").replace("</head>",()=>tags+"</head>");
   return `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <link rel="stylesheet" href="${root}stats.css">${tags}</head><body>
-<header>${link("","BL")}${nav}</header><main>
+<header>${homeButton}${nav}</header><main>
 <nav class="crumb" aria-label="Breadcrumb">${crumbs.map(([p,n],i)=>i===crumbs.length-1?escape(n):link(p,n)).join(" / ")}</nav>
 <h1>${escape(heading||title)}</h1>
 <p class="stamp">Snapshot · <time datetime="${at}">${at.slice(0,16).replace("T"," ")} UTC</time></p>

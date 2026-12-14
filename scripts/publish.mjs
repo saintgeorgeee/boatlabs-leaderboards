@@ -6,7 +6,7 @@ import { renderSite } from "./site-template.mjs";
 import { renderHomePage } from "./home-template.mjs";
 import { renderBuilderPage, renderMostPlayedTracks, builderModes } from "./builders.mjs";
 import { PERFORMANCE_POINTS } from "./performance-weighting.mjs";
-import { escape as e, documentPage, root, origin, source, table, link, iconFile, logoFile } from "./html.mjs";
+import { escape as e, documentPage, root, origin, source, table, link, brandImage, iconFile, logoFile } from "./html.mjs";
 
 const scale=PERFORMANCE_POINTS.map((v,i)=>`<span>P${i+1} <b>${v}</b></span>`).join("");
 const slug=s=>s.toLowerCase().replace(/[^a-z0-9_-]+/g,"-")||"unknown";
@@ -174,6 +174,7 @@ ${times.length?"<h2>Time trial results · Top 20</h2>"+table(["Player","Place","
     assert.equal(schema.isPartOf.name,"BoatLabs Leaderboards");
     assert.equal(schema.isPartOf.url,origin+root);
     assert.equal(schema.isPartOf.image.url,origin+root+logoFile);
+    assert(html.includes(brandImage)&&!html.includes(">BL<"),path);
     const head=html.split("</head>")[0];
     assert(head.includes('<link rel="icon" type="image/webp" sizes="192x192" href="'+origin+root+iconFile+'">'),path);
     assert(head.includes('<meta property="og:image" content="'+origin+root+logoFile+'">'),path);
@@ -186,7 +187,7 @@ ${times.length?"<h2>Time trial results · Top 20</h2>"+table(["Player","Place","
     if(index) urls.push("<url><loc>"+schema.url+"</loc></url>");
   }
   await copyFile("scripts/stats.css","site/stats.css");
-  for(const file of [iconFile,logoFile])await copyFile("scripts/brand/"+file,"site/"+file);
+  for(const file of [iconFile,"boatlabs-favicon-192.webp","boatlabs-logo-512.webp"])await copyFile("scripts/brand/"+file,"site/"+file);
   await writeFile("site/sitemap.xml",'<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">'+urls.join("\n")+"</urlset>");
   await writeFile("site/.leaderboard-cache.json",JSON.stringify(cache));
   await writeFile("site/.nojekyll","");
