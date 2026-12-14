@@ -8,7 +8,7 @@ function previewRow(player, index, label, snapshotTimestamp) {
   return `<div class="preview-row"><span class="rank">${index + 1}</span><img src="https://minotar.net/helm/${encodeURIComponent(player.name)}/32?cache=${encodeURIComponent(snapshotTimestamp)}" onerror="this.onerror=null;this.src='https://mc-heads.net/avatar/${encodeURIComponent(player.name)}/32'" alt=""><span class="name">${name}</span><strong>${player.value} ${label}</strong></div>`;
 }
 
-export function renderHomePage(snapshot, builders) {
+export function renderHomePage(snapshot, builders, gp="") {
   const updated = new Date(snapshot.fetchedAt).toLocaleString(undefined, { dateStyle: "medium", timeStyle: "short" });
   const wr = [...snapshot.winners.reduce((map, record) => {
     const player = map.get(record.player) || { name: record.player, value: 0, verified: 0 };
@@ -43,6 +43,7 @@ export function renderHomePage(snapshot, builders) {
       <a class="choice" href="./wr/"><span class="tag">WR LEADERBOARD</span><h3>Current leaders</h3><div class="preview">${wr.map((player, index) => previewRow(player, index, "WR", snapshot.fetchedAt)).join("")}</div><span class="arrow">View full leaderboard →</span></a>
       <a class="choice performance" href="./tt/"><span class="tag">TT POINTS LEADERBOARD</span><h3>Current leaders</h3><div class="preview">${performance.map((player, index) => previewRow(player, index, "pts", snapshot.fetchedAt)).join("")}</div><span class="arrow">View full leaderboard →</span></a>
     </section>
+    ${gp}
     ${renderBuilderChoices(builders)}
     <div class="meta">Driver snapshot · ${updated} · ${snapshot.tracksScanned} tracks</div>
   </main>

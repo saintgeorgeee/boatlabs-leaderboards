@@ -17,3 +17,9 @@ The cache carries historical samples and permanent slug assignments between depl
 Register the URL prefix including /boatlabs-leaderboards/ and the trailing slash. Optional GitHub Actions repository variables SEARCH_CONSOLE_TOKEN and BING_TOKEN contain just the content values of verification meta tags. Rebuild from cache after changing them. Submit sitemap.xml from that prefix. No project-level robots.txt: only the host root controls crawlers.
 
 Only current pages are emitted. Named builders with an open track, racers with a podium or at least two placements and tracks with a recorded winner enter the sitemap. Other profiles and tracks remain linked but noindex. Search parameters canonicalize to the base page. Removed pages return the Pages 404. Track IDs and unambiguous racer UUIDs, where present, retain their original paths; username-only data cannot prove identity across renames.
+
+## Grand Prix
+
+[Race archive](https://saintgeorgeee.github.io/boatlabs-leaderboards/events/) uses finished, visible GrandPrix events only. The daily scan adds one catalog request and up to 12 missing details, or a single follow-up check of the latest race. Old results are not continually refetched. See Methods for inclusion rules. Two starts or one podium qualify a profile for indexing independently of time trials.
+
+The first offline rebuild needs gp-import.json.gz from the import job if the Pages cache predates GP support. Subsequent builds read cache.gp. Each publication also saves a separate compressed GP backup for 90 days. Preserve both artifacts before pausing the schedule.

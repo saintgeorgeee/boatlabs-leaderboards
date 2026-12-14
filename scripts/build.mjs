@@ -1,3 +1,4 @@
+import {restoreGP} from "./gp-fetch.mjs";
 import { readFile } from "node:fs/promises";
 import { publish } from "./publish.mjs";
 import { PERFORMANCE_POINTS } from "./performance-weighting.mjs";
@@ -86,5 +87,6 @@ try { builders = await collectBuilders(catalog, builders); }
 catch (error) { console.warn("Keeping previous builder snapshot:", error.message); }
 if (failures.length) throw Error(`Incomplete results: ${failures.length} failed; preserving published snapshot`);
 const cache = { ...previous, version: 7, lastFullScan: fullScan ? snapshot.fetchedAt : previous.lastFullScan, trackFinishes: currentCounts, snapshot, builders };
+await restoreGP(cache,true);
 await publish(cache);
 console.log(`${fullScan ? "Full" : "Incremental"} scan: ${targets.length} track details requested; ${winners.length} WRs and ${performances.length} placements from ${tracks.length} tracks; ${failures.length} failed.`);

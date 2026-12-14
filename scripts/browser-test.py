@@ -61,6 +61,27 @@ with sync_playwright() as pw:
     p.locator('tbody a').first.click()
     assert p.locator('h1').is_visible()
    assert not errors,errors
+  for path in ['events/','events/wins/','events/rate/','events/starts/']:
+   p.goto(base+path,wait_until='domcontentloaded')
+   assert p.evaluate('document.documentElement.scrollWidth<=innerWidth'),path
+   assert p.locator('tbody tr').count()>0
+   if js:
+    query=p.locator('#member-filters input')
+    query.fill('zzzzzzzzzzzzzzzzzzzz')
+    assert p.locator('#none').is_visible()
+    query.fill('')
+    if path=='events/':
+     p.locator('select').select_option(index=1)
+     assert p.locator('tbody tr:visible').count()
+   p.locator('tbody a').first.click()
+   assert p.evaluate('document.documentElement.scrollWidth<=innerWidth'),p.url
+   if path=='events/':
+    assert p.locator('.gp-results tbody tr').count()
+    p.locator('.splits').first.locator('..').locator('summary').click()
+    assert p.locator('.splits').first.is_visible()
+   else:
+    assert p.locator('.gp-history').count()
+   assert not errors,errors
   print(width,js,"OK")
   p.close()
  b.close()

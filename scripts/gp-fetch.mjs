@@ -1,6 +1,6 @@
 import {setTimeout as delay} from "node:timers/promises";
-import {writeFile} from "node:fs/promises";
-import {gzipSync} from "node:zlib";
+import {readFile,writeFile} from "node:fs/promises";
+import {gunzipSync,gzipSync} from "node:zlib";
 
 const base="https://api.boatlabs.net/v1/timingsystems/";
 async function request(path){
@@ -32,7 +32,7 @@ export async function collectGP(previous={},limit=12,read=request,save=async()=>
   const races={...previous.races};
   const targets=list.filter(e=>!races[e.id]).slice(0,limit);
   if(!targets.length && list[0].id!==previous.checked)targets.push(list[0]);
-  const data={races,total:list.length,checked:previous.checked};
+  const data={races,total:list.length,checked:previous.checked,checkedAt:new Date().toISOString()};
   let next=0,done=0,stop=false,failed=0;
   async function worker(){
     while(!stop && next<targets.length){
@@ -58,4 +58,18 @@ export async function collectGP(previous={},limit=12,read=request,save=async()=>
 if(process.argv[2]==="--bootstrap"){
   const save=data=>writeFile("gp-import.json.gz",gzipSync(JSON.stringify(data)));
   await collectGP({},800,request,save);
+}
+
+export async function restoreGP(cache,refresh=false){
+  if(!cache.gp?.races)cache.gp=JSON.parse(gunzipSync(await readFile("gp-import.json.gz")));
+  if(Object.keys(cache.gp.races).length<600)throw Error("GP history missing or incomplete");
+  cache.gp.checkedAt??="2026-12-14T14:08:35Z"; // Original archive import
+  if(refresh){
+    try{
+      cache.gp=await collectGP(cache.gp);
+    }catch(error){
+      console.warn("Keeping archived GP data:",error.message);
+    }
+  }
+  await writeFile("gp-import.json.gz",gzipSync(JSON.stringify(cache.gp)));
 }

@@ -3,15 +3,17 @@ export const origin = "https://saintgeorgeee.github.io";
 export const source = "https://boatlabs.net/tracks";
 export const escape = s => String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"})[c]);
 export const link = (path,label) => `<a href="${root}${path}">${escape(label)}</a>`;
-export const nav = `<nav class="archive">${link("players/","Players")} ${link("tracks/","Tracks")} ${link("about/","Methodology")}</nav>`;
+export const nav = `<nav class="archive">${link("players/","Players")} ${link("tracks/","Tracks")} ${link("events/","GP")} ${link("about/","Methodology")}</nav>`;
 export const table = (labels,rows) => `<div class="scroll"><table><thead><tr>${labels.map(l=>`<th scope="col">${l}</th>`).join("")}</tr></thead><tbody>${rows.map(r=>`<tr>${r.map(v=>`<td>${v}</td>`).join("")}</tr>`).join("")}</tbody></table></div>`;
 
 export function documentPage({path,title,description,at,html,body,heading,parent,entity,index=true,type="WebPage"}) {
   const url=origin+root+path;
+  const isGP=path.startsWith("events/");
+  const dataSource=isGP?"https://api.boatlabs.net/v1/timingsystems/getEvents":source;
   const name=title+" | BoatLabs Leaderboards";
   const crumbs=[["","BoatLabs"],...(parent?[parent]:[]),[path,heading||title]];
   const schema={"@context":"https://schema.org","@type":type,url,name,description,inLanguage:"en",dateModified:at,
-    isBasedOn:source,isPartOf:{"@type":"WebSite",url:origin+root,name:"BoatLabs Leaderboards"},
+    isBasedOn:dataSource,isPartOf:{"@type":"WebSite",url:origin+root,name:"BoatLabs Leaderboards"},
     mainEntity:entity,
     breadcrumb:path?{"@type":"BreadcrumbList",itemListElement:crumbs.map(([p,n],i)=>({
       "@type":"ListItem",position:i+1,name:n,item:origin+root+p
@@ -25,7 +27,7 @@ ${index?"":'<meta name="robots" content="noindex">'}
 <meta property="og:type" content="website"><meta property="og:site_name" content="BoatLabs Leaderboards">
 <meta property="og:title" content="${escape(name)}"><meta property="og:description" content="${escape(description)}"><meta property="og:url" content="${url}">
 <script type="application/ld+json">${JSON.stringify(schema).replace(/</g,"\\u003c")}</script>
-<style>.archive{display:flex;justify-content:center;gap:21px;font-weight:700;font-size:14px;margin:14px 0}.archive a,.detail-title a{color:#ffc85c;text-decoration:none}a.row,a.mark{text-decoration:none}.row[hidden]{display:none!important}.mark{flex:none}</style>
+<style>.archive{display:flex;flex-wrap:wrap;justify-content:center;gap:21px;font-weight:700;font-size:14px;margin:14px 0}.archive a,.detail-title a{color:#ffc85c;text-decoration:none}a.row,a.mark{text-decoration:none}.row[hidden]{display:none!important}.mark{flex:none}</style>
 <noscript><style>.tools,#detail{display:none!important}.layout{grid-template-columns:1fr!important;grid-template-rows:1fr!important}</style></noscript>`;
   if(html) return html.replace(/<title>.*?<\/title>|<meta name="description"[^>]*>/gi,"").replace("</head>",()=>tags+"</head>");
   return `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
@@ -35,5 +37,5 @@ ${index?"":'<meta name="robots" content="noindex">'}
 <h1>${escape(heading||title)}</h1>
 <p class="stamp">Snapshot · <time datetime="${at}">${at.slice(0,16).replace("T"," ")} UTC</time></p>
 ${body}</main>
-<footer>Unofficial community project · Source: <a href="${source}">BoatLabs tracks</a> · ${link("about/","How rankings work")}</footer></body></html>`;
+<footer>Unofficial community project · Source: <a href="${dataSource}">BoatLabs ${isGP?"events":"tracks"}</a> · ${link("about/","How rankings work")}</footer></body></html>`;
 }

@@ -62,6 +62,18 @@ jobs:
           fi
           curl --fail --location --silent --show-error -H "Authorization: Bearer ${GH_TOKEN}" "${artifact_url}" -o previous-pages.zip
           unzip -p previous-pages.zip artifact.tar | tar --extract --no-same-owner ./.leaderboard-cache.json
+      - name: Restore GP history if absent from Pages cache
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if ! node -e 'process.exit(require("node:fs").existsSync(".leaderboard-cache.json") && require("./.leaderboard-cache.json").gp?.races ? 0 : 1)'; then
+            backup="$(gh api "repos/${GITHUB_REPOSITORY}/actions/artifacts?name=gp-backup&per_page=10" --jq '[.artifacts[] | select(.expired == false)][0].workflow_run.id // empty')"
+            if test -n "$backup"; then
+              gh run download "$backup" -n gp-backup
+            else
+              gh run download 49304412422 -n gp-import
+            fi
+          fi
       - name: Build daily snapshot
         if: ${{ github.event.schedule == '30 22 * * *' || (github.event_name == 'workflow_dispatch' && inputs.refresh_data != false) }}
         run: npm run build
@@ -83,6 +95,12 @@ jobs:
         if: steps.snapshot.outputs.publish == 'true'
         run: |
           node -e 'const head = require("node:fs").readFileSync("site/index.html","utf8").split("</head>")[0]; require("node:assert")(head.includes(`<meta name="google-site-verification" content="${process.env.SEARCH_CONSOLE_TOKEN}">`))'
+      - uses: actions/upload-artifact@v4
+        if: steps.snapshot.outputs.publish == 'true'
+        with:
+          name: gp-backup
+          path: gp-import.json.gz
+          retention-days: 90
       - uses: actions/upload-pages-artifact@v3
         if: steps.snapshot.outputs.publish == 'true'
         with:
@@ -106,7 +124,14 @@ jobs:
             const head = (await response.text()).split('</head>')[0];
             if (response.ok && head.includes(tag)) {
               console.log(response.status, response.url, 'HTML head:', tag);
-              process.exit(0);
+              const paths=['events/','events/wins/','events/starts/'];
+              for(const path of paths){
+                const res=await fetch(new URL(path+'?check='+process.env.GITHUB_RUN_ID+'-'+i,url));
+                const html=await res.text();
+                if(!res.ok||!html.includes('Grand Prix')||!html.includes('<tbody>'))break;
+                console.log(res.status,path,html.match(/<tbody>(.*?)<\/tr>/s)[1].slice(0,250));
+                if(path==='events/starts/')process.exit(0);
+              }
             }
             await delay(5000);
           }

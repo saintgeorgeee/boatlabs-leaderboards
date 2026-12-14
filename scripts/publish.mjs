@@ -1,3 +1,4 @@
+import { grandPrix, trackHistory } from "./grand-prix.mjs";
 import { addBuilders, publishProfiles } from "./profiles.mjs";
 import { mkdir, writeFile, copyFile } from "node:fs/promises";
 import assert from "node:assert/strict";
@@ -119,9 +120,10 @@ export async function publish(cache){
   }
   const directory=[...tracks.values()].sort(alpha);
   const people=addBuilders(cache,tracks,players,activePaths,taken);
+  const gp=grandPrix(add,cache,people,tracks);
   const ownerLink=t=>t.ownerPath?link(t.ownerPath,t.ownerName):"—";
   const catalog={...b,ownerPaths:cache.builderPaths,tracks:b.tracks.map(t=>({...t,path:root+tracks.get(t.command).path}))};
-  add("","Minecraft Ice Boat Racing","Compare BoatLabs world records, time trial points, track playtime and builders. Browse player profiles and individual track times.",{html:renderHomePage(s,b),type:"CollectionPage"});
+  add("","Minecraft Ice Boat Racing","Compare BoatLabs world records, time trial points, track playtime and builders. Browse player profiles and individual track times.",{html:renderHomePage(s,b,gp),type:"CollectionPage"});
   for(const [key,list,title,desc] of [
     ["wr",wr,"World record leaderboard","World records and verified wins by player"],
     ["tt",tt,"TT points leaderboard","Time trial points from top 20 finishes by player"]
@@ -147,7 +149,7 @@ export async function publish(cache){
       body:`<p>${e(desc)}</p>
 <p>${t.name!==t.command?"Command: "+e(t.command)+" · ":""}Builder: ${ownerLink(t)} · ${link("tracks-most-played/","Played hours")}: ${hours(t.ms)} · Finishes: ${t.finishes?.toLocaleString("en-US")??"—"}</p>
 <p><a href="${official}">Original BoatLabs track ↗</a> · ${link("wr/","World records")} · ${link("tt/","TT points")}</p>
-${times.length?"<h2>Time trial results · Top 20</h2>"+table(["Player","Place","Time","Verified","TT pts"],times):""}`
+${times.length?"<h2>Time trial results · Top 20</h2>"+table(["Player","Place","Time","Verified","TT pts"],times):""}${trackHistory(t.gps)}`
     });
   }
 
@@ -156,7 +158,8 @@ ${times.length?"<h2>Time trial results · Top 20</h2>"+table(["Player","Place","
 <h2>World records</h2><p>The first entry on a BoatLabs track is its world record (WR) here. A verified WR is a first-place time with the source’s verified flag set. We do not judge runs. An unmarked time still counts. Times show seconds with milliseconds, with minutes before a colon for longer runs.</p>
 <h2>Time trial points</h2><p>We add points for each top 20 placement across open tracks. No difficulty or playtime multiplier applies. Results outside the top 20 are not available here.</p><div class="scale">${scale}</div>
 <p>Shared rank uses the last position in a tie: two racers tied for positions 4 and 5 both show #5. With sharing off, equal WR totals are ordered by verified wins, equal TT totals by wins, then by name. Home previews show list order.</p>
-<h2>Community profiles</h2><p>Racer means a current top 20 entry. Builder means a named owner of an open track. These are observed roles, not a complete membership roster. Profiles use matching UUIDs when available, otherwise a unique current username match (ignoring case). Name matches are not verified account links. We never infer co-builders. Finishes count completed runs, including repeat runs. A dash indicates missing or inapplicable data. Partial sums show how many tracks reported data; averages require full coverage.</p>
+<h2>Community profiles</h2><p>Racer means a current top 20 entry or an archived Grand Prix start. Builder means a named owner of an open track. These are observed roles, not a complete membership roster. Profiles use matching UUIDs when available, otherwise a unique current username match (ignoring case). Name matches are not verified account links. We never infer co-builders. Finishes count completed runs, including repeat runs. A dash indicates missing or inapplicable data. Partial sums show how many tracks reported data; averages require full coverage.</p>
+<h2>Grand Prix</h2><p>We use finished events in the BoatLabs GrandPrix league with a single completed final and one heat, a winner and unambiguous finishing positions. Only drivers with a recorded race lap count as starts. Only explicit DNF flags count as retirements. They count towards starts, not averages. A listed position does not guarantee completion. We hide timestamps supplied instead of elapsed times. The archive checks the <a href="https://api.boatlabs.net/v1/timingsystems/getEvents">event catalog</a> daily, retaining old results; later corrections may be missing. Positions gained = grid minus finish for classified drivers with both values. Pole means a unique grid P1, not necessarily the quickest qualifier. Fastest laps use the lowest positive recorded race lap, including ties. Win rate = wins divided by starts; the leaderboard requires 10 starts. Results are grouped by driver UUID and linked to existing profiles by UUID or a unique name where racer IDs are missing. Historical totals cover included races only.</p>
 <h2>Builder standings</h2><p>We credit the owner listed by BoatLabs, not every collaborator. Total hours sum all recorded playtime across their tracks. Average divides that total by track count (minimum three). Top track counts only their most played course. Ranking uses unrounded values.</p>
 <h2>Coverage and updates</h2><p>${s.records} WRs and ${s.placements} results across ${s.tracksScanned} open tracks. Source: <a href="${source}">BoatLabs</a>, via its public TimingSystems catalog and track leaderboards. Playtime snapshot: ${b.fetchedAt.slice(0,10)}. Tracks without recorded times contribute no driver results.</p>
 <p>The daily job checks new tracks and changes in finish counts. Missing counters, corrections, name changes and verification updates can lag until the next full scan (normally weekly). Last full scan: ${cache.lastFullScan?.slice(0,10)||"unknown"}. The snapshot date is not a record date.</p>

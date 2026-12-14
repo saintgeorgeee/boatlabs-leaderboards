@@ -1,0 +1,182 @@
+import {escape as e,link,table} from "./html.mjs";
+
+const positive=n=>Number.isSafeInteger(n)&&n>0;
+const key=s=>String(s||"").replaceAll("-","").toLowerCase();
+const date=r=>new Date(r.date*1000).toISOString().slice(0,10);
+const racePath=r=>"events/"+r.id+"/";
+const fmt=n=>positive(n)?Math.floor(n/60000)+":"+String(Math.floor(n/1000)%60).padStart(2,"0")+"."+String(n%1000).padStart(3,"0"):"—";
+const place=n=>positive(n)?"P"+n:"—";
+const avg=ns=>ns.length?(ns.reduce((a,b)=>a+b,0)/ns.length).toFixed(1):"—";
+const meanGain=rows=>avg(rows.filter(d=>d.grid&&d.finish).map(d=>d.grid-d.finish));
+const result=d=>d.dnf?"DNF":place(d.finish);
+const driverLink=p=>link(p.path,p.name);
+const labels={wins:"Wins",podiums:"Podiums",poles:"Pole positions",fastest:"Fastest laps",starts:"Starts",rate:"Win rate"};
+const board=k=>"events/"+k+"/";
+const tabs=()=>`<nav class="gp-nav">${link("events/","Race archive")}${Object.entries(labels).map(([k,v])=>link(board(k),v)).join("")}</nav>`;
+const facts=p=>`<dl class="facts">${Object.entries(labels).map(([k,v])=>`<div><dt>${v}</dt><dd>${k==="rate"?p.rate.toFixed(1)+"%":p[k]}</dd></div>`).join("")}</dl>`;
+const times=d=>d.laps?.map(l=>l[0]).filter(positive)||[];
+
+export function classify(race){
+  const finals=race.rounds.filter(r=>r.type==="FINAL"&&r.state==="FINISHED");
+  if(finals.length!==1||finals[0].heats?.length!==1)return null;
+  const final=finals[0],heat=final.heats[0];
+  const rows=[],ids=new Set();
+  for(const d of heat.drivers||[]){
+    const id=key(d.uuid);
+    if(!d.name||!id||ids.has(id))return null;
+    const record=final.results?.find(r=>key(r.uuid)===id)?.result;
+    const laps=times(d);
+    if(!laps.length&&!positive(record?.laps))continue;
+    ids.add(id);
+    const dnf=!!(d.dnf||record?.dnf);
+    const finish=dnf?null:positive(d.pos)?d.pos:null;
+    rows.push({id,name:d.name,finish,grid:positive(d.grid)?d.grid:null,dnf,
+      best:laps.length?Math.min(...laps):null,laps:d.laps||[],time:positive(record?.time)&&record.time<86400000?record.time:null,count:record?.laps??laps.length});
+  }
+  const positions=rows.map(d=>d.finish).filter(Boolean);
+  if(heat.state!=="FINISHED"||!positions.includes(1)||new Set(positions).size!==positions.length)return null;
+  const best=Math.min(...rows.map(d=>d.best||Infinity));
+  const poles=rows.filter(d=>d.grid===1);
+  for(const d of rows){
+    d.pole=poles.length===1&&d.grid===1;
+    d.fastest=d.best===best;
+  }
+  return rows.sort((a,b)=>(a.finish??Infinity)-(b.finish??Infinity)||b.count-a.count);
+}
+
+function summaries(drivers){
+  for(const p of drivers){
+    p.starts=p.runs.length;
+    p.wins=p.runs.filter(d=>d.finish===1).length;
+    p.podiums=p.runs.filter(d=>d.finish&&d.finish<=3).length;
+    p.poles=p.runs.filter(d=>d.pole).length;
+    p.fastest=p.runs.filter(d=>d.fastest).length;
+    p.rate=100*p.wins/p.starts;
+    p.dnfs=p.runs.filter(d=>d.dnf).length;
+  }
+}
+
+export function career(p){
+  return `<section><h2>Grand Prix</h2>${facts(p)}
+  <p>${p.dnfs?p.dnfs+" flagged DNF · ":""}Average listed position ${avg(p.runs.map(d=>d.finish).filter(Boolean))} · Average positions gained ${meanGain(p.runs)}</p>
+  <details class="gp-history"><summary>Race history · ${p.starts}</summary>${table(["Date","Track","Grid","Result","Best lap"],p.runs.map(d=>[
+    link(racePath(d.race),date(d.race)),e(d.race.track),place(d.grid),result(d),fmt(d.best)
+  ]))}</details><p class="stamp">${link("events/","All Grand Prix")} · ${link("about/","Coverage & counting rules")}</p></section>`;
+}
+
+export function trackHistory(races){
+  if(!races?.length)return "";
+  const best=races.flatMap(r=>r.rows).filter(d=>d.best).sort((a,b)=>a.best-b.best)[0];
+  return `<h2>Grand Prix · ${races.length}</h2>
+  ${best?`<p>Fastest recorded GP lap: ${fmt(best.best)} · ${driverLink(best.driver)}</p>`:""}
+  ${table(["Event","Winner","Time"],races.map(r=>[link(racePath(r),r.name),driverLink(r.rows[0].driver),fmt(r.rows[0].time)]))}`;
+}
+
+function raceBody(r,drivers){
+  const q=r.rounds.filter(x=>x.type==="QUALIFICATION"&&x.state==="FINISHED");
+  const pace=r.rows.filter(d=>d.laps.length).map(d=>{
+    const fastest=d.best;
+    return `<details><summary>${e(d.name)} · ${fmt(fastest)}</summary><div class="splits">${d.laps.map(([ms,pit],i)=>
+      `<span>${i+1} ${ms===fastest?"<b>"+fmt(ms)+"</b>":fmt(ms)}${pit?" PIT":""}</span>`).join("")}</div></details>`;
+  }).join("");
+  return `<p>${date(r)} · ${r.course?link(r.course.path,r.course.name):e(r.track)} · ${r.rows.length} classified starts</p>
+  <h2>Race results</h2>${table(["Pos","Driver","Grid","Laps","Time","Best lap"],r.rows.map(d=>[
+    result(d),driverLink(d.driver),place(d.grid),d.count,d.dnf?"—":fmt(d.time),d.fastest?"<b>"+fmt(d.best)+"</b>":fmt(d.best)
+  ]))}<p class="stamp">Only explicit DNFs are marked. Time covers recorded laps, not necessarily full race distance. Green marks the fastest recorded lap. Grid is the starting position.</p>
+  ${q.map(round=>round.heats?.filter(h=>h.drivers?.length).map(h=>`<details><summary>${e(round.label||"Qualifying")} · ${e(h.label||"Results")}</summary>${table(["Place","Driver","Best lap"],[...h.drivers].sort((a,b)=>a.pos-b.pos).map(d=>{
+    const p=drivers.get(key(d.uuid)),laps=times(d);
+    return [place(d.pos),p?driverLink(p):e(d.name||"—"),laps.length?fmt(Math.min(...laps)):"—"];
+  }))}</details>`).join("")).join("")}
+  ${pace?"<h2>Lap times</h2>"+pace:""}<p><a href="https://api.boatlabs.net/v1/timingsystems/getEvent/${r.id}">BoatLabs event data ↗</a></p>`;
+}
+
+const filters=`<form id="member-filters" hidden role="search"><input type="search" placeholder="Search events, tracks or winners" aria-label="Search events, tracks or winners"><select aria-label="Year"><option value="">All years</option></select></form>`;
+const filterScript=`<p hidden id="none">No matching races.</p><script>
+const form=document.querySelector("form"),[input,year]=form.elements;
+const entries=[...document.querySelectorAll("tbody tr")].map(row=>({row,text:row.innerText.toLowerCase(),year:row.cells[0].textContent.slice(0,4)}));
+if(!year.hidden)for(const y of new Set(entries.map(x=>x.year)))year.add(new Option(y,y));
+form.hidden=false;form.onsubmit=e=>e.preventDefault();
+form.oninput=()=>{
+ let any=false;
+ for(const x of entries){
+  x.row.hidden=(year.value&&x.year!==year.value)||!x.text.includes(input.value.trim().toLowerCase());
+  any ||= !x.row.hidden;
+ }
+ document.getElementById("none").hidden=any;
+};
+</script>`;
+
+export function grandPrix(add,cache,people,tracks){
+  if(!cache.gp)throw Error("Missing GP cache");
+  const drivers=new Map(), races=[];
+  for(const raw of Object.values(cache.gp.races).sort((a,b)=>b.date-a.date||b.id-a.id)){
+    const rows=classify(raw);
+    if(!rows)continue;
+    const course=(positive(raw.trackId)&&tracks.get(cache.snapshot.performances.find(x=>x.trackId===raw.trackId)?.commandName))||tracks.get(raw.track);
+    const r={...raw,rows,course};
+    races.push(r);
+    if(course)(course.gps??=[]).push(r);
+    for(const d of rows){
+      const p=drivers.get(d.id)??{id:d.id,name:d.name,runs:[]};
+      drivers.set(d.id,p);
+      d.race=r;d.driver=p;p.runs.push(d);
+    }
+  }
+  if(races.length<cache.gp.total*0.85)throw Error("No usable GP results");
+  const all=[...drivers.values()];
+  summaries(all);
+  const known=new Map(),byName=new Map(),used=new Set(people.map(p=>p.path));
+  const gpPaths=cache.gpPaths??={};
+  for(const p of people){
+    const id=p.uuid||p.builder?.id;
+    if(id)known.set(id,p);
+    byName.set(p.name.toLowerCase(),p);
+  }
+  const names=new Set(),duplicates=new Set();
+  for(const p of all){
+    const n=p.name.toLowerCase();
+    if(names.has(n))duplicates.add(n);
+    names.add(n);
+  }
+  for(const p of all){
+    const n=p.name.toLowerCase(),candidate=byName.get(n);
+    let member=known.get(p.id);
+    if(!member&&!duplicates.has(n)&&candidate&&!candidate.builder&&!candidate.rows.some(x=>x.uuid))member=candidate;
+    if(!member||member.gp){
+      const slug=n.replace(/[^a-z0-9_-]+/g,"-")||"driver";
+      let path=gpPaths[p.id]||"players/"+slug+"/";
+      if(used.has(path))path="players/"+slug+"-"+p.id+"/";
+      member={name:p.name,rows:[],path};
+      people.push(member);used.add(path);
+    }
+    member.gp=p;
+    p.path=gpPaths[p.id]=member.path;
+  }
+  people.sort((a,b)=>a.name.localeCompare(b.name));
+  const parent=["events/","Grand Prix"];
+  const coverage=`<p class="stamp">${races.length} of ${cache.gp.total} finished Grand Prix included · ${link("about/","Counting rules")} · GP data checked ${cache.gp.checkedAt.slice(0,10)} UTC</p>`;
+  add("events/","Grand Prix archive","BoatLabs Grand Prix results, winners, qualifying and individual lap times by track and year.",{
+    type:"CollectionPage",body:tabs()+coverage+filters+table(["Date","Event","Track","Winner"],races.map(r=>[
+      date(r),link(racePath(r),r.name),r.course?link(r.course.path,r.course.name):e(r.track),driverLink(r.rows[0].driver)
+    ]))+filterScript
+  });
+  for(const r of races){
+    const desc=`${r.rows[0].name} won ${r.name} on ${r.track} on ${date(r)}. BoatLabs race results and lap times.`;
+    add(racePath(r),r.name+" · "+r.track,desc,{heading:r.name,parent,body:`<section class="gp-results">${raceBody(r,drivers)}</section>`});
+  }
+
+  for(const [k,label] of Object.entries(labels)){
+    const list=all.filter(p=>k==="rate"?p.starts>=10:p[k]>0).sort((a,b)=>b[k]-a[k]||b.starts-a.starts||a.name.localeCompare(b.name));
+    let rank;
+    const rows=list.map((p,i)=>{
+      if(!i||list[i-1][k]!==p[k])rank=i+1;
+      return ["#"+rank,driverLink(p),k==="rate"?p.rate.toFixed(1)+"%":p[k],k==="starts"?p.wins:p.starts];
+    });
+    add(board(k),"Grand Prix · "+label,"BoatLabs Grand Prix drivers ranked by "+label.toLowerCase()+" across archived races.",{
+      parent,type:"CollectionPage",body:tabs()+coverage+(k==="rate"?"<p>Minimum 10 starts.</p>":"")+filters.replaceAll("events, tracks or winners","driver").replace("<select","<select hidden")+table(["Rank","Driver",label,k==="starts"?"Wins":"Starts"],rows)+filterScript.replace("No matching races.","No matching drivers.")
+    });
+  }
+  console.log(`GP: ${races.length} races · ${all.length} drivers · ${races.filter(r=>!r.course).length} unlinked tracks`);
+  return `<h2 class="group-title">Grand Prix</h2><section class="choices"><a class="choice" href="./events/wins/"><span class="tag">GRAND PRIX WINS</span><h3>Current leaders</h3><div class="preview">${[...all].sort((a,b)=>b.wins-a.wins||b.starts-a.starts).slice(0,3).map((p,i)=>`<div class="preview-row"><span class="rank">${i+1}</span><img loading="lazy" src="https://minotar.net/helm/${encodeURIComponent(p.name)}/32" alt=""><span class="name">${e(p.name)}</span><strong>${p.wins} wins</strong></div>`).join("")}</div><span class="arrow">View GP standings →</span></a>
+  <a class="choice performance" href="./events/"><span class="tag">RACE ARCHIVE · ${races.length} GP</span><h3>Latest winners</h3><div class="preview">${races.slice(0,3).map(r=>`<div class="preview-row" style="grid-template-columns:1fr 1fr"><span class="name">${e(r.track)}</span><strong class="name" style="text-align:right">${e(r.rows[0].name)}</strong></div>`).join("")}</div><span class="arrow">Browse results →</span></a></section>`;
+}

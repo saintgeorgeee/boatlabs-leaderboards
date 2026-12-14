@@ -1,3 +1,4 @@
+import {restoreGP} from "./gp-fetch.mjs";
 import { readFile } from "node:fs/promises";
 import { collectBuilders } from "./builders.mjs";
 import { publish } from "./publish.mjs";
@@ -26,5 +27,6 @@ if (process.env.REFRESH_BUILDERS === "1") {
   cache.builders = {...next,fetchedAt};
 }
 
+await restoreGP(cache,false);
 await publish(cache);
 console.log(`Rebuilt ${snapshot.records} WRs and ${snapshot.placements} placements from cache; no driver leaderboard requests made.`);
