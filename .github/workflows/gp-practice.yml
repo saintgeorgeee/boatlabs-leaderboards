@@ -1,0 +1,23 @@
+name: Historical practice leaders
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/gp-practice.yml']
+permissions:
+  contents: read
+  actions: read
+jobs:
+  collect:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: gh run download 49304412422 -n gp-import
+        env:
+          GH_TOKEN: ${{ github.token }}
+      - run: node scripts/gp-practice-import.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: practice
+          path: practice.json
+          retention-days: 7
