@@ -128,6 +128,11 @@ jobs:
               for(const path of paths){
                 const res=await fetch(new URL(path+'?check='+process.env.GITHUB_RUN_ID+'-'+i,url));
                 const html=await res.text();
+                if(path==='events/wins/'||path==='events/points/'){
+                  if(!res.ok||!html.includes('row podium-gold')||!html.includes('id="detail"')||!html.includes('id="shared"'))break;
+                  console.log(res.status,path,html.match(/<h1.*?<\/h1>/)[0]);
+                  continue;
+                }
                 if(path!=='events/'&&!html.includes('class="gp-driver"'))break;
                 if(!res.ok||!html.includes('Grand Prix')||!html.includes('<tbody>'))break;
                 console.log(res.status,path,html.match(/<tbody>(.*?)<\/tr>/s)[1].slice(0,250));

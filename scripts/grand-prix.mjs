@@ -1,3 +1,4 @@
+import {renderSite} from "./site-template.mjs";
 import {previewRow} from "./home-template.mjs";
 import {escape as e,link,table,root} from "./html.mjs";
 
@@ -12,7 +13,7 @@ const meanGain=rows=>avg(rows.filter(d=>d.grid&&d.finish).map(d=>d.grid-d.finish
 const result=d=>d.dnf?"DNF":place(d.finish);
 const driverLink=p=>link(p.path,p.name);
 export const GP_POINTS=[25,18,15,12,10,8,6,4,2,1];
-const pointsInfo=`<details><summary>How GP Points work</summary><p>Each Grand Prix awards points to the top 10 in the final. No points for DNFs, qualifying or fastest laps. All included races count.</p><div class="scale">${GP_POINTS.map((n,i)=>`<span>P${i+1} <b>${n}</b></span>`).join("")}</div></details>`;
+const gpScale=GP_POINTS.map((n,i)=>`<span>P${i+1} <b>${n}</b></span>`).join("")+'<span>Final only · no bonuses or DNF points</span>';
 const withHead=p=>{
   const name=encodeURIComponent(p.name);
   return `<a class="gp-driver" href="${root}${p.path}"><img width="28" height="28" loading="lazy" decoding="async" src="https://minotar.net/helm/${name}/32" onerror="this.onerror=null;this.src='https://mc-heads.net/avatar/${name}/32'" alt=""><span>${e(p.name)}</span></a>`;
@@ -177,14 +178,31 @@ export function grandPrix(add,cache,people,tracks){
   const previews={};
   for(const [k,label] of Object.entries(labels)){
     const list=all.filter(p=>k==="rate"?p.starts>=10:p[k]>0).sort((a,b)=>b[k]-a[k]||b.starts-a.starts||a.name.localeCompare(b.name));
-    if(k==="wins"||k==="points")previews[k]=list.slice(0,3).map((p,i)=>previewRow({name:p.name,value:p[k]},i,k==="wins"?"wins":"pts",cache.snapshot.fetchedAt)).join("");
+    if(k==="wins"||k==="points"){
+      previews[k]=list.slice(0,3).map((p,i)=>previewRow({name:p.name,value:p[k]},i,k==="wins"?"wins":"pts",cache.snapshot.fetchedAt)).join("");
+      const wins=k==="wins";
+      let shared;
+      const players=list.map((p,i)=>{
+        if(!i||list[i-1][k]!==p[k])shared=i+1;
+        return {name:p.name,path:root+p.path,rank:shared,primary:p[k],secondary:p.starts,
+          records:p.runs.filter(d=>wins?d.finish===1:d.points>0).map(d=>({
+            track:d.race.course?.name||d.race.track,path:root+racePath(d.race),
+            time:date(d.race),position:d.finish,points:d.points
+          }))};
+      });
+      add(board(k),"Grand Prix · "+label,"BoatLabs Grand Prix drivers ranked by "+label.toLowerCase()+" across archived races.",{
+        parent,type:"CollectionPage",at:cache.gp.checkedAt,
+        html:renderSite({fetchedAt:cache.gp.checkedAt,races:races.length},players,wins,gpScale,true)
+      });
+      continue;
+    }
     let rank;
     const rows=list.map((p,i)=>{
       if(!i||list[i-1][k]!==p[k])rank=i+1;
       return ["#"+rank,withHead(p),k==="rate"?p.rate.toFixed(1)+"%":p[k],k==="starts"?p.wins:p.starts];
     });
     add(board(k),"Grand Prix · "+label,"BoatLabs Grand Prix drivers ranked by "+label.toLowerCase()+" across archived races.",{
-      parent,type:"CollectionPage",body:tabs()+coverage+(k==="points"?pointsInfo:"")+(k==="rate"?"<p>Minimum 10 starts.</p>":"")+filters.replaceAll("events, tracks or winners","driver").replace("<select","<select hidden")+'<section class="gp-board">'+table(["Rank","Driver",label,k==="starts"?"Wins":"Starts"],rows)+'</section>'+filterScript.replace("No matching races.","No matching drivers.")
+      parent,type:"CollectionPage",body:tabs()+coverage+(k==="rate"?"<p>Minimum 10 starts.</p>":"")+filters.replaceAll("events, tracks or winners","driver").replace("<select","<select hidden")+'<section class="gp-board">'+table(["Rank","Driver",label,k==="starts"?"Wins":"Starts"],rows)+'</section>'+filterScript.replace("No matching races.","No matching drivers.")
     });
   }
   console.log(`GP: ${races.length} races · ${all.length} drivers · ${races.filter(r=>!r.course).length} unlinked tracks`);

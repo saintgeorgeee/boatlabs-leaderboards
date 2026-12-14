@@ -64,12 +64,34 @@ with sync_playwright() as pw:
   for path in ['events/','events/wins/','events/points/','events/rate/','events/starts/']:
    p.goto(base+path,wait_until='domcontentloaded')
    assert p.evaluate('document.documentElement.scrollWidth<=innerWidth'),path
+   if path in ['events/wins/','events/points/']:
+    rows=p.locator('#rows .row:visible')
+    assert rows.count()>0 and p.locator('.row.podium-gold .avatar img').count()==1
+    assert p.locator('.site-nav .active').count()==1
+    if path=='events/points/':
+     p.locator('summary').first.click()
+     assert p.locator('.points b').count()==10
+     p.locator('summary').first.click()
+    if js:
+     p.locator('#search').fill(rows.first.locator('.name').inner_text())
+     p.locator('#shared').uncheck()
+     rows.first.click()
+     cards=p.locator('#detail .card')
+     assert cards.count()>0
+     assert '/events/' in cards.first.locator('a').get_attribute('href')
+     track=cards.first.locator('a').inner_text()
+     p.locator('#detail .close').click()
+     assert not cards.count()
+     p.locator('#search').fill(track)
+     assert rows.count()>0
+    else:
+     rows.first.click()
+     assert p.locator('.gp-history').count()
+    assert not errors,errors
+    continue
    assert p.locator('tbody tr').count()>0
    if path!='events/':
     assert p.locator('.gp-driver img').count()==p.locator('tbody tr').count()
-   if path=='events/points/':
-    p.locator('summary').first.click()
-    assert p.locator('.scale span').count()==10
    if js:
     query=p.locator('#member-filters input')
     query.fill('zzzzzzzzzzzzzzzzzzzz')
