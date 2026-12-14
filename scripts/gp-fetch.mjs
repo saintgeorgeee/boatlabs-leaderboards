@@ -1,0 +1,61 @@
+import {setTimeout as delay} from "node:timers/promises";
+import {writeFile} from "node:fs/promises";
+import {gzipSync} from "node:zlib";
+
+const base="https://api.boatlabs.net/v1/timingsystems/";
+async function request(path){
+  const res=await fetch(base+path,{signal:AbortSignal.timeout(20000),headers:{"User-Agent":"BoatLabs-Leaderboards/1.0 (Grand Prix archive)"}});
+  if(res.status!==200) throw Object.assign(Error("HTTP "+res.status),{status:res.status});
+  return res.json();
+}
+
+// Retain public session results only, never sign-ups or server settings.
+function compact(a,event){
+  if(a.id!==event.id||a.state!=="FINISHED"||!Array.isArray(a.rounds)) throw Error("Incomplete event");
+  const rounds=a.rounds.filter(r=>["FINAL","QUALIFICATION"].includes(r.type)).map(r=>({
+    type:r.type,state:r.state,label:r.label,index:r.round_index,
+    results:r.results?.map(({name,uuid,result})=>({name,uuid,result})),
+    heats:r.heats?.map(h=>({label:h.label,state:h.state,drivers:h.driver_details?.map(d=>({
+      name:d.name,uuid:d.uuid,pos:d.position,grid:d.start_position,dnf:d.dnf,
+      laps:d.laps?.map(l=>[l.time,l.pitStop?1:0,l.isFastest?1:0])
+    }))}))
+  }));
+  return {id:a.id,name:a.name,date:event.race_date??a.date,track:event.track??a.track_name,
+    trackId:a.raced_track_id??a.track_id,season:a.season,rounds};
+}
+
+export async function collectGP(previous={},limit=12,read=request,save=async()=>{}){
+  const {events}=await read("getEvents");
+  const list=events.filter(e=>e.league==="GrandPrix"&&e.state==="FINISHED"&&!e.track_hidden&&Number.isSafeInteger(e.id))
+    .sort((a,b)=>b.date-a.date);
+  if(!list.length||list.length<(previous.total||0)*0.9)throw Error("Unexpected Grand Prix catalog size");
+  const races={...previous.races};
+  const targets=list.filter(e=>!races[e.id]).slice(0,limit);
+  if(!targets.length && list[0].id!==previous.checked)targets.push(list[0]);
+  const data={races,total:list.length,checked:previous.checked};
+  let next=0,done=0,stop=false,failed=0;
+  async function worker(){
+    while(!stop && next<targets.length){
+      const e=targets[next++];
+      try{
+        const race=compact(await read("getEvent/"+e.id),e);
+        races[e.id]=race;
+        if(!targets.some(t=>!previous.races?.[t.id]) && e.id===list[0].id)data.checked=e.id;
+        if(++done%100===0){console.log(done+" GPs cached");await save(data)}
+      }catch(error){
+        console.warn("GP "+e.id+": "+error.message);
+        if([401,403,429,503].includes(error.status)||++failed>=5)stop=true;
+      }
+      await delay(350);
+    }
+  }
+  await Promise.all([worker(),worker()]);
+  console.log("GPs: "+Object.keys(races).length+" cached, "+list.length+" in catalog; "+next+" details requested");
+  await save(data);
+  return data;
+}
+
+if(process.argv[2]==="--bootstrap"){
+  const save=data=>writeFile("gp-import.json.gz",gzipSync(JSON.stringify(data)));
+  await collectGP({},800,request,save);
+}

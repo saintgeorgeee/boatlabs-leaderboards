@@ -1,0 +1,20 @@
+name: Initial Grand Prix import
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/gp-import.yml']
+permissions:
+  contents: read
+jobs:
+  import:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - run: node scripts/gp-fetch.mjs --bootstrap
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: gp-import
+          path: gp-import.json.gz
+          retention-days: 14
