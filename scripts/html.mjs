@@ -1,6 +1,6 @@
 export const root = "/boatlabs-leaderboards/";
 export const origin = "https://saintgeorgeee.github.io";
-export const iconFile="boatlabs-favicon-gold-192.webp";
+export const iconFile="boatlabs-gold-transparent-192.webp";
 export const logoFile=iconFile;
 const home=origin+root;
 export const brandImage=`<img class="brand-boat" src="${home+iconFile}" width="38" height="38" alt="">`;
@@ -43,7 +43,7 @@ ${index?"":'<meta name="robots" content="noindex">'}
 <meta property="og:type" content="website"><meta property="og:site_name" content="BoatLabs Leaderboards">
 <meta property="og:title" content="${escape(name)}"><meta property="og:description" content="${escape(description)}"><meta property="og:url" content="${url}">
 <script type="application/ld+json">${JSON.stringify(schema).replace(/</g,"\\u003c")}</script>
-<style>.archive{display:flex;flex-wrap:wrap;justify-content:center;gap:21px;font-weight:700;font-size:14px;margin:14px 0}.archive a,.detail-title a{color:#ffc85c;text-decoration:none}a.row,a.mark{text-decoration:none}.row[hidden]{display:none!important}.mark{flex:none}.mark .brand-boat{display:block;width:100%;height:100%;object-fit:contain;float:none;margin:0;border-radius:20%}</style>
+<style>.archive{display:flex;flex-wrap:wrap;justify-content:center;gap:21px;font-weight:700;font-size:14px;margin:14px 0}.archive a,.detail-title a{color:#ffc85c;text-decoration:none}a.row,a.mark{text-decoration:none}.row[hidden]{display:none!important}.mark{flex:none}.mark .brand-boat{display:block;width:100%;height:100%;object-fit:contain;float:none;margin:0;border-radius:0}</style>
 <noscript><style>.tools,#detail{display:none!important}.layout{grid-template-columns:1fr!important;grid-template-rows:1fr!important}</style></noscript>`;
   if(html) return html.replace(/<title>.*?<\/title>|<meta name="description"[^>]*>/gi,"").replace("</head>",()=>tags+"</head>");
   return `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">

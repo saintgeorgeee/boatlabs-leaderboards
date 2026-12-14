@@ -187,7 +187,7 @@ ${times.length?"<h2>Time trial results · Top 20</h2>"+table(["Player","Place","
     if(index) urls.push("<url><loc>"+schema.url+"</loc></url>");
   }
   await copyFile("scripts/stats.css","site/stats.css");
-  for(const file of [iconFile,"boatlabs-favicon-192.webp","boatlabs-logo-512.webp"])await copyFile("scripts/brand/"+file,"site/"+file);
+  for(const file of [iconFile,"boatlabs-favicon-gold-192.webp","boatlabs-favicon-192.webp","boatlabs-logo-512.webp"])await copyFile("scripts/brand/"+file,"site/"+file);
   await writeFile("site/sitemap.xml",'<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">'+urls.join("\n")+"</urlset>");
   await writeFile("site/.leaderboard-cache.json",JSON.stringify(cache));
   await writeFile("site/.nojekyll","");
