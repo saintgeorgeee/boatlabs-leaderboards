@@ -10,10 +10,10 @@ const fmt=n=>positive(n)?Math.floor(n/60000)+":"+String(Math.floor(n/1000)%60).p
 const place=n=>positive(n)?"P"+n:"—";
 const avg=ns=>ns.length?(ns.reduce((a,b)=>a+b,0)/ns.length).toFixed(1):"—";
 const meanGain=rows=>avg(rows.filter(d=>d.grid&&d.finish).map(d=>d.grid-d.finish));
-const result=d=>d.dnf?"DNF":place(d.finish);
+const result=d=>d.qualOnly?"Qualifying only":d.dnf?"DNF":place(d.finish);
 const driverLink=p=>link(p.path,p.name);
 export const GP_POINTS=[25,18,15,12,10,8,6,4,2,1];
-const gpScale=GP_POINTS.map((n,i)=>`<span>P${i+1} <b>${n}</b></span>`).join("")+'<span>Final only · no bonuses or DNF points</span>';
+const gpScale=GP_POINTS.map((n,i)=>`<span>P${i+1} <b>${n}</b></span>`).join("")+'<span>Fastest race lap +3</span><span>Fastest qualifying time +2</span><span>Bonuses stack, including outside the top 10. Full credit for ties. No practice points.</span>';
 const withHead=p=>{
   const name=encodeURIComponent(p.name);
   return `<a class="gp-driver" href="${root}${p.path}"><img width="28" height="28" loading="lazy" decoding="async" src="https://minotar.net/helm/${name}/32" onerror="this.onerror=null;this.src='https://mc-heads.net/avatar/${name}/32'" alt=""><span>${e(p.name)}</span></a>`;
@@ -21,7 +21,7 @@ const withHead=p=>{
 const labels={wins:"Wins",points:"GP Points",podiums:"Podiums",poles:"Pole positions",fastest:"Fastest laps",starts:"Starts",rate:"Win rate"};
 const board=k=>"events/"+k+"/";
 const tabs=()=>`<nav class="gp-nav">${link("events/","Race archive")}${Object.entries(labels).map(([k,v])=>link(board(k),v)).join("")}</nav>`;
-const facts=p=>`<dl class="facts">${Object.entries(labels).map(([k,v])=>`<div><dt>${v}</dt><dd>${k==="rate"?p.rate.toFixed(1)+"%":p[k]}</dd></div>`).join("")}</dl>`;
+const facts=p=>`<dl class="facts">${Object.entries(labels).map(([k,v])=>`<div><dt>${v}</dt><dd>${k==="rate"?(p.starts?p.rate.toFixed(1)+"%":"—"):p[k]}</dd></div>`).join("")}</dl>`;
 const times=d=>d.laps?.map(l=>l[0]).filter(positive)||[];
 
 export function classify(race){
@@ -46,22 +46,43 @@ export function classify(race){
   const best=Math.min(...rows.map(d=>d.best||Infinity));
   const poles=rows.filter(d=>d.grid===1);
   for(const d of rows){
-    d.points=GP_POINTS[d.finish-1]??0;
     d.pole=poles.length===1&&d.grid===1;
     d.fastest=d.best===best;
+    d.points=(GP_POINTS[d.finish-1]??0)+(d.fastest?3:0);
   }
   return rows.sort((a,b)=>(a.finish??Infinity)-(b.finish??Infinity)||b.count-a.count);
 }
 
+// Award the qualifying bonus by UUID, independent of start grid and race participation.
+export function scoreGP(race){
+  const rows=classify(race);
+  if(!rows)return null;
+  const entries=race.rounds.filter(r=>r.type==="QUALIFICATION"&&r.state==="FINISHED")
+    .flatMap(r=>r.results||[]).filter(x=>positive(x.result?.best_lap));
+  const best=Math.min(...entries.map(x=>x.result.best_lap));
+  const scorers=new Map(rows.map(d=>[d.id,d]));
+  for(const entry of entries){
+    const id=key(entry.uuid);
+    if(!id||!entry.name||entry.result.best_lap!==best)continue;
+    const d=scorers.get(id)??{id,name:entry.name,qualOnly:true,points:0};
+    if(d.qualifying)continue;
+    d.qualifying=best;
+    d.points+=2;
+    scorers.set(id,d);
+  }
+  return {rows,scorers:[...scorers.values()]};
+}
+const bonus=d=>[d.fastest?"Fastest lap +3":"",d.qualifying?"Qualifying +2":""].filter(Boolean).join(" · ");
+
 function summaries(drivers){
   for(const p of drivers){
-    p.starts=p.runs.length;
+    p.starts=p.runs.filter(d=>!d.qualOnly).length;
     p.points=p.runs.reduce((sum,d)=>sum+d.points,0);
     p.wins=p.runs.filter(d=>d.finish===1).length;
     p.podiums=p.runs.filter(d=>d.finish&&d.finish<=3).length;
     p.poles=p.runs.filter(d=>d.pole).length;
     p.fastest=p.runs.filter(d=>d.fastest).length;
-    p.rate=100*p.wins/p.starts;
+    p.rate=p.starts?100*p.wins/p.starts:null;
     p.dnfs=p.runs.filter(d=>d.dnf).length;
   }
 }
@@ -69,8 +90,8 @@ function summaries(drivers){
 export function career(p){
   return `<section><h2>Grand Prix</h2>${facts(p)}
   <p>${p.dnfs?p.dnfs+" flagged DNF · ":""}Average listed position ${avg(p.runs.map(d=>d.finish).filter(Boolean))} · Average positions gained ${meanGain(p.runs)}</p>
-  <details class="gp-history"><summary>Race history · ${p.starts}</summary>${table(["Date","Track","Grid","Result","GP pts","Best lap"],p.runs.map(d=>[
-    link(racePath(d.race),date(d.race)),e(d.race.track),place(d.grid),result(d),d.points,fmt(d.best)
+  <details class="gp-history"><summary>GP history · ${p.runs.length}</summary>${table(["Date","Track","Grid","Result","GP pts","Best lap"],p.runs.map(d=>[
+    link(racePath(d.race),date(d.race)),e(d.race.track),place(d.grid),result(d),d.points+(bonus(d)?`<small class="role">${bonus(d)}</small>`:""),fmt(d.best)
   ]))}</details><p class="stamp">${link("events/","All Grand Prix")} · ${link("about/","Coverage & counting rules")}</p></section>`;
 }
 
@@ -90,6 +111,10 @@ function raceBody(r,drivers){
       `<span>${i+1} ${ms===fastest?"<b>"+fmt(ms)+"</b>":fmt(ms)}${pit?" PIT":""}</span>`).join("")}</div></details>`;
   }).join("");
   return `<p>${date(r)} · ${r.course?link(r.course.path,r.course.name):e(r.track)} · ${r.rows.length} classified starts</p>
+  <p class="stamp">${[["Fastest race lap +3","fastest","best"],["Fastest qualifying time +2","qualifying","qualifying"]].map(([label,flag,time])=>{
+    const winners=r.scorers.filter(d=>d[flag]);
+    return winners.length?`<b>${label}</b> · ${winners.map(d=>driverLink(d.driver)).join(", ")} · ${fmt(winners[0][time])}`:"";
+  }).filter(Boolean).join("<br>")}</p>
   <h2>Race results</h2>${table(["Pos","Driver","Grid","Laps","Time","Best lap","GP pts"],r.rows.map(d=>[
     result(d),driverLink(d.driver),place(d.grid),d.count,d.dnf?"—":fmt(d.time),d.fastest?"<b>"+fmt(d.best)+"</b>":fmt(d.best),d.points
   ]))}<p class="stamp">Only explicit DNFs are marked. Time covers recorded laps, not necessarily full race distance. Green marks the fastest recorded lap. Grid is the starting position.</p>
@@ -120,13 +145,14 @@ export function grandPrix(add,cache,people,tracks){
   if(!cache.gp)throw Error("Missing GP cache");
   const drivers=new Map(), races=[];
   for(const raw of Object.values(cache.gp.races).sort((a,b)=>b.date-a.date||b.id-a.id)){
-    const rows=classify(raw);
-    if(!rows)continue;
+    const scored=scoreGP(raw);
+    if(!scored)continue;
+    const {rows,scorers}=scored;
     const course=(positive(raw.trackId)&&tracks.get(cache.snapshot.performances.find(x=>x.trackId===raw.trackId)?.commandName))||tracks.get(raw.track);
-    const r={...raw,rows,course};
+    const r={...raw,rows,scorers,course};
     races.push(r);
     if(course)(course.gps??=[]).push(r);
-    for(const d of rows){
+    for(const d of scorers){
       const p=drivers.get(d.id)??{id:d.id,name:d.name,runs:[]};
       drivers.set(d.id,p);
       d.race=r;d.driver=p;p.runs.push(d);
@@ -187,7 +213,7 @@ export function grandPrix(add,cache,people,tracks){
         return {name:p.name,path:root+p.path,rank:shared,primary:p[k],secondary:p.starts,
           records:p.runs.filter(d=>wins?d.finish===1:d.points>0).map(d=>({
             track:d.race.course?.name||d.race.track,path:root+racePath(d.race),
-            time:date(d.race),position:d.finish,points:d.points
+            time:date(d.race),position:d.finish,points:d.points,result:result(d),bonus:bonus(d)
           }))};
       });
       add(board(k),"Grand Prix · "+label,"BoatLabs Grand Prix drivers ranked by "+label.toLowerCase()+" across archived races.",{

@@ -122,14 +122,14 @@ export function publishProfiles(add,cache,people,tracks){
   const history=cache.playerHistory??={};
   add("players/","Players – Racers and builders","Browse BoatLabs Minecraft ice boat racers and track builders by username, role, time trial rank, points, world records and tracks built.",{
     type:"CollectionPage",body:`<p>${people.length} members · ${people.filter(p=>p.tt||p.gp).length} racers · ${people.filter(p=>p.builder).length} builders</p>
-    <p class="stamp">Roles reflect top 20 finishes, Grand Prix starts and open track credits. A dash means not listed.</p>${profileFilters()}`+
+    <p class="stamp">Roles reflect top 20 finishes, Grand Prix starts or qualifying bonuses and open track credits. A dash means not listed.</p>${profileFilters()}`+
     table(["Player","TT rank","Points","WRs","Built"],people.map(p=>[link(p.path,p.name)+`<small class="role">${e(role(p))}</small>`,rank(p.tt),p.points??"—",p.wins??"—",p.builder?.tracks.length??"—"]))+searchScript
   });
   for(const p of people){
     const b=p.builder,n=b?.tracks.length;
     const racing=p.tt?`${p.name} ranks #${p.tt} in BoatLabs time trials with ${number(p.points)} TT points and ${p.wins} world record${p.wins===1?"":"s"}.`:"";
     const building=b?`${p.name} is credited with ${n} open BoatLabs track${n===1?"":"s"}, ${n===1?b.tracks[0].name:"including "+b.tracks[0].name}.`:"";
-    const gp=p.gp?`${p.name} has ${p.gp.starts} recorded Grand Prix start${p.gp.starts===1?"":"s"} and ${p.gp.wins} wins.`:"";
+    const gp=p.gp?`${p.name} has ${p.gp.starts} recorded Grand Prix start${p.gp.starts===1?"":"s"} and ${p.gp.wins} wins, with ${p.gp.points} GP points.`:"";
     const desc=[building,racing,gp].filter(Boolean).join(" ");
     const avatar="https://minotar.net/helm/"+encodeURIComponent(p.name)+"/64";
     const entity={"@type":"Thing",name:p.name,description:role(p)+" · "+desc,url:origin+root+p.path,image:avatar,

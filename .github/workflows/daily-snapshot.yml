@@ -74,6 +74,8 @@ jobs:
               gh run download 49304412422 -n gp-import
             fi
           fi
+      - name: Check Grand Prix scoring rules
+        run: node scripts/gp-score.test.mjs
       - name: Build daily snapshot
         if: ${{ github.event.schedule == '30 22 * * *' || (github.event_name == 'workflow_dispatch' && inputs.refresh_data != false) }}
         run: npm run build
@@ -130,6 +132,7 @@ jobs:
                 const html=await res.text();
                 if(path==='events/wins/'||path==='events/points/'){
                   if(!res.ok||!html.includes('row podium-gold')||!html.includes('id="detail"')||!html.includes('id="shared"'))break;
+                  if(path==='events/points/'&&!html.includes("Fastest qualifying time +2"))break;
                   console.log(res.status,path,html.match(/<h1.*?<\/h1>/)[0]);
                   continue;
                 }
