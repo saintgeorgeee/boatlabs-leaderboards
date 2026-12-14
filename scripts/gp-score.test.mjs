@@ -1,6 +1,6 @@
 import {practiceLeader} from "./gp-fetch.mjs";
 import assert from "node:assert/strict";
-import {scoreGP} from "./grand-prix.mjs";
+import {scoreGP,completion,career} from "./grand-prix.mjs";
 const driver=(name,pos,time)=>({uuid:name,name,pos,grid:pos,laps:[[time]]});
 const lap=(name,best_lap)=>({name,uuid:name,result:{best_lap}});
 const final={type:"FINAL",state:"FINISHED",heats:[{state:"FINISHED",drivers:[
@@ -37,3 +37,14 @@ const fp={type:"PRACTICE",state:"FINISHED",heats:[{state:"FINISHED",driver_detai
 assert.deepEqual(practiceLeader([qWinner,fp,final]),sweep.practice);
 assert.equal(practiceLeader([qWinner,final]),null);
 assert.equal(practiceLeader([{...fp,state:"SETUP"}]),null);
+
+const winner={count:27,rawTime:1285993};
+assert.equal(completion({count:24,rawTime:1292116},winner),true);
+assert.equal(completion({count:11,rawTime:572367},winner),false);
+assert.equal(completion({count:2,rawTime:1797190734524},winner),null);
+assert.equal(completion({count:2,lastPass:1797190734524},{...winner,lastPass:1797191012361}),false);
+assert.equal(completion({count:27,dnf:true},winner),false);
+const compact=career({starts:3,finishes:0,unknown:0});
+assert.match(compact,/Starts: 3 · Finishes: 0/);
+assert.doesNotMatch(compact,/<dl|<details/);
+assert.match(career({starts:2,finishes:0,unknown:1}),/Finishes: —/);

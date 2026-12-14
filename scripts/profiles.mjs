@@ -129,8 +129,9 @@ export function publishProfiles(add,cache,people,tracks){
     const b=p.builder,n=b?.tracks.length;
     const racing=p.tt?`${p.name} ranks #${p.tt} in BoatLabs time trials with ${number(p.points)} TT points and ${p.wins} world record${p.wins===1?"":"s"}.`:"";
     const building=b?`${p.name} is credited with ${n} open BoatLabs track${n===1?"":"s"}, ${n===1?b.tracks[0].name:"including "+b.tracks[0].name}.`:"";
-    const gp=p.gp?`${p.name} has ${p.gp.starts} recorded Grand Prix start${p.gp.starts===1?"":"s"} and ${p.gp.wins} wins, with ${p.gp.points} GP points.`:"";
-    const desc=[building,racing,gp].filter(Boolean).join(" ");
+    const gp=p.gp?.finishes?`${p.name} has ${p.gp.starts} recorded Grand Prix start${p.gp.starts===1?"":"s"}, ${p.gp.finishes}${p.gp.unknown?"+":""} finishes and ${p.gp.wins} wins, with ${p.gp.points} GP points.`:"";
+    const intro=[building,racing,gp].filter(Boolean).join(" ");
+    const desc=intro||`${p.name} · BoatLabs Grand Prix · ${p.gp.starts} starts · ${p.gp.unknown?"Finish count unavailable":"0 finishes"}.`;
     const avatar="https://minotar.net/helm/"+encodeURIComponent(p.name)+"/64";
     const entity={"@type":"Thing",name:p.name,description:role(p)+" · "+desc,url:origin+root+p.path,image:avatar,
       subjectOf:b?.tracks.map(t=>({"@type":"WebPage",name:t.name,url:origin+root+t.path}))};
@@ -138,7 +139,7 @@ export function publishProfiles(add,cache,people,tracks){
       heading:p.name,parent:["players/","Players"],index:!!b||p.gp?.starts>=2||p.gp?.podiums>0||p.rows.length>=2||p.rows[0]?.position<=3,
       entity,at:p.tt||p.gp?cache.snapshot.fetchedAt:at,
       body:`<img width="64" height="64" src="${avatar}" alt="" onerror="this.onerror=null;this.src='https://mc-heads.net/avatar/${encodeURIComponent(p.name)}/64'">
-      <strong class="roles">${e(role(p))}</strong><p>${e(desc)}</p>
+      <strong class="roles">${e(role(p))}</strong>${intro?`<p>${e(intro)}</p>`:""}
       ${p.gp?career(p.gp):""}
       ${b?builderPanel(b,at):""}
       ${p.tt?racingPanel(p,tracks,history[p.path]??=[],day):""}`

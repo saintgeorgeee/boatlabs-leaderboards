@@ -21,8 +21,27 @@ const withHead=p=>{
 const labels={wins:"Wins",points:"GP Points",podiums:"Podiums",poles:"Pole positions",fastest:"Fastest laps",starts:"Starts",rate:"Win rate"};
 const board=k=>"events/"+k+"/";
 const tabs=()=>`<nav class="gp-nav">${link("events/","Race archive")}${Object.entries(labels).map(([k,v])=>link(board(k),v)).join("")}</nav>`;
-const facts=p=>`<dl class="facts">${Object.entries(labels).map(([k,v])=>`<div><dt>${v}</dt><dd>${k==="rate"?(p.starts?p.rate.toFixed(1)+"%":"—"):p[k]}</dd></div>`).join("")}</dl>`;
+export const finishText=p=>p.unknown?(p.finishes?p.finishes+"+":"—"):String(p.finishes);
+const {rate,...counts}=labels;
+const facts=p=>`<dl class="facts">${Object.entries({...counts,finishes:"Finishes",rate}).map(([k,v])=>`<div><dt>${v}</dt><dd>${k==="finishes"?finishText(p):k==="rate"?(p.starts?p.rate.toFixed(1)+"%":"—"):p[k]}</dd></div>`).join("")}</dl>`;
 const times=d=>d.laps?.map(l=>l[0]).filter(positive)||[];
+
+// Last pass is sometimes a Unix timestamp, sometimes elapsed milliseconds.
+function clock(t){
+  if(!positive(t))return null;
+  if(t<86400000)return "duration";
+  if(t>=1e12&&t<1e13)return "epoch";
+  return null;
+}
+export function completion(d,winner){
+  if(d.dnf)return false;
+  if(!positive(d.count)||!positive(winner.count))return null;
+  if(d.count>=winner.count)return true;
+  for(const field of ["lastPass","rawTime"]){
+    if(clock(d[field])&&clock(d[field])===clock(winner[field]))return d[field]>=winner[field];
+  }
+  return null;
+}
 
 export function classify(race){
   const finals=race.rounds.filter(r=>r.type==="FINAL"&&r.state==="FINISHED");
@@ -38,14 +57,16 @@ export function classify(race){
     ids.add(id);
     const dnf=!!(d.dnf||record?.dnf);
     const finish=dnf?null:positive(d.pos)?d.pos:null;
-    rows.push({id,name:d.name,finish,grid:positive(d.grid)?d.grid:null,dnf,
+    rows.push({id,name:d.name,finish,lastPass:d.lastPass,rawTime:record?.time,grid:positive(d.grid)?d.grid:null,dnf,
       best:laps.length?Math.min(...laps):null,laps:d.laps||[],time:positive(record?.time)&&record.time<86400000?record.time:null,count:record?.laps??laps.length});
   }
   const positions=rows.map(d=>d.finish).filter(Boolean);
   if(heat.state!=="FINISHED"||!positions.includes(1)||new Set(positions).size!==positions.length)return null;
   const best=Math.min(...rows.map(d=>d.best||Infinity));
+  const winner=rows.find(d=>d.finish===1);
   const poles=rows.filter(d=>d.grid===1);
   for(const d of rows){
+    d.completed=completion(d,winner);
     d.pole=poles.length===1&&d.grid===1;
     d.fastest=d.best===best;
     d.points=(GP_POINTS[d.finish-1]??0)+(d.fastest?3:0);
@@ -88,6 +109,8 @@ const bonus=d=>[d.fastest?"Fastest lap +3":"",d.qualifying?"Qualifying +2":"",d.
 function summaries(drivers){
   for(const p of drivers){
     p.starts=p.runs.filter(d=>!d.qualOnly).length;
+    p.finishes=p.runs.filter(d=>d.completed===true).length;
+    p.unknown=p.runs.filter(d=>d.completed===null).length;
     p.points=p.runs.reduce((sum,d)=>sum+d.points,0);
     p.wins=p.runs.filter(d=>d.finish===1).length;
     p.perfect=p.runs.filter(d=>d.perfect).length;
@@ -100,10 +123,12 @@ function summaries(drivers){
 }
 
 export function career(p){
-  return `<section><h2>Grand Prix</h2>${facts(p)}
+  const note=p.unknown?`<small class="role">Finish status unavailable for ${p.unknown} of ${p.starts} starts.</small>`:"";
+  if(!p.finishes)return `<section class="gp-compact"><h2>Grand Prix</h2><p>Starts: ${p.starts} · Finishes: ${finishText(p)}${note}</p></section>`;
+  return `<section><h2>Grand Prix</h2>${facts(p)}${note}<small class="role">${link("about/","How finishes are estimated")}</small>
   <p>${p.perfect?`<b>Perfect Wins: ${p.perfect}</b> · `:""}${p.dnfs?p.dnfs+" flagged DNF · ":""}Average listed position ${avg(p.runs.map(d=>d.finish).filter(Boolean))} · Average positions gained ${meanGain(p.runs)}</p>
   <details class="gp-history"><summary>GP history · ${p.runs.length}</summary>${table(["Date","Track","Grid","Result","GP pts","Best lap"],p.runs.map(d=>[
-    link(racePath(d.race),date(d.race)),e(d.race.track),place(d.grid),result(d),d.points+(bonus(d)?`<small class="role">${bonus(d)}</small>`:""),fmt(d.best)
+    link(racePath(d.race),date(d.race)),e(d.race.track),place(d.grid),result(d)+(d.qualOnly||d.dnf?"":`<small class="role">${d.completed===null?"Unknown":d.completed?"Finished":"Not finished"}</small>`),d.points+(bonus(d)?`<small class="role">${bonus(d)}</small>`:""),fmt(d.best)
   ]))}</details><p class="stamp">${link("events/","All Grand Prix")} · ${link("about/","Coverage & counting rules")}</p></section>`;
 }
 

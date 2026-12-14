@@ -139,7 +139,13 @@ jobs:
                 if(path!=='events/'&&!html.includes('class="gp-driver"'))break;
                 if(!res.ok||!html.includes('Grand Prix')||!html.includes('<tbody>'))break;
                 console.log(res.status,path,html.match(/<tbody>(.*?)<\/tr>/s)[1].slice(0,250));
-                if(path==='events/starts/')process.exit(0);
+                if(path==='events/starts/'){
+                  const profile=html.match(/<tbody>.*?href="([^"]+\/players\/[^"]+)"/s)?.[1];
+                  if(!profile)break;
+                  const check=await fetch(new URL(profile+'?check='+process.env.GITHUB_RUN_ID+'-'+i,url));
+                  const finish=(await check.text()).match(/<dt>Finishes<\/dt><dd>([^<]+)/);
+                  if(check.ok&&finish){console.log(check.status,profile,'Finishes:',finish[1]);process.exit(0)}
+                }
               }
             }
             await delay(5000);

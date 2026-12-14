@@ -28,7 +28,7 @@ function compact(a,event){
     type:r.type,state:r.state,label:r.label,index:r.round_index,
     results:r.results?.map(({name,uuid,result})=>({name,uuid,result})),
     heats:r.heats?.map(h=>({label:h.label,state:h.state,drivers:h.driver_details?.map(d=>({
-      name:d.name,uuid:d.uuid,pos:d.position,grid:d.start_position,dnf:d.dnf,
+      name:d.name,uuid:d.uuid,pos:d.position,grid:d.start_position,dnf:d.dnf,lastPass:d.total_time,
       laps:d.laps?.map(l=>[l.time,l.pitStop?1:0,l.isFastest?1:0])
     }))}))
   }));
