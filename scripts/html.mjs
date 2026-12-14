@@ -1,5 +1,11 @@
 export const root = "/boatlabs-leaderboards/";
 export const origin = "https://saintgeorgeee.github.io";
+export const iconFile="boatlabs-favicon-192.webp";
+export const logoFile="boatlabs-logo-512.webp";
+const home=origin+root;
+const brand="BoatLabs Leaderboards";
+const website={"@type":"WebSite","@id":home+"#website",url:home,name:brand,inLanguage:"en",
+  image:{"@type":"ImageObject",url:home+logoFile,width:512,height:512,caption:brand+" logo"}};
 export const source = "https://boatlabs.net/tracks";
 export const escape = s => String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"})[c]);
 export const link = (path,label) => `<a href="${root}${path}">${escape(label)}</a>`;
@@ -10,10 +16,10 @@ export function documentPage({path,title,description,at,html,body,heading,parent
   const url=origin+root+path;
   const isGP=path.startsWith("events/");
   const dataSource=isGP?"https://api.boatlabs.net/v1/timingsystems/getEvents":source;
-  const name=title+" | BoatLabs Leaderboards";
+  const name=path?title+" | "+brand:brand+" | "+title;
   const crumbs=[["","BoatLabs"],...(parent?[parent]:[]),[path,heading||title]];
   const schema={"@context":"https://schema.org","@type":type,url,name,description,inLanguage:"en",dateModified:at,
-    isBasedOn:dataSource,isPartOf:{"@type":"WebSite",url:origin+root,name:"BoatLabs Leaderboards"},
+    isBasedOn:dataSource,isPartOf:website,
     mainEntity:entity,
     breadcrumb:path?{"@type":"BreadcrumbList",itemListElement:crumbs.map(([p,n],i)=>({
       "@type":"ListItem",position:i+1,name:n,item:origin+root+p
@@ -22,6 +28,14 @@ export function documentPage({path,title,description,at,html,body,heading,parent
     .filter(([,token])=>token).map(([name,value])=>`<meta name="${name}" content="${escape(value)}">`).join("");
   const tags=`<title>${escape(name)}</title>
 ${verification}<link rel="canonical" href="${url}">
+<link rel="icon" type="image/webp" sizes="192x192" href="${home+iconFile}">
+<meta name="application-name" content="${brand}">
+<meta property="og:image" content="${home+logoFile}">
+<meta property="og:image:type" content="image/webp">
+<meta property="og:image:width" content="512"><meta property="og:image:height" content="512">
+<meta property="og:image:alt" content="${brand} logo">
+<meta name="twitter:card" content="summary"><meta name="twitter:image" content="${home+logoFile}">
+<meta name="twitter:image:alt" content="${brand} logo">
 <meta name="description" content="${escape(description)}">
 ${index?"":'<meta name="robots" content="noindex">'}
 <meta property="og:type" content="website"><meta property="og:site_name" content="BoatLabs Leaderboards">
