@@ -1,3 +1,4 @@
+import {practiceSeed} from "./gp-practice-seed.mjs";
 import {setTimeout as delay} from "node:timers/promises";
 import {readFile,writeFile} from "node:fs/promises";
 import {gunzipSync,gzipSync} from "node:zlib";
@@ -7,6 +8,17 @@ async function request(path){
   const res=await fetch(base+path,{signal:AbortSignal.timeout(20000),headers:{"User-Agent":"BoatLabs-Leaderboards/1.0 (Grand Prix archive)"}});
   if(res.status!==200) throw Object.assign(Error("HTTP "+res.status),{status:res.status});
   return res.json();
+}
+
+export function practiceLeader(rounds){
+  const practice=rounds.filter(r=>r.type==="PRACTICE"&&r.state==="FINISHED");
+  if(practice.length!==1||practice[0].heats?.length!==1)return null;
+  const heat=practice[0].heats[0];
+  const leaders=heat.driver_details?.filter(d=>d.position===1);
+  if(heat.state!=="FINISHED"||leaders?.length!==1||!leaders[0].uuid)return null;
+  const {uuid,laps}=leaders[0];
+  const time=Math.min(...(laps||[]).map(l=>l.time).filter(n=>Number.isSafeInteger(n)&&n>0));
+  return Number.isFinite(time)?{uuid,time}:null;
 }
 
 // Retain public session results only, never sign-ups or server settings.
@@ -21,7 +33,7 @@ function compact(a,event){
     }))}))
   }));
   return {id:a.id,name:a.name,date:event.race_date??a.date,track:event.track??a.track_name,
-    trackId:a.raced_track_id??a.track_id,season:a.season,rounds};
+    trackId:a.raced_track_id??a.track_id,season:a.season,practice:practiceLeader(a.rounds),rounds};
 }
 
 export async function collectGP(previous={},limit=12,read=request,save=async()=>{}){
@@ -64,6 +76,9 @@ export async function restoreGP(cache,refresh=false){
   if(!cache.gp?.races)cache.gp=JSON.parse(gunzipSync(await readFile("gp-import.json.gz")));
   if(Object.keys(cache.gp.races).length<600)throw Error("GP history missing or incomplete");
   cache.gp.checkedAt??="2026-12-14T14:08:35Z"; // Original archive import
+  for(const race of Object.values(cache.gp.races)){
+    if(!Object.hasOwn(race,"practice")&&practiceSeed[race.id])race.practice=practiceSeed[race.id];
+  }
   if(refresh){
     try{
       cache.gp=await collectGP(cache.gp);

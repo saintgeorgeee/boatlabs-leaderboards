@@ -13,7 +13,7 @@ const meanGain=rows=>avg(rows.filter(d=>d.grid&&d.finish).map(d=>d.grid-d.finish
 const result=d=>d.qualOnly?"Qualifying only":d.dnf?"DNF":place(d.finish);
 const driverLink=p=>link(p.path,p.name);
 export const GP_POINTS=[25,18,15,12,10,8,6,4,2,1];
-const gpScale=GP_POINTS.map((n,i)=>`<span>P${i+1} <b>${n}</b></span>`).join("")+'<span>Fastest race lap +3</span><span>Fastest qualifying time +2</span><span>Bonuses stack, including outside the top 10. Full credit for ties. No practice points.</span>';
+const gpScale=GP_POINTS.map((n,i)=>`<span>P${i+1} <b>${n}</b></span>`).join("")+'<span>Fastest race lap +3</span><span>Fastest qualifying time +2</span><span>Perfect Win +1 · P1 in free practice, qualifying and race</span><span>Time bonuses count even outside the top 10, including ties. No separate practice points.</span>';
 const withHead=p=>{
   const name=encodeURIComponent(p.name);
   return `<a class="gp-driver" href="${root}${p.path}"><img width="28" height="28" loading="lazy" decoding="async" src="https://minotar.net/helm/${name}/32" onerror="this.onerror=null;this.src='https://mc-heads.net/avatar/${name}/32'" alt=""><span>${e(p.name)}</span></a>`;
@@ -70,15 +70,27 @@ export function scoreGP(race){
     d.points+=2;
     scorers.set(id,d);
   }
+  // A tied fastest lap or a grid P1 is not necessarily a classified session win.
+  const winner=rows[0];
+  const sessions=race.rounds.filter(r=>r.type==="QUALIFICATION"&&r.state==="FINISHED");
+  const heats=sessions.length===1?sessions[0].heats:[];
+  const first=heats?.length===1&&heats[0].state==="FINISHED"
+    ?heats[0].drivers?.filter(d=>d.pos===1&&times(d).length):[];
+  if(first?.length===1&&key(first[0].uuid)===winner.id&&
+     key(race.practice?.uuid)===winner.id&&positive(race.practice.time)){
+    winner.perfect=true;
+    winner.points++;
+  }
   return {rows,scorers:[...scorers.values()]};
 }
-const bonus=d=>[d.fastest?"Fastest lap +3":"",d.qualifying?"Qualifying +2":""].filter(Boolean).join(" · ");
+const bonus=d=>[d.fastest?"Fastest lap +3":"",d.qualifying?"Qualifying +2":"",d.perfect?"Perfect Win +1":""].filter(Boolean).join(" · ");
 
 function summaries(drivers){
   for(const p of drivers){
     p.starts=p.runs.filter(d=>!d.qualOnly).length;
     p.points=p.runs.reduce((sum,d)=>sum+d.points,0);
     p.wins=p.runs.filter(d=>d.finish===1).length;
+    p.perfect=p.runs.filter(d=>d.perfect).length;
     p.podiums=p.runs.filter(d=>d.finish&&d.finish<=3).length;
     p.poles=p.runs.filter(d=>d.pole).length;
     p.fastest=p.runs.filter(d=>d.fastest).length;
@@ -89,7 +101,7 @@ function summaries(drivers){
 
 export function career(p){
   return `<section><h2>Grand Prix</h2>${facts(p)}
-  <p>${p.dnfs?p.dnfs+" flagged DNF · ":""}Average listed position ${avg(p.runs.map(d=>d.finish).filter(Boolean))} · Average positions gained ${meanGain(p.runs)}</p>
+  <p>${p.perfect?`<b>Perfect Wins: ${p.perfect}</b> · `:""}${p.dnfs?p.dnfs+" flagged DNF · ":""}Average listed position ${avg(p.runs.map(d=>d.finish).filter(Boolean))} · Average positions gained ${meanGain(p.runs)}</p>
   <details class="gp-history"><summary>GP history · ${p.runs.length}</summary>${table(["Date","Track","Grid","Result","GP pts","Best lap"],p.runs.map(d=>[
     link(racePath(d.race),date(d.race)),e(d.race.track),place(d.grid),result(d),d.points+(bonus(d)?`<small class="role">${bonus(d)}</small>`:""),fmt(d.best)
   ]))}</details><p class="stamp">${link("events/","All Grand Prix")} · ${link("about/","Coverage & counting rules")}</p></section>`;
@@ -115,6 +127,7 @@ function raceBody(r,drivers){
     const winners=r.scorers.filter(d=>d[flag]);
     return winners.length?`<b>${label}</b> · ${winners.map(d=>driverLink(d.driver)).join(", ")} · ${fmt(winners[0][time])}`:"";
   }).filter(Boolean).join("<br>")}</p>
+  ${r.rows[0].perfect?`<p class="stamp"><b>Perfect Win +1</b> · ${driverLink(r.rows[0].driver)} · Free practice P1 (${fmt(r.practice.time)}), qualifying P1 and race P1</p>`:""}
   <h2>Race results</h2>${table(["Pos","Driver","Grid","Laps","Time","Best lap","GP pts"],r.rows.map(d=>[
     result(d),driverLink(d.driver),place(d.grid),d.count,d.dnf?"—":fmt(d.time),d.fastest?"<b>"+fmt(d.best)+"</b>":fmt(d.best),d.points
   ]))}<p class="stamp">Only explicit DNFs are marked. Time covers recorded laps, not necessarily full race distance. Green marks the fastest recorded lap. Grid is the starting position.</p>

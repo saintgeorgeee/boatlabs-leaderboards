@@ -132,7 +132,7 @@ jobs:
                 const html=await res.text();
                 if(path==='events/wins/'||path==='events/points/'){
                   if(!res.ok||!html.includes('row podium-gold')||!html.includes('id="detail"')||!html.includes('id="shared"'))break;
-                  if(path==='events/points/'&&!html.includes("Fastest qualifying time +2"))break;
+                  if(path==='events/points/'&&(!html.includes("Fastest qualifying time +2")||!html.includes("Perfect Win +1")))break;
                   console.log(res.status,path,html.match(/<h1.*?<\/h1>/)[0]);
                   continue;
                 }

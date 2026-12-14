@@ -1,8 +1,11 @@
 name: Historical practice leaders
 on:
-  push:
-    branches: [main]
-    paths: ['.github/workflows/gp-practice.yml']
+  workflow_dispatch:
+    inputs:
+      backup_run:
+        description: "Run ID with gp-backup (one-off recovery only)"
+        type: string
+        required: true
 permissions:
   contents: read
   actions: read
@@ -11,8 +14,9 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - run: gh run download 49304412422 -n gp-import
+      - run: gh run download "$BACKUP_RUN" -n gp-backup
         env:
+          BACKUP_RUN: ${{ inputs.backup_run }}
           GH_TOKEN: ${{ github.token }}
       - run: node scripts/gp-practice-import.mjs
       - uses: actions/upload-artifact@v4

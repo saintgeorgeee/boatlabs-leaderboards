@@ -5,6 +5,7 @@ import {classify} from "./grand-prix.mjs";
 const {races}=JSON.parse(gunzipSync(await readFile("gp-import.json.gz")));
 const results={};
 for(const race of Object.values(races).reverse()){
+  if(Object.hasOwn(race,"practice"))continue;
   const winner=classify(race)?.[0];
   const pole=race.rounds.find(r=>r.type==="QUALIFICATION"&&r.state==="FINISHED")?.heats[0]?.drivers.find(d=>d.pos===1);
   if(!winner||pole?.uuid.replaceAll("-","")!==winner.id)continue;
