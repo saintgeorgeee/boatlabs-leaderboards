@@ -61,10 +61,15 @@ with sync_playwright() as pw:
     p.locator('tbody a').first.click()
     assert p.locator('h1').is_visible()
    assert not errors,errors
-  for path in ['events/','events/wins/','events/rate/','events/starts/']:
+  for path in ['events/','events/wins/','events/points/','events/rate/','events/starts/']:
    p.goto(base+path,wait_until='domcontentloaded')
    assert p.evaluate('document.documentElement.scrollWidth<=innerWidth'),path
    assert p.locator('tbody tr').count()>0
+   if path!='events/':
+    assert p.locator('.gp-driver img').count()==p.locator('tbody tr').count()
+   if path=='events/points/':
+    p.locator('summary').first.click()
+    assert p.locator('.scale span').count()==10
    if js:
     query=p.locator('#member-filters input')
     query.fill('zzzzzzzzzzzzzzzzzzzz')

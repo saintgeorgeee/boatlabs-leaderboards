@@ -3,7 +3,7 @@ import { renderBuilderChoices } from "./builders.mjs";
 
 const escapeHtml = (value) => String(value).replace(/[&<>"']/g, (character) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[character]);
 
-function previewRow(player, index, label, snapshotTimestamp) {
+export function previewRow(player, index, label, snapshotTimestamp) {
   const name = escapeHtml(player.name);
   return `<div class="preview-row"><span class="rank">${index + 1}</span><img src="https://minotar.net/helm/${encodeURIComponent(player.name)}/32?cache=${encodeURIComponent(snapshotTimestamp)}" onerror="this.onerror=null;this.src='https://mc-heads.net/avatar/${encodeURIComponent(player.name)}/32'" alt=""><span class="name">${name}</span><strong>${player.value} ${label}</strong></div>`;
 }

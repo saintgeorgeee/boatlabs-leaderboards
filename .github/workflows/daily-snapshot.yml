@@ -124,10 +124,11 @@ jobs:
             const head = (await response.text()).split('</head>')[0];
             if (response.ok && head.includes(tag)) {
               console.log(response.status, response.url, 'HTML head:', tag);
-              const paths=['events/','events/wins/','events/starts/'];
+              const paths=['events/','events/wins/','events/points/','events/starts/'];
               for(const path of paths){
                 const res=await fetch(new URL(path+'?check='+process.env.GITHUB_RUN_ID+'-'+i,url));
                 const html=await res.text();
+                if(path!=='events/'&&!html.includes('class="gp-driver"'))break;
                 if(!res.ok||!html.includes('Grand Prix')||!html.includes('<tbody>'))break;
                 console.log(res.status,path,html.match(/<tbody>(.*?)<\/tr>/s)[1].slice(0,250));
                 if(path==='events/starts/')process.exit(0);

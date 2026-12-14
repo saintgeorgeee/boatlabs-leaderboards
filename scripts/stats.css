@@ -48,9 +48,18 @@ summary{cursor:pointer;margin:8px 0;color:#ffc85c}
 .gp-results,.gp-history,.scroll{min-width:0;max-width:100%}
 @media(max-width:600px){
  .gp-results table,.gp-history table{white-space:normal;table-layout:fixed}
- .gp-results table:has(th:nth-child(6)) th:nth-child(1){width:10%}
- .gp-results table:has(th:nth-child(6)) th:nth-child(2){width:24%}
- .gp-results table:has(th:nth-child(6)) th:nth-child(3),.gp-results table:has(th:nth-child(6)) th:nth-child(4){width:11%}
+ .gp-results table:has(th:nth-child(7)) th:nth-child(1){width:10%}
+ .gp-results table:has(th:nth-child(7)) th:nth-child(2){width:20%}
+ .gp-results table:has(th:nth-child(7)) th:nth-child(3),.gp-results table:has(th:nth-child(7)) th:nth-child(4){width:10%}
  .gp-results td,.gp-results th{padding:9px 2px;font-size:clamp(10px,2.95vw,12px)}
  .gp-results td:nth-child(2),.gp-results th:nth-child(2){text-align:left}
+}
+
+.gp-board td:nth-child(2),.gp-board th:nth-child(2){text-align:left}
+.gp-driver{display:inline-flex;align-items:center;gap:9px;color:inherit;vertical-align:middle}
+.gp-driver img{float:none;margin:0;width:28px;height:28px;border-radius:6px;flex:none;background:#263140}
+.gp-board td:nth-child(3){color:#ffc85c;font-weight:750}
+@media(max-width:600px){
+ .gp-driver{gap:6px}.gp-driver img{width:23px;height:23px}
+ .gp-results table:has(th:nth-child(7)) th:last-child{width:9%}
 }

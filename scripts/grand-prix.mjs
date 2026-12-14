@@ -1,4 +1,5 @@
-import {escape as e,link,table} from "./html.mjs";
+import {previewRow} from "./home-template.mjs";
+import {escape as e,link,table,root} from "./html.mjs";
 
 const positive=n=>Number.isSafeInteger(n)&&n>0;
 const key=s=>String(s||"").replaceAll("-","").toLowerCase();
@@ -10,7 +11,13 @@ const avg=ns=>ns.length?(ns.reduce((a,b)=>a+b,0)/ns.length).toFixed(1):"—";
 const meanGain=rows=>avg(rows.filter(d=>d.grid&&d.finish).map(d=>d.grid-d.finish));
 const result=d=>d.dnf?"DNF":place(d.finish);
 const driverLink=p=>link(p.path,p.name);
-const labels={wins:"Wins",podiums:"Podiums",poles:"Pole positions",fastest:"Fastest laps",starts:"Starts",rate:"Win rate"};
+export const GP_POINTS=[25,18,15,12,10,8,6,4,2,1];
+const pointsInfo=`<details><summary>How GP Points work</summary><p>Each Grand Prix awards points to the top 10 in the final. No points for DNFs, qualifying or fastest laps. All included races count.</p><div class="scale">${GP_POINTS.map((n,i)=>`<span>P${i+1} <b>${n}</b></span>`).join("")}</div></details>`;
+const withHead=p=>{
+  const name=encodeURIComponent(p.name);
+  return `<a class="gp-driver" href="${root}${p.path}"><img width="28" height="28" loading="lazy" decoding="async" src="https://minotar.net/helm/${name}/32" onerror="this.onerror=null;this.src='https://mc-heads.net/avatar/${name}/32'" alt=""><span>${e(p.name)}</span></a>`;
+};
+const labels={wins:"Wins",points:"GP Points",podiums:"Podiums",poles:"Pole positions",fastest:"Fastest laps",starts:"Starts",rate:"Win rate"};
 const board=k=>"events/"+k+"/";
 const tabs=()=>`<nav class="gp-nav">${link("events/","Race archive")}${Object.entries(labels).map(([k,v])=>link(board(k),v)).join("")}</nav>`;
 const facts=p=>`<dl class="facts">${Object.entries(labels).map(([k,v])=>`<div><dt>${v}</dt><dd>${k==="rate"?p.rate.toFixed(1)+"%":p[k]}</dd></div>`).join("")}</dl>`;
@@ -38,6 +45,7 @@ export function classify(race){
   const best=Math.min(...rows.map(d=>d.best||Infinity));
   const poles=rows.filter(d=>d.grid===1);
   for(const d of rows){
+    d.points=GP_POINTS[d.finish-1]??0;
     d.pole=poles.length===1&&d.grid===1;
     d.fastest=d.best===best;
   }
@@ -47,6 +55,7 @@ export function classify(race){
 function summaries(drivers){
   for(const p of drivers){
     p.starts=p.runs.length;
+    p.points=p.runs.reduce((sum,d)=>sum+d.points,0);
     p.wins=p.runs.filter(d=>d.finish===1).length;
     p.podiums=p.runs.filter(d=>d.finish&&d.finish<=3).length;
     p.poles=p.runs.filter(d=>d.pole).length;
@@ -59,8 +68,8 @@ function summaries(drivers){
 export function career(p){
   return `<section><h2>Grand Prix</h2>${facts(p)}
   <p>${p.dnfs?p.dnfs+" flagged DNF · ":""}Average listed position ${avg(p.runs.map(d=>d.finish).filter(Boolean))} · Average positions gained ${meanGain(p.runs)}</p>
-  <details class="gp-history"><summary>Race history · ${p.starts}</summary>${table(["Date","Track","Grid","Result","Best lap"],p.runs.map(d=>[
-    link(racePath(d.race),date(d.race)),e(d.race.track),place(d.grid),result(d),fmt(d.best)
+  <details class="gp-history"><summary>Race history · ${p.starts}</summary>${table(["Date","Track","Grid","Result","GP pts","Best lap"],p.runs.map(d=>[
+    link(racePath(d.race),date(d.race)),e(d.race.track),place(d.grid),result(d),d.points,fmt(d.best)
   ]))}</details><p class="stamp">${link("events/","All Grand Prix")} · ${link("about/","Coverage & counting rules")}</p></section>`;
 }
 
@@ -80,8 +89,8 @@ function raceBody(r,drivers){
       `<span>${i+1} ${ms===fastest?"<b>"+fmt(ms)+"</b>":fmt(ms)}${pit?" PIT":""}</span>`).join("")}</div></details>`;
   }).join("");
   return `<p>${date(r)} · ${r.course?link(r.course.path,r.course.name):e(r.track)} · ${r.rows.length} classified starts</p>
-  <h2>Race results</h2>${table(["Pos","Driver","Grid","Laps","Time","Best lap"],r.rows.map(d=>[
-    result(d),driverLink(d.driver),place(d.grid),d.count,d.dnf?"—":fmt(d.time),d.fastest?"<b>"+fmt(d.best)+"</b>":fmt(d.best)
+  <h2>Race results</h2>${table(["Pos","Driver","Grid","Laps","Time","Best lap","GP pts"],r.rows.map(d=>[
+    result(d),driverLink(d.driver),place(d.grid),d.count,d.dnf?"—":fmt(d.time),d.fastest?"<b>"+fmt(d.best)+"</b>":fmt(d.best),d.points
   ]))}<p class="stamp">Only explicit DNFs are marked. Time covers recorded laps, not necessarily full race distance. Green marks the fastest recorded lap. Grid is the starting position.</p>
   ${q.map(round=>round.heats?.filter(h=>h.drivers?.length).map(h=>`<details><summary>${e(round.label||"Qualifying")} · ${e(h.label||"Results")}</summary>${table(["Place","Driver","Best lap"],[...h.drivers].sort((a,b)=>a.pos-b.pos).map(d=>{
     const p=drivers.get(key(d.uuid)),laps=times(d);
@@ -165,18 +174,22 @@ export function grandPrix(add,cache,people,tracks){
     add(racePath(r),r.name+" · "+r.track,desc,{heading:r.name,parent,body:`<section class="gp-results">${raceBody(r,drivers)}</section>`});
   }
 
+  const previews={};
   for(const [k,label] of Object.entries(labels)){
     const list=all.filter(p=>k==="rate"?p.starts>=10:p[k]>0).sort((a,b)=>b[k]-a[k]||b.starts-a.starts||a.name.localeCompare(b.name));
+    if(k==="wins"||k==="points")previews[k]=list.slice(0,3).map((p,i)=>previewRow({name:p.name,value:p[k]},i,k==="wins"?"wins":"pts",cache.snapshot.fetchedAt)).join("");
     let rank;
     const rows=list.map((p,i)=>{
       if(!i||list[i-1][k]!==p[k])rank=i+1;
-      return ["#"+rank,driverLink(p),k==="rate"?p.rate.toFixed(1)+"%":p[k],k==="starts"?p.wins:p.starts];
+      return ["#"+rank,withHead(p),k==="rate"?p.rate.toFixed(1)+"%":p[k],k==="starts"?p.wins:p.starts];
     });
     add(board(k),"Grand Prix · "+label,"BoatLabs Grand Prix drivers ranked by "+label.toLowerCase()+" across archived races.",{
-      parent,type:"CollectionPage",body:tabs()+coverage+(k==="rate"?"<p>Minimum 10 starts.</p>":"")+filters.replaceAll("events, tracks or winners","driver").replace("<select","<select hidden")+table(["Rank","Driver",label,k==="starts"?"Wins":"Starts"],rows)+filterScript.replace("No matching races.","No matching drivers.")
+      parent,type:"CollectionPage",body:tabs()+coverage+(k==="points"?pointsInfo:"")+(k==="rate"?"<p>Minimum 10 starts.</p>":"")+filters.replaceAll("events, tracks or winners","driver").replace("<select","<select hidden")+'<section class="gp-board">'+table(["Rank","Driver",label,k==="starts"?"Wins":"Starts"],rows)+'</section>'+filterScript.replace("No matching races.","No matching drivers.")
     });
   }
   console.log(`GP: ${races.length} races · ${all.length} drivers · ${races.filter(r=>!r.course).length} unlinked tracks`);
-  return `<h2 class="group-title">Grand Prix</h2><section class="choices"><a class="choice" href="./events/wins/"><span class="tag">GRAND PRIX WINS</span><h3>Current leaders</h3><div class="preview">${[...all].sort((a,b)=>b.wins-a.wins||b.starts-a.starts).slice(0,3).map((p,i)=>`<div class="preview-row"><span class="rank">${i+1}</span><img loading="lazy" src="https://minotar.net/helm/${encodeURIComponent(p.name)}/32" alt=""><span class="name">${e(p.name)}</span><strong>${p.wins} wins</strong></div>`).join("")}</div><span class="arrow">View GP standings →</span></a>
-  <a class="choice performance" href="./events/"><span class="tag">RACE ARCHIVE · ${races.length} GP</span><h3>Latest winners</h3><div class="preview">${races.slice(0,3).map(r=>`<div class="preview-row" style="grid-template-columns:1fr 1fr"><span class="name">${e(r.track)}</span><strong class="name" style="text-align:right">${e(r.rows[0].name)}</strong></div>`).join("")}</div><span class="arrow">Browse results →</span></a></section>`;
+  return `<h2 class="group-title">Grand Prix</h2><section class="choices">
+  <a class="choice" href="./events/wins/"><span class="tag">GRAND PRIX WINS</span><h3>Current leaders</h3><div class="preview">${previews.wins}</div><span class="arrow">View full leaderboard →</span></a>
+  <a class="choice performance" href="./events/points/"><span class="tag">GP POINTS LEADERBOARD</span><h3>Current leaders</h3><div class="preview">${previews.points}</div><span class="arrow">View full leaderboard →</span></a></section>
+  <a href="./events/" style="display:flex;justify-content:space-between;margin-top:12px;padding:13px 18px;font-size:13px;font-weight:700;border-radius:12px;border:1px solid var(--line);background:#10161f;color:var(--gold);text-decoration:none">Grand Prix archive <span>${races.length} races →</span></a>`;
 }
