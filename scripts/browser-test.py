@@ -74,7 +74,8 @@ with sync_playwright() as pw:
      p.locator('select').select_option(index=1)
      assert p.locator('tbody tr:visible').count()
    p.locator('tbody a').first.click()
-   assert p.evaluate('document.documentElement.scrollWidth<=innerWidth'),p.url
+   p.wait_for_load_state('load')
+   assert p.evaluate('document.documentElement.scrollWidth<=innerWidth'),(p.url,p.evaluate('[...document.querySelectorAll("body,main,header,section,.scroll,details,h1,footer")].map(x=>[x.tagName,x.getBoundingClientRect().right])'))
    if path=='events/':
     assert p.locator('.gp-results tbody tr').count()
     p.locator('.splits').first.locator('..').locator('summary').click()
