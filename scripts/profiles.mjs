@@ -57,6 +57,8 @@ function aggregate(tracks,key,format){
   return format(sum)+(known.length===tracks.length?"":` <small>(${known.length}/${tracks.length} tracks)</small>`);
 }
 
+const cards=items=>`<dl class="facts">${items.map(([k,v])=>`<div><dt>${k}</dt><dd>${v}</dd></div>`).join("")}</dl>`;
+
 function builderPanel(b,at){
   const tracks=b.tracks, best=tracks[0];
   const played=tracks.filter(t=>valid(t.ms));
@@ -66,14 +68,15 @@ function builderPanel(b,at){
     ["Avg hours / track",avg],
     ["Finishes",aggregate(tracks,"finishes",number)]
   ];
-  return `<section id="built"><h2>Tracks built · ${tracks.length}</h2>
-  <dl class="facts">${facts.map(([k,v])=>`<div><dt>${k}</dt><dd>${v}</dd></div>`).join("")}</dl>
-  <p class="ranks">${b.ranks.join(" · ")}</p>
-  ${played.length===tracks.length && tracks.length>1?`<p>Most played: ${link(best.path,best.name)} · ${hours(best.ms)} h</p>`:""}
+  return `<section id="built"><h2>Tracks built</h2>
+  ${cards(facts)}
+  ${b.ranks.length?`<p class="ranks">${b.ranks.join(" · ")}</p>`:""}
+  ${played.length===tracks.length && tracks.length>1?`<p class="ranks">Most played: ${link(best.path,best.name)} · ${hours(best.ms)} h</p>`:""}
+  <details><summary>Built tracks · ${tracks.length}</summary>
   ${table(["Track","Difficulty","Hours","Finishes"],tracks.map(t=>[
     link(t.path,t.name),e(t.difficulty),hours(t.ms),t.finishes==null?"—":number(t.finishes)
   ]))}
-  <p class="stamp">Open tracks credited to ${e(b.name)} · Playtime as of ${at.slice(0,10)}. Finishes count runs by all players, not unique racers.</p></section>`;
+  <p class="stamp">Open tracks credited to ${e(b.name)} · Playtime as of ${at.slice(0,10)}. Finishes count runs by all players, not unique racers.</p></details></section>`;
 }
 
 function racingPanel(p,tracks,log,day){
@@ -84,11 +87,16 @@ function racingPanel(p,tracks,log,day){
   const results=[...p.rows].sort((a,b)=>a.position-b.position||a.track.localeCompare(b.track)).map(r=>[
     link(tracks.get(r.commandName).path,r.track),"P"+r.position,e(r.time)+(r.verified?' <b title="Verified">✓</b>':""),r.points
   ]);
-  const trend=previous?`<h2>Recent snapshots</h2><p>TT rank since ${previous[0]}: ${delta>0?"up "+delta:delta<0?"down "+(-delta):"unchanged"}.</p>`+
-    table(["UTC day","TT rank","Points","WR rank","WRs"],log.slice(-30).reverse().map(([d,tt,pts,wr,w])=>[d,rank(tt),pts,rank(wr),w])):"";
-  return `<section><h2>Top 20 finishes · ${p.rows.length}</h2>
-  <p>${link("tt/","TT rank")} ${rank(p.tt)} · ${link("wr/","WR rank")} ${rank(p.wr)} · ${p.wins} WRs (${p.verified} verified) · ${p.rows.filter(r=>r.position<=3).length} podiums</p>
-  ${table(["Track","Place","Time","TT pts"],results)}<p><b>✓</b> Verified by source flag</p>${trend}</section>`;
+  const trend=previous?`<details><summary>Recent snapshots · ${Math.min(log.length,30)}</summary><p class="ranks">TT rank since ${previous[0]}: ${delta>0?"up "+delta:delta<0?"down "+(-delta):"unchanged"}.</p>`+
+    table(["UTC day","TT rank","Points","WR rank","WRs"],log.slice(-30).reverse().map(([d,tt,pts,wr,w])=>[d,rank(tt),pts,rank(wr),w]))+"</details>":"";
+  return `<section id="time-trials"><h2>Time trials</h2>
+  ${cards([
+    [link("tt/","TT rank"),rank(p.tt)],["TT points",number(p.points)],["Podiums",p.rows.filter(r=>r.position<=3).length],
+    [link("wr/","WR rank"),rank(p.wr)],["World records",p.wins],["Verified WRs",p.verified]
+  ])}
+  <details><summary>Top 20 finishes · ${results.length}</summary>
+  ${table(["Track","Place","Time","TT pts"],results)}<p class="stamp"><b>✓</b> Verified by BoatLabs</p></details>
+  ${trend}</section>`;
 }
 
 function profileFilters(){
@@ -140,9 +148,11 @@ export function publishProfiles(add,cache,people,tracks){
       entity,at:p.tt||p.gp?cache.snapshot.fetchedAt:at,
       body:`<img width="64" height="64" src="${avatar}" alt="" onerror="this.onerror=null;this.src='https://mc-heads.net/avatar/${encodeURIComponent(p.name)}/64'">
       <strong class="roles">${e(role(p))}</strong>${intro?`<p>${e(intro)}</p>`:""}
+      <div class="profile-stats">
+      ${p.tt?racingPanel(p,tracks,history[p.path]??=[],day):""}
       ${p.gp?career(p.gp):""}
       ${b?builderPanel(b,at):""}
-      ${p.tt?racingPanel(p,tracks,history[p.path]??=[],day):""}`
+      </div>`
     });
   }
 }

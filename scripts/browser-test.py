@@ -114,6 +114,21 @@ with sync_playwright() as pw:
    else:
     assert p.locator('.gp-history').count()
    assert not errors,errors
+  example='players/martinitusxd/'
+  if (Path('site')/example/'index.html').exists():
+   p.goto(base+example,wait_until='load')
+   assert p.locator('.profile-stats details[open]').count()==0
+   for group in p.locator('.profile-stats details').all():
+    summary=group.locator('summary')
+    rows=group.locator('tbody tr')
+    assert rows.count()==int(summary.inner_text().split('·')[-1])
+    assert not rows.first.is_visible()
+    summary.click()
+    assert rows.first.is_visible()
+    assert p.evaluate('document.documentElement.scrollWidth<=innerWidth')
+    summary.click()
+    assert not rows.first.is_visible()
+   assert not errors,errors
   print(width,js,"OK")
   p.close()
  b.close()
