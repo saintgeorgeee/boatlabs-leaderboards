@@ -1,0 +1,22 @@
+name: Track catalog check
+on:
+  push:
+    branches: [audit-track-origin-1215]
+permissions: {}
+jobs:
+  inspect:
+    runs-on: ubuntu-latest
+    steps:
+      - run: |
+          node --input-type=module <<'JS'
+          const data=await (await fetch("https://api.boatlabs.net/v1/timingsystems/getTracks")).json();
+          const tracks=(data.tracks??data).filter(t=>t.open!==false&&t.command_name);
+          console.log("CHECK",tracks.length,Object.keys(data).slice(0,8).join(","), [...new Set(tracks.flatMap(t=>Object.keys(t)))].join(","));
+          for(const k of Object.keys(tracks[0])){
+           const m=new Map();for(const t of tracks){let val=JSON.stringify(t[k]);if(!m.has(val))m.set(val,[]);m.get(val).push(t.command_name)}
+           if((m.size<20||/server|event|world/i.test(k))&&!/owner/i.test(k)) console.log("CHECK",k,JSON.stringify([...m].slice(0,20).map(([v,a])=>[v?.slice(0,100),a.length,a.slice(0,4)])));
+          }
+          console.log("CHECK",JSON.stringify(tracks.slice(-10).map(t=>[t.id,t.command_name])));
+          const spec=await fetch("https://api.boatlabs.net/openapi.json");
+          if(spec.ok){let a=await spec.json();console.log("CHECK",JSON.stringify(Object.entries(a.paths).filter(([k])=>k.endsWith("getTracks"))).slice(0,1600))}
+          JS
