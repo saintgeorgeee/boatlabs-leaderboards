@@ -148,7 +148,7 @@ export function renderBuilderPage(data, mode) {
 <div class="tools"><input id="search" class="search" type="search" placeholder="Search builder or track" aria-label="Search builder or track" autocomplete="off"></div>
 ${average?`<section class="points-panel"><div class="tt-points-details"><strong>Only players with AT LEAST ${MIN_AVERAGE_TRACKS} tracks appear here</strong></div></section>`:""}
 <section id="layout" class="layout"><div class="panel"><div class="list-head"><span>RANK</span><span>PLAYER</span><span>${mode.column}</span>${single?"":"<span>TRACKS</span>"}</div><div id="rows">${rows}<p id="empty" class="empty" hidden>No matching builders or tracks.</p></div></div><aside id="detail" class="panel" aria-label="Builder tracks"><div class="detail-empty">Select a builder to see their tracks.</div></aside></section>
-<footer class="foot"><a href="../tracks/">Tracks</a> · We credit the owner listed by BoatLabs. ${single?"Only each builder’s most played track counts.":average?"We divide total hours by the number of tracks.":"We rank by total playtime and round to whole hours for display."}</footer>
+<footer class="foot"><a href="../tracks/">Tracks</a> · Track credits follow BoatLabs ownership records. ${single?"Only the most played track per builder counts.":average?"Average = total hours divided by tracks built.":"Ranked by total played time; displayed to the nearest hour."}</footer>
 ${trackRankingLink("../")}
 </main>${details}<script>
 const rows=document.getElementById("rows"),panel=document.getElementById("detail"),layout=document.getElementById("layout");

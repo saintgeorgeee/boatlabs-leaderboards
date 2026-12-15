@@ -131,9 +131,9 @@ export function publishProfiles(add,cache,people,tracks){
   });
   for(const p of people){
     const b=p.builder,n=b?.tracks.length;
-    const racing=p.tt?`${p.name} is #${p.tt} in BoatLabs time trials with ${number(p.points)} TT points${p.wins?` and ${p.wins} world record${p.wins===1?"":"s"}`:""}.`:"";
-    const building=b?`BoatLabs lists ${racing?"them":p.name} as the builder of ${n===1?b.tracks[0].name:n+" open tracks, including "+b.tracks[0].name}.`:"";
-    const gp=p.gp?.finishes?`${racing||building?"They have":p.name+" has"} started ${p.gp.starts} GP${p.gp.starts===1?"":"s"}${p.gp.wins?",":" and"} finished ${p.gp.unknown?"at least ":""}${p.gp.finishes}${p.gp.wins?" and won "+p.gp.wins:""}, scoring ${number(p.gp.points)} GP point${p.gp.points===1?"":"s"}.`:"";
+    const racing=p.tt?`${p.name} ranks #${p.tt} in BoatLabs time trials with ${number(p.points)} TT points and ${p.wins} world record${p.wins===1?"":"s"}.`:"";
+    const building=b?`${racing?"Builder credits:":p.name+" is credited with"} ${n} open BoatLabs track${n===1?"":"s"}, ${n===1?b.tracks[0].name:"including "+b.tracks[0].name}.`:"";
+    const gp=p.gp?.finishes?`${racing||building?"Grand Prix:":p.name+" has"} ${p.gp.starts} ${racing||building?"":"Grand Prix "}start${p.gp.starts===1?"":"s"}, ${p.gp.finishes}${p.gp.unknown?"+":""} finish${p.gp.finishes===1&&!p.gp.unknown?"":"es"}, ${p.gp.wins} win${p.gp.wins===1?"":"s"} and ${number(p.gp.points)} GP point${p.gp.points===1?"":"s"}.`:"";
     const intro=[racing,building,gp].filter(Boolean).join(" ");
     const desc=intro||`${p.name} · BoatLabs Grand Prix · ${p.gp.starts} starts · ${p.gp.unknown?"Finish count unavailable":"0 finishes"}.`;
     const avatar="https://minotar.net/helm/"+encodeURIComponent(p.name)+"/64";
