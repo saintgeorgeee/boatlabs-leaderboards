@@ -123,7 +123,7 @@ export async function publish(cache){
   const gp=grandPrix(add,cache,people,tracks);
   const ownerLink=t=>t.ownerPath?link(t.ownerPath,t.ownerName):"—";
   const catalog={...b,ownerPaths:cache.builderPaths,tracks:b.tracks.map(t=>({...t,path:root+tracks.get(t.command).path}))};
-  add("","Minecraft Ice Boat Racing Stats","Explore BoatLabs world records, time trial rankings and Grand Prix results for Minecraft ice boat racing. Browse racer profiles, tracks and builder stats.",{html:renderHomePage(s,b,gp),type:"CollectionPage"});
+  add("","Minecraft Ice Boat Racing Stats","Minecraft ice boat racing on BoatLabs. World records, TT points, Grand Prix results, player profiles and track stats.",{html:renderHomePage(s,b,gp),type:"CollectionPage"});
   for(const [key,list,title,desc] of [
     ["wr",wr,"World record leaderboard","World records and verified wins by player"],
     ["tt",tt,"TT points leaderboard","Time trial points from top 20 finishes by player"]
@@ -133,7 +133,7 @@ export async function publish(cache){
 
   publishProfiles(add,cache,people,tracks);
   const playerLink=name=>names.has(name)?link(names.get(name).path,name):e(name);
-  add("tracks/","Ice boat tracks","Explore BoatLabs tracks by name, builder and current world record.",{
+  add("tracks/","Ice boat tracks","BoatLabs tracks, who built them and who holds each world record.",{
     type:"CollectionPage",heading:"Tracks",body:`<p class="counts">${directory.length} tracks · ${link("tracks-most-played/","All tracks by playtime →")}</p>
     <form id="member-filters" hidden role="search"><input type="search" aria-label="Search tracks, builders or WR holders" placeholder="Search tracks, builders or WR holders"></form>`+
     table(["Track","Builder","WR holder","Time"],directory.map(t=>[link(t.path,t.name),ownerLink(t),t.wr?playerLink(t.wr.player):"—",e(t.wr?.time||"—")]))+
@@ -154,7 +154,7 @@ export async function publish(cache){
 
   for(const t of directory){
     const w=t.wr;
-    const desc=`${t.name} (${t.difficulty}) on BoatLabs. ${w?`${w.player} holds the world record at ${w.time} as of ${day}.`:"No recorded top time in this snapshot."}`;
+    const desc=`${t.name} is a BoatLabs track${t.difficulty==="Unknown"?"":" rated "+t.difficulty.toLowerCase()}. ${w?`As of ${day}, ${w.player} holds the WR with a time of ${w.time}.`:"No time was listed when we last checked."}`;
     const times=t.rows.map(r=>[playerLink(r.player),"P"+r.position,e(r.time),r.verified?"Yes":"—",r.points]);
     const official=source+"/"+encodeURIComponent(t.command);
     add(t.path,t.name+(t.command===t.name?"":" ("+t.command+")")+" – Track times",desc,{
@@ -167,17 +167,45 @@ ${times.length?"<h2>Time trial results · Top 20</h2>"+table(["Player","Place","
     });
   }
 
-  add("about/","About & ranking methods","How BoatLabs Leaderboards calculates world records, TT points, verified results and builder playtime from public track data.",{
-    type:"AboutPage",heading:"Methodology",body:`<nav class="contents" aria-label="On this page"><a href="#records">World records</a><a href="#tt">Time trial points</a><a href="#profiles">Community profiles</a><a href="#gp">Grand Prix</a><a href="#builders">Builder standings</a><a href="#coverage">Coverage and updates</a></nav><article><p>BoatLabs Leaderboards is an independent community project, not an official BoatLabs service. In Minecraft ice boat racing, players steer boats over ice and compete for the fastest time on each course.</p>
-<h2 id="records">World records</h2><p>The first entry on a BoatLabs track is its world record (WR) here. A verified WR is a first-place time with the source’s verified flag set. We do not judge runs. An unmarked time still counts. Times show seconds with milliseconds, with minutes before a colon for longer runs.</p>
-<h2 id="tt">Time trial points</h2><p>We add points for each top 20 placement across open tracks. No difficulty or playtime multiplier applies. Results outside the top 20 are not available here.</p><div class="scale">${scale}</div>
-<p>Shared rank uses the last position in a tie: two racers tied for positions 4 and 5 both show #5. With sharing off, equal WR totals are ordered by verified wins, equal TT totals by wins, then by name. Home previews show list order.</p>
-<h2 id="profiles">Community profiles</h2><p>Racer means a current top 20 entry or an archived Grand Prix start or qualifying bonus. Builder means a named owner of an open track. These are observed roles, not a complete membership roster.</p><p>Profiles use matching UUIDs when available, otherwise a unique current username match (ignoring case). Name matches are not verified account links. We never infer co-builders. Finishes count completed runs, including repeat runs. A dash indicates missing or inapplicable data. Partial sums show how many tracks reported data; averages require full coverage.</p>
-<h2 id="gp">Grand Prix</h2><p>We use finished events in the BoatLabs GrandPrix league with a single completed final and one heat, a winner and unambiguous finishing positions. Only drivers with a recorded race lap count as starts.</p><h3>Starts and finishes</h3><p>Profile finishes are estimates: we count drivers who cover the winner’s distance or record a lap crossing at or after the winner’s final crossing, including lapped drivers. Explicit DNFs never count. When clocks are missing or incompatible and distance is insufficient, the status is unknown (— or a lower bound marked +). This estimate does not change results or points. Only explicit DNF flags count as retirements. They count towards starts, not averages. A listed position does not guarantee completion. We hide timestamps supplied instead of elapsed times.</p><p>The archive checks the <a href="https://api.boatlabs.net/v1/timingsystems/getEvents">event catalog</a> daily, retaining old results; later corrections may be missing.</p><h3>Race statistics</h3><p>Positions gained = grid minus finish for classified drivers with both values. Pole means a unique grid P1, not necessarily the quickest qualifier. Fastest laps use the lowest positive recorded race lap, including ties.</p><h3>GP Points</h3><p>The top 10 by listed position earn points. DNFs earn no placement points.</p><div class="scale">${GP_POINTS.map((v,i)=>`<span>P${i+1} <b>${v}</b></span>`).join("")}</div><p>Fastest race lap earns +3 and fastest qualifying time across completed qualifying sessions earns +2, regardless of grid or finish. Both bonuses can be earned in the same GP. Tied drivers each earn the full bonus once per session type. Qualifying alone can earn points but never counts as a start.</p><p>A Perfect Win earns one additional point when the same driver places first in free practice, qualifying and the final of a single GP. The recorded session positions decide P1, not starting grid or a shared time. A fastest race lap is not required. No standalone points are awarded for practice. The maximum is 31 points per GP.</p><p>Win rate = wins divided by starts; the leaderboard requires 10 starts. Results are grouped by driver UUID and linked to existing profiles by UUID or a unique name where racer IDs are missing. Historical totals cover included races only.</p>
-<h2 id="builders">Builder standings</h2><p>We credit the owner listed by BoatLabs, not every collaborator. Total hours sum all recorded playtime across their tracks. Average divides that total by track count (minimum three). Top track counts only their most played course. Ranking uses unrounded values.</p>
-<h2 id="coverage">Coverage and updates</h2><p>${s.records} WRs and ${s.placements} results across ${s.tracksScanned} open tracks. Source: <a href="${source}">BoatLabs</a>, via its public TimingSystems catalog and track leaderboards. Playtime snapshot: ${b.fetchedAt.slice(0,10)}. Tracks without recorded times contribute no driver results.</p>
-<p>The daily job checks new tracks and changes in finish counts. Missing counters, corrections, name changes and verification updates can lag until the next full scan (normally weekly). Last full scan: ${cache.lastFullScan?.slice(0,10)||"unknown"}. The snapshot date is not a record date.</p>
-<p>Where a racer UUID is unavailable, a name change can split results and a reused name may combine accounts. Builder UUIDs do not establish racer identity.</p></article>`
+  add("about/","About & ranking methods","How BoatLabs Leaderboards counts world records, awards TT and GP points, and ranks track builders.",{
+    type:"AboutPage",heading:"Methodology",body:`<nav class="contents" aria-label="On this page"><a href="#records">World records</a><a href="#tt">Time trial points</a><a href="#profiles">Community profiles</a><a href="#gp">Grand Prix</a><a href="#builders">Builder standings</a><a href="#coverage">Coverage and updates</a></nav><article>
+<p>BoatLabs Leaderboards is an unofficial site for the BoatLabs ice boat racing community. I used AI to help build the site and write some of the text.</p>
+<p>BoatLabs races take place on ice tracks in Minecraft. In time trials, you’re racing the clock. In a Grand Prix, you’re racing other drivers.</p>
+<h2 id="records">World records</h2>
+<p>We count the fastest time listed on each BoatLabs track as its world record (WR). The green check means BoatLabs has marked the run as verified. We don’t review runs ourselves, and a WR still counts without the check.</p>
+<p>Times include milliseconds. For example, 1:02.345 means one minute and 2.345 seconds.</p>
+<h2 id="tt">Time trial points</h2>
+<p>Finish in the top 20 on an open track and you earn TT points. Your total is the sum across all tracks. A win is worth 100 points, whether the track is easy, hard, popular or rarely played.</p>
+<div class="scale">${scale}</div>
+<p>We only have the top 20 times for each track. If two players tie for fourth and fifth on a leaderboard, both show up as #5 with shared ranks on.</p>
+<p>Turn shared ranks off and the player with more verified WRs comes first on the WR board. On the TT board, more wins break the tie. If it’s still a tie, we sort by name. The homepage shows players in that order.</p>
+<h2 id="profiles">Community profiles</h2>
+<p>A <strong>racer</strong> has a current top 20 time, a GP start or a qualifying bonus in the archive. A <strong>builder</strong> owns an open track according to BoatLabs. You can be both. Players who don’t appear in those results or track credits won’t have a profile here.</p>
+<p>We match accounts by Minecraft UUID when we can. Otherwise we look for a single matching username, ignoring capitalization. Names alone can be misleading: a name change can split one player’s results, and a reused name can mix up two players. A builder ID alone doesn’t confirm who raced.</p>
+<p>A dash (—) means the number is missing or doesn’t apply. If a total only covers some tracks, we show how many. We only show an average when we have data for every track.</p>
+<h2 id="gp">Grand Prix</h2>
+<p>The archive covers finished races in the BoatLabs GrandPrix league. We need one completed final with a single heat, a clear winner and unambiguous finishing positions.</p>
+<h3>Starts and finishes</h3>
+<p>A start counts once a driver records a race lap. Having a position in the results doesn’t always mean they finished.</p>
+<p>We estimate finishes from lap counts and timing data. A driver counts as a finisher if they completed as many laps as the winner or crossed the line at or after the winner’s final crossing. That includes lapped drivers.</p>
+<p>A driver marked DNF never counts as a finisher. Only explicit DNFs count as retirements. They count towards starts but not average positions.</p>
+<p>If a driver completed fewer laps and we can’t compare the timing data, we leave the finish unknown. For example, 12+ means we can confirm at least 12 finishes. These estimates don’t change race results or points. We leave out timestamps that aren’t elapsed times.</p>
+<h3>Race statistics</h3>
+<p>Start eighth and finish fifth, and you’ve gained three places. We only calculate this when we know both positions. Pole goes to the only driver starting P1, who isn’t always the fastest qualifier. The fastest lap is the quickest valid race lap above zero. Ties count.</p>
+<p>Win rate is wins divided by starts. You need at least 10 starts to appear on that leaderboard. All GP totals cover the races in this archive only.</p>
+<h3>GP Points</h3>
+<p>The first 10 places score points. A DNF earns no points for position.</p>
+<div class="scale">${GP_POINTS.map((v,i)=>`<span>P${i+1} <b>${v}</b></span>`).join("")}</div>
+<p>The fastest race lap earns <strong>+3</strong>. The fastest qualifying lap across completed sessions earns <strong>+2</strong>. You can earn both, regardless of where you start or finish. Tied drivers each get the full bonus once per category. You can score in qualifying without starting the race.</p>
+<p>Finish first in free practice, qualifying and the race at the same GP for a <strong>Perfect Win (+1)</strong>. We use the official session positions, not the starting grid or a shared fastest time. You don’t need the fastest race lap. Practice alone earns no points. The most you can score in one GP is 31.</p>
+<h2 id="builders">Builder standings</h2>
+<p>BoatLabs lists a track owner, so that’s who gets the credit here. Other builders may have helped. Finishes count every completed run, even if the same player finishes more than once.</p>
+<p><strong>Total playtime</strong> adds up the hours everyone has spent on a builder’s tracks. <strong>Average per track</strong> divides that total by the number of tracks. You need at least three tracks for this ranking. <strong>Most played track</strong> uses just the builder’s busiest track. We rank builders before rounding the hours shown.</p>
+<h2 id="coverage">Coverage and updates</h2>
+<p>This update includes ${s.records} WRs and ${s.placements} top 20 results across ${s.tracksScanned} open tracks. The numbers come from the public <a href="${source}">BoatLabs track list</a> and each track’s leaderboard. Tracks without a time don’t count towards driver rankings. Playtime was last checked on ${b.fetchedAt.slice(0,10)}.</p>
+<p>Every day we check for new tracks and changes in finish counts. If a counter is missing, or a name, time or verification changes without a new finish, we may miss it until the next full scan. That’s usually once a week. Last full scan: ${cache.lastFullScan?.slice(0,10)||"unknown"}.</p>
+<p>We also check the <a href="https://api.boatlabs.net/v1/timingsystems/getEvents">GP event list</a> daily. We keep past results, so later corrections may not show up. We group drivers by UUID and match them to profiles as described above.</p>
+<p>The date on a page tells you when we checked the data, not when someone set a record.</p></article>`
   });
   const urls=[];
   for(const [path,{html,index}] of pageList){
