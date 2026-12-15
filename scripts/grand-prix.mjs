@@ -125,11 +125,14 @@ function summaries(drivers){
 export function career(p){
   const note=p.unknown?`<small class="role">Finish status unavailable for ${p.unknown} of ${p.starts} starts.</small>`:"";
   if(!p.finishes)return `<section class="gp-compact"><h2>Grand Prix</h2><p>Starts: ${p.starts} · Finishes: ${finishText(p)}${note}</p></section>`;
-  return `<section><h2>Grand Prix</h2>${facts(p)}${note}<small class="role">${link("about/","How finishes are estimated")}</small>
-  <p>${p.perfect?`<b>Perfect Wins: ${p.perfect}</b> · `:""}${p.dnfs?p.dnfs+" flagged DNF · ":""}Average listed position ${avg(p.runs.map(d=>d.finish).filter(Boolean))} · Average positions gained ${meanGain(p.runs)}</p>
+  return `<section><h2>Grand Prix</h2>${facts(p)}
   <details class="gp-history"><summary>GP history · ${p.runs.length}</summary>${table(["Date","Track","Grid","Result","GP pts","Best lap"],p.runs.map(d=>[
     link(racePath(d.race),date(d.race)),e(d.race.track),place(d.grid),result(d)+(d.qualOnly||d.dnf?"":`<small class="role">${d.completed===null?"Unknown":d.completed?"Finished":"Not finished"}</small>`),d.points+(bonus(d)?`<small class="role">${bonus(d)}</small>`:""),fmt(d.best)
-  ]))}</details><p class="stamp">${link("events/","All Grand Prix")} · ${link("about/","Coverage & counting rules")}</p></section>`;
+  ]))}
+  <p class="stamp">${p.perfect?`Perfect Wins: ${p.perfect} · `:""}${p.dnfs?p.dnfs+" flagged DNF · ":""}Average listed position ${avg(p.runs.map(d=>d.finish).filter(Boolean))} · Average positions gained ${meanGain(p.runs)}</p>
+  </details>
+  ${note}
+  <p class="stamp">${link("events/","All Grand Prix")} · ${link("about/#gp","How finishes are estimated")}</p></section>`;
 }
 
 export function trackHistory(races){

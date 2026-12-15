@@ -70,25 +70,22 @@ function builderPanel(b,at){
   ];
   return `<section id="built"><h2>Tracks built</h2>
   ${cards(facts)}
-  ${b.ranks.length?`<p class="ranks">${b.ranks.join(" · ")}</p>`:""}
-  ${played.length===tracks.length && tracks.length>1?`<p class="ranks">Most played: ${link(best.path,best.name)} · ${hours(best.ms)} h</p>`:""}
   <details><summary>Built tracks · ${tracks.length}</summary>
   ${table(["Track","Difficulty","Hours","Finishes"],tracks.map(t=>[
     link(t.path,t.name),e(t.difficulty),hours(t.ms),t.finishes==null?"—":number(t.finishes)
   ]))}
-  <p class="stamp">Open tracks credited to ${e(b.name)} · Playtime as of ${at.slice(0,10)}. Finishes count runs by all players, not unique racers.</p></details></section>`;
+  <p class="stamp">Open tracks credited to ${e(b.name)} · Playtime as of ${at.slice(0,10)}. Finishes count runs by all players, not unique racers.</p></details>
+  ${b.ranks.length?`<p class="stamp">${b.ranks.join(" · ")}</p>`:""}
+  ${played.length===tracks.length && tracks.length>1?`<p class="stamp">Most played: ${link(best.path,best.name)} · ${hours(best.ms)} h</p>`:""}
+  </section>`;
 }
 
 function racingPanel(p,tracks,log,day){
   if(log.at(-1)?.[0]===day) log.pop();
   log.push([day,p.tt,p.points,p.wr||null,p.wins,p.verified]);
-  const previous=log.at(-2);
-  const delta=previous?previous[1]-p.tt:0;
   const results=[...p.rows].sort((a,b)=>a.position-b.position||a.track.localeCompare(b.track)).map(r=>[
     link(tracks.get(r.commandName).path,r.track),"P"+r.position,e(r.time)+(r.verified?' <b title="Verified">✓</b>':""),r.points
   ]);
-  const trend=previous?`<details><summary>Recent snapshots · ${Math.min(log.length,30)}</summary><p class="ranks">TT rank since ${previous[0]}: ${delta>0?"up "+delta:delta<0?"down "+(-delta):"unchanged"}.</p>`+
-    table(["UTC day","TT rank","Points","WR rank","WRs"],log.slice(-30).reverse().map(([d,tt,pts,wr,w])=>[d,rank(tt),pts,rank(wr),w]))+"</details>":"";
   return `<section id="time-trials"><h2>Time trials</h2>
   ${cards([
     [link("tt/","TT rank"),rank(p.tt)],["TT points",number(p.points)],["Podiums",p.rows.filter(r=>r.position<=3).length],
@@ -96,7 +93,7 @@ function racingPanel(p,tracks,log,day){
   ])}
   <details><summary>Top 20 finishes · ${results.length}</summary>
   ${table(["Track","Place","Time","TT pts"],results)}<p class="stamp"><b>✓</b> Verified by BoatLabs</p></details>
-  ${trend}</section>`;
+  </section>`;
 }
 
 function profileFilters(){

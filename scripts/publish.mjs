@@ -177,7 +177,7 @@ ${times.length?"<h2>Time trial results · Top 20</h2>"+table(["Player","Place","
 <h2 id="builders">Builder standings</h2><p>We credit the owner listed by BoatLabs, not every collaborator. Total hours sum all recorded playtime across their tracks. Average divides that total by track count (minimum three). Top track counts only their most played course. Ranking uses unrounded values.</p>
 <h2 id="coverage">Coverage and updates</h2><p>${s.records} WRs and ${s.placements} results across ${s.tracksScanned} open tracks. Source: <a href="${source}">BoatLabs</a>, via its public TimingSystems catalog and track leaderboards. Playtime snapshot: ${b.fetchedAt.slice(0,10)}. Tracks without recorded times contribute no driver results.</p>
 <p>The daily job checks new tracks and changes in finish counts. Missing counters, corrections, name changes and verification updates can lag until the next full scan (normally weekly). Last full scan: ${cache.lastFullScan?.slice(0,10)||"unknown"}. The snapshot date is not a record date.</p>
-<p>Player history shows up to 30 observed UTC dates per profile, not lifetime totals. Where a racer UUID is unavailable, a name change can split results and a reused name may combine accounts. Builder UUIDs do not establish racer identity. Missing dates do not imply zero points.</p></article>`
+<p>Where a racer UUID is unavailable, a name change can split results and a reused name may combine accounts. Builder UUIDs do not establish racer identity.</p></article>`
   });
   const urls=[];
   for(const [path,{html,index}] of pageList){
