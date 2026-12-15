@@ -1,4 +1,5 @@
 import {restoreGP} from "./gp-fetch.mjs";
+import {splitCatalog,scopeCache} from "./track-scope.mjs";
 import { readFile } from "node:fs/promises";
 import { publish } from "./publish.mjs";
 import { PERFORMANCE_POINTS } from "./performance-weighting.mjs";
@@ -35,9 +36,9 @@ function finishCount(track) { const value = Number(track.total_finishes ?? track
 function rescore(placements) { return placements.map((placement) => ({ ...placement, basePoints: PERFORMANCE_POINTS[placement.position - 1], points: PERFORMANCE_POINTS[placement.position - 1] })); }
 
 const catalog = await requestJson(`${API}/getTracks`);
-const tracks = (Array.isArray(catalog) ? catalog : catalog.tracks || []).filter((track) => track && track.open !== false && track.command_name);
-if (!tracks.length) throw Error("No open tracks");
 const previous = await loadCache();
+const selection = splitCatalog(catalog,previous?.trackScope);
+const {tracks} = selection;
 const now = new Date();
 const previousFullScan = Date.parse(previous?.lastFullScan || "");
 const fullScan = !previous || !Number.isFinite(previousFullScan) || now.getTime() - previousFullScan >= WEEK_MS;
@@ -83,10 +84,11 @@ winners.sort((a, b) => a.player.localeCompare(b.player) || a.track.localeCompare
 performances.sort((a, b) => a.player.localeCompare(b.player) || a.track.localeCompare(b.track) || a.position - b.position);
 const snapshot = { fetchedAt: now.toISOString(), tracksScanned: tracks.length, records: winners.length, placements: performances.length, failed: failures.length, winners, performances };
 let builders = previous?.builders;
-try { builders = await collectBuilders(catalog, builders); }
+try { builders = await collectBuilders(tracks, builders); }
 catch (error) { console.warn("Keeping previous builder snapshot:", error.message); }
 if (failures.length) throw Error(`Incomplete results: ${failures.length} failed; preserving published snapshot`);
 const cache = { ...previous, version: 7, lastFullScan: fullScan ? snapshot.fetchedAt : previous.lastFullScan, trackFinishes: currentCounts, snapshot, builders };
+scopeCache(cache,selection);
 await restoreGP(cache,true);
 await publish(cache);
 console.log(`${fullScan ? "Full" : "Incremental"} scan: ${targets.length} track details requested; ${winners.length} WRs and ${performances.length} placements from ${tracks.length} tracks; ${failures.length} failed.`);

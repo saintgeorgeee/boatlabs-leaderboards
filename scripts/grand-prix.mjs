@@ -1,4 +1,5 @@
 import {renderSite} from "./site-template.mjs";
+import {excludedRace} from "./track-scope.mjs";
 import {previewRow} from "./home-template.mjs";
 import {escape as e,link,table,root} from "./html.mjs";
 
@@ -185,7 +186,10 @@ form.oninput=()=>{
 export function grandPrix(add,cache,people,tracks){
   if(!cache.gp)throw Error("Missing GP cache");
   const drivers=new Map(), races=[];
+  const exclude=excludedRace(cache.trackScope);
+  let excluded=0;
   for(const raw of Object.values(cache.gp.races).sort((a,b)=>b.date-a.date||b.id-a.id)){
+    if(exclude(raw)){excluded++;continue}
     const scored=scoreGP(raw);
     if(!scored)continue;
     const {rows,scorers}=scored;
@@ -199,7 +203,8 @@ export function grandPrix(add,cache,people,tracks){
       d.race=r;d.driver=p;p.runs.push(d);
     }
   }
-  if(races.length<cache.gp.total*0.85)throw Error("No usable GP results");
+  if(!races.length||races.length<(cache.gp.total-excluded)*0.85)throw Error("No usable GP results");
+  console.log("Excluded GP races on non-master tracks:",excluded);
   const all=[...drivers.values()];
   summaries(all);
   const known=new Map(),byName=new Map(),used=new Set(people.map(p=>p.path));

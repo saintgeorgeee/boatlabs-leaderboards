@@ -170,7 +170,6 @@ ${times.length?"<h2>Time trial results · Top 20</h2>"+table(["Player","Place","
   add("about/","About & ranking methods","How BoatLabs Leaderboards counts world records, awards TT and GP points, and ranks track builders.",{
     type:"AboutPage",heading:"Methodology",body:`<nav class="contents" aria-label="On this page"><a href="#records">World records</a><a href="#tt">Time trial points</a><a href="#profiles">Community profiles</a><a href="#gp">Grand Prix</a><a href="#builders">Builder standings</a><a href="#coverage">Coverage and updates</a></nav><article>
 <p>BoatLabs Leaderboards is an independent community project, not an official BoatLabs service. This project was made with the use of AI.</p>
-<p>In Minecraft ice boat racing, players steer boats across tracks made of ice. Time trials rank drivers by their fastest run, while Grand Prix events rank drivers by finishing position.</p>
 <h2 id="records">World records</h2>
 <p>The first time listed on each BoatLabs track counts as its world record (WR). A green check indicates that BoatLabs has verified the run. Both verified and unverified records count towards the WR leaderboard.</p>
 <p>Times are shown to the nearest millisecond.</p>
@@ -202,6 +201,7 @@ ${times.length?"<h2>Time trial results · Top 20</h2>"+table(["Player","Place","
 <p>Each track is credited to the owner listed by BoatLabs. Other contributors may not appear in the data. Finishes include repeat runs by the same player.</p>
 <p><strong>Total playtime</strong> combines all hours played on a builder’s tracks. <strong>Average per track</strong> divides that total by the number of tracks and requires at least three tracks. <strong>Most played track</strong> ranks each builder by their single most played track. Rankings use unrounded values.</p>
 <h2 id="coverage">Coverage and updates</h2>
+<p>Track rankings cover the main BoatLabs server only. Event Server tracks are excluded.</p>
 <p>This update includes ${s.records} WRs and ${s.placements} top 20 results across ${s.tracksScanned} open tracks. The numbers come from the public <a href="${source}">BoatLabs track list</a> and each track’s leaderboard. Tracks without a time don’t count towards driver rankings. Playtime was last checked on ${b.fetchedAt.slice(0,10)}.</p>
 <p>Daily updates check for new tracks and changes in finish counts. Missing counters, corrections, name changes and verification updates may not appear until the next full scan, normally once a week. Last full scan: ${cache.lastFullScan?.slice(0,10)||"unknown"}.</p>
 <p>The <a href="https://api.boatlabs.net/v1/timingsystems/getEvents">GP event list</a> is checked daily. Archived results may not reflect later corrections. Results are grouped by driver UUID and linked to profiles using the same matching rules described above.</p>

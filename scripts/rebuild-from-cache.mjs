@@ -1,4 +1,5 @@
 import {restoreGP} from "./gp-fetch.mjs";
+import {splitCatalog,scopeCache} from "./track-scope.mjs";
 import { readFile } from "node:fs/promises";
 import { collectBuilders } from "./builders.mjs";
 import { publish } from "./publish.mjs";
@@ -7,10 +8,12 @@ import { PERFORMANCE_POINTS } from "./performance-weighting.mjs";
 const cache = JSON.parse(await readFile(".leaderboard-cache.json","utf8"));
 const { snapshot } = cache;
 for (const row of snapshot.performances) row.points = row.basePoints = PERFORMANCE_POINTS[row.position-1];
-if (process.env.REFRESH_BUILDERS === "1") {
+if (cache.trackScope?.server!=="master" || process.env.REFRESH_BUILDERS === "1") {
   const response = await fetch("https://api.boatlabs.net/v1/timingsystems/getTracks", {signal:AbortSignal.timeout(20_000)});
   if (!response.ok) throw new Error("BoatLabs track catalog: HTTP "+response.status);
-  cache.builders = await collectBuilders(await response.json(), cache.builders);
+  const selection=splitCatalog(await response.json(),cache.trackScope);
+  if(process.env.REFRESH_BUILDERS==="1") cache.builders=await collectBuilders(selection.tracks,cache.builders);
+  scopeCache(cache,selection);
 } else if (process.env.REFRESH_BUILDER_NAMES === "1") {
   if (!cache.builders?.tracks?.length) {
     console.log("No cached builder catalog yet; waiting for the daily scan.");

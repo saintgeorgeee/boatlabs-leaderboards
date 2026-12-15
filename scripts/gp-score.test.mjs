@@ -48,3 +48,18 @@ const compact=career({starts:3,finishes:0,unknown:0});
 assert.match(compact,/Starts: 3 · Finishes: 0/);
 assert.doesNotMatch(compact,/<dl|<details/);
 assert.match(career({starts:2,finishes:0,unknown:1}),/Finishes: —/);
+
+import {splitCatalog,scopeCache,excludedRace} from "./track-scope.mjs";
+const catalog=[{id:1,command_name:"EventCup",server:"master"},{id:2,command_name:"Speedway",server:"event"}];
+const selection=splitCatalog(catalog);
+const records=catalog.map(t=>({commandName:t.command_name,trackId:t.id}));
+const sample={snapshot:{winners:records,performances:records},builders:{tracks:[{command:"EventCup"},{command:"Speedway"}],unmeasured:[{command:"Speedway"}]},trackFinishes:{EventCup:3,Speedway:8}};
+scopeCache(sample,selection);
+assert.deepEqual(sample.snapshot.winners,[records[0]]);
+assert.deepEqual(sample.snapshot.performances,[records[0]]);
+assert.deepEqual(sample.trackFinishes,{EventCup:3});
+assert.deepEqual(sample.builders.tracks,[{command:"EventCup"}]);
+assert.equal(sample.builders.unmeasured.length,0);
+const skip=excludedRace(sample.trackScope);
+assert(skip({trackId:2})&&skip({track:"speedway"})&&!skip({track:"EventCup"}));
+assert.throws(()=>splitCatalog([{command_name:"Unknown"}]));
