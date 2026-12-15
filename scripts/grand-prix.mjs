@@ -20,7 +20,7 @@ const withHead=p=>{
 };
 const labels={wins:"Wins",points:"GP Points",podiums:"Podiums",poles:"Pole positions",fastest:"Fastest laps",starts:"Starts",rate:"Win rate"};
 const board=k=>"events/"+k+"/";
-const tabs=()=>`<nav class="gp-nav">${link("events/","Race archive")}${Object.entries(labels).map(([k,v])=>link(board(k),v)).join("")}</nav>`;
+const tabs=(current="")=>`<nav class="gp-nav" aria-label="Grand Prix">${[["","Race archive"],...Object.entries(labels)].map(([k,label])=>`<a href="${root+(k?board(k):"events/")}"${k===current?' aria-current="page"':''}>${label}</a>`).join("")}</nav>`;
 export const finishText=p=>p.unknown?(p.finishes?p.finishes+"+":"—"):String(p.finishes);
 const {rate,...counts}=labels;
 const facts=p=>`<dl class="facts">${Object.entries({...counts,finishes:"Finishes",rate}).map(([k,v])=>`<div><dt>${v}</dt><dd>${k==="finishes"?finishText(p):k==="rate"?(p.starts?p.rate.toFixed(1)+"%":"—"):p[k]}</dd></div>`).join("")}</dl>`;
@@ -228,7 +228,7 @@ export function grandPrix(add,cache,people,tracks){
   }
   people.sort((a,b)=>a.name.localeCompare(b.name));
   const parent=["events/","Grand Prix"];
-  const coverage=`<p class="stamp">${races.length} of ${cache.gp.total} finished Grand Prix included · ${link("about/","Counting rules")} · GP data checked ${cache.gp.checkedAt.slice(0,10)} UTC</p>`;
+  const coverage=`<p class="stamp">${races.length} of ${cache.gp.total} races included · ${link("about/#gp","Counting rules")} · Checked ${cache.gp.checkedAt.slice(0,10)} UTC</p>`;
   add("events/","Grand Prix archive","BoatLabs Grand Prix results, winners, qualifying and individual lap times by track and year.",{
     type:"CollectionPage",body:tabs()+coverage+filters+table(["Date","Event","Track","Winner"],races.map(r=>[
       date(r),link(racePath(r),r.name),r.course?link(r.course.path,r.course.name):e(r.track),driverLink(r.rows[0].driver)
@@ -266,7 +266,7 @@ export function grandPrix(add,cache,people,tracks){
       return ["#"+rank,withHead(p),k==="rate"?p.rate.toFixed(1)+"%":p[k],k==="starts"?p.wins:p.starts];
     });
     add(board(k),"Grand Prix · "+label,"BoatLabs Grand Prix drivers ranked by "+label.toLowerCase()+" across archived races.",{
-      parent,type:"CollectionPage",body:tabs()+coverage+(k==="rate"?"<p>Minimum 10 starts.</p>":"")+filters.replaceAll("events, tracks or winners","driver").replace("<select","<select hidden")+'<section class="gp-board">'+table(["Rank","Driver",label,k==="starts"?"Wins":"Starts"],rows)+'</section>'+filterScript.replace("No matching races.","No matching drivers.")
+      parent,type:"CollectionPage",body:tabs(k)+coverage+(k==="rate"?"<p>Minimum 10 starts.</p>":"")+filters.replaceAll("events, tracks or winners","driver").replace("<select","<select hidden")+'<section class="gp-board">'+table(["Rank","Driver",label,k==="starts"?"Wins":"Starts"],rows)+'</section>'+filterScript.replace("No matching races.","No matching drivers.")
     });
   }
   console.log(`GP: ${races.length} races · ${all.length} drivers · ${races.filter(r=>!r.course).length} unlinked tracks`);

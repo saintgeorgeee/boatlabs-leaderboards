@@ -51,6 +51,20 @@ with sync_playwright() as pw:
     assert p.locator('#search').input_value()=='GlitchTM'
     p.locator('#search').fill('')
     assert rows.count()>0
+   if path in ['players/','tracks/','about/']:
+    assert p.locator('header .archive a[aria-current="page"]').count()==1
+   if path=='about/':
+    assert p.locator('.scale b').count()==30
+    for href in p.locator('.contents a').evaluate_all("links=>links.map(a=>a.hash)"):
+     assert p.locator(href).count()==1
+   if path=='tracks/' and js:
+    query=p.locator('#member-filters input')
+    sample=p.locator('tbody a').first.inner_text()
+    query.fill('zzzzzzzzzzzzzzzzzzzzzzz')
+    assert p.locator('#no-results').is_visible()
+    query.fill(sample)
+    assert p.locator('tbody tr:visible').count()>0
+    query.fill('')
    if path=='players/':
     if js:
      p.locator('#member-filters select').select_option('Builder')
@@ -99,6 +113,7 @@ with sync_playwright() as pw:
      assert p.locator('.gp-history').count()
     assert not errors,errors
     continue
+   assert p.locator('.gp-nav a[aria-current="page"]').count()==1
    assert p.locator('tbody tr').count()>0
    if path!='events/':
     assert p.locator('.gp-driver img').count()==p.locator('tbody tr').count()

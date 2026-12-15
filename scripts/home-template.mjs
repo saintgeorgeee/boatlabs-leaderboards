@@ -1,4 +1,4 @@
-import { brandImage, link } from "./html.mjs";
+import { brandImage, navigation } from "./html.mjs";
 import { builderPreviews } from "./builders.mjs";
 
 const escapeHtml = (value) => String(value).replace(/[&<>"']/g, (character) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[character]);
@@ -92,7 +92,7 @@ export function renderHomePage(snapshot, builders, gp="") {
   <div class="shell">
     <header>
       <h1 class="brand"><span class="mark">${brandImage}</span>BoatLabs Leaderboards</h1>
-      <nav class="archive" aria-label="Main">${link("players/","Players")} ${link("tracks/","Tracks")} ${link("events/","Grand Prix")} ${link("about/","Methodology")}</nav>
+      ${navigation()}
     </header>
     <main>
       <section>

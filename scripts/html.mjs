@@ -11,7 +11,11 @@ const website={"@type":"WebSite","@id":home+"#website",url:home,name:brand,inLan
 export const source = "https://boatlabs.net/tracks";
 export const escape = s => String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"})[c]);
 export const link = (path,label) => `<a href="${root}${path}">${escape(label)}</a>`;
-export const nav = `<nav class="archive">${link("players/","Players")} ${link("tracks/","Tracks")} ${link("events/","GP")} ${link("about/","Methodology")}</nav>`;
+export function navigation(path=""){
+  const sections=[["players/","Players"],["tracks/","Tracks"],["events/","Grand Prix"],["about/","Methodology"]];
+  return `<nav class="archive" aria-label="Main">${sections.map(([key,label])=>
+    `<a href="${root+key}"${path.startsWith(key)?' aria-current="'+(path===key?'page':'location')+'"':''}>${label}</a>`).join(" ")}</nav>`;
+}
 export const table = (labels,rows) => `<div class="scroll"><table><thead><tr>${labels.map(l=>`<th scope="col">${l}</th>`).join("")}</tr></thead><tbody>${rows.map(r=>`<tr>${r.map(v=>`<td>${v}</td>`).join("")}</tr>`).join("")}</tbody></table></div>`;
 
 export function documentPage({path,title,description,at,html,body,heading,parent,entity,index=true,type="WebPage"}) {
@@ -47,11 +51,12 @@ ${index?"":'<meta name="robots" content="noindex">'}
 <noscript><style>.tools,#detail{display:none!important}.layout{grid-template-columns:1fr!important;grid-template-rows:1fr!important}</style></noscript>`;
   if(html) return html.replace(/<title>.*?<\/title>|<meta name="description"[^>]*>/gi,"").replace("</head>",()=>tags+"</head>");
   return `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<link rel="stylesheet" href="${root}stats.css">${tags}</head><body>
-<header>${homeButton}${nav}</header><main>
-<nav class="crumb" aria-label="Breadcrumb">${crumbs.map(([p,n],i)=>i===crumbs.length-1?escape(n):link(p,n)).join(" / ")}</nav>
-<h1>${escape(heading||title)}</h1>
-<p class="stamp">Snapshot · <time datetime="${at}">${at.slice(0,16).replace("T"," ")} UTC</time></p>
+${tags}<link rel="stylesheet" href="${root}stats.css?v=2"></head><body>
+<header><div class="brand">${homeButton}${link("",brand)}</div>${navigation(path)}</header>
+<main class="${type==="AboutPage"?"methods":type==="CollectionPage"?"directory":"detail"}">
+${parent?`<nav class="crumb" aria-label="Breadcrumb">${link("","Home")} / ${link(...parent)}</nav>`:""}
+<div class="page-title"><h1>${escape(heading||title)}</h1>
+<p class="stamp">Updated <time datetime="${at}">${at.slice(0,16).replace("T"," ")} UTC</time></p></div>
 ${body}</main>
 <footer>Unofficial community project · Source: <a href="${dataSource}">BoatLabs ${isGP?"events":"tracks"}</a> · ${link("about/","How rankings work")}</footer></body></html>`;
 }

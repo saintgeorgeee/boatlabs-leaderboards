@@ -129,8 +129,7 @@ export function publishProfiles(add,cache,people,tracks){
   const day=cache.snapshot.fetchedAt.slice(0,10), at=cache.builders.fetchedAt;
   const history=cache.playerHistory??={};
   add("players/","Players – Racers and builders","Browse BoatLabs Minecraft ice boat racers and track builders by username, role, time trial rank, points, world records and tracks built.",{
-    type:"CollectionPage",body:`<p>${people.length} members · ${people.filter(p=>p.tt||p.gp).length} racers · ${people.filter(p=>p.builder).length} builders</p>
-    <p class="stamp">Roles reflect top 20 finishes, Grand Prix starts or qualifying bonuses and open track credits. A dash means not listed.</p>${profileFilters()}`+
+    type:"CollectionPage",heading:"Players",body:`<p class="counts">${people.length} members · ${people.filter(p=>p.tt||p.gp).length} racers · ${people.filter(p=>p.builder).length} builders · ${link("about/#profiles","Role criteria")}</p>${profileFilters()}`+
     table(["Player","TT rank","Points","WRs","Built"],people.map(p=>[link(p.path,p.name)+`<small class="role">${e(role(p))}</small>`,rank(p.tt),p.points??"—",p.wins??"—",p.builder?.tracks.length??"—"]))+searchScript
   });
   for(const p of people){

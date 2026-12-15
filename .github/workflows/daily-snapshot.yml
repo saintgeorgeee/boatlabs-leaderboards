@@ -179,10 +179,10 @@ jobs:
           const host=await fetch(origin+'/',{redirect:'manual'});
           console.log('Hostname root:',host.status,host.headers.get('location'),(await host.text()).match(/<title>(.*?)<\/title>/is)?.[1]?.slice(0,100));
           import {existsSync} from 'node:fs';
-          const checks=[iconFile,'','wr/','players/','events/points/','builders-total/'];
+          const checks=[iconFile,'','wr/','players/','tracks/','events/','about/','stats.css','events/points/','builders-total/'];
           if(existsSync('site/players/martinitusxd/index.html'))checks.push('players/martinitusxd/');
           for(const file of checks){
-            const asset=file.endsWith('.webp');
+            const asset=file.endsWith('.webp')||file.endsWith('.css');
             const local=await readFile('site/'+file+(asset?'':'index.html'));
             for(let i=0;i<6;i++){
               const url=base+file+(i?'?check='+process.env.GITHUB_RUN_ID+'-'+i:'');
@@ -190,7 +190,7 @@ jobs:
               const data=Buffer.from(await res.arrayBuffer());
               const mime=res.headers.get('content-type');
               if(res.ok&&data.equals(local)){
-                assert(mime.startsWith(asset?'image/webp':'text/html'));
+                assert(mime.startsWith(file.endsWith('.css')?'text/css':asset?'image/webp':'text/html'));
                 console.log('Brand verified:',res.status,url,mime,createHash('sha256').update(data).digest('hex'));
                 if(file==='players/martinitusxd/')console.log('Live panels:',[...data.toString().matchAll(/<summary>([^<]+)<\/summary>/g)].map(m=>m[1]).join(' | '));
                 if(file==='')console.log(data.toString().match(/<title>.*?<\/title>/)[0]);
