@@ -26,6 +26,12 @@ with sync_playwright() as pw:
    assert boat.evaluate('(img)=>img.decode().then(()=>img.naturalWidth===192 && img.clientWidth===img.clientHeight)'),path
    if path: assert p.locator('a.mark').get_attribute('href')=='/boatlabs-leaderboards/'
    assert p.evaluate('document.documentElement.scrollWidth<=innerWidth'),path
+   if not path:
+    assert p.locator('.choice').count()==7 and p.locator('.preview-row').count()==21
+    columns=p.locator('.choices').evaluate_all("groups=>groups.map(g=>getComputedStyle(g).gridTemplateColumns.split(' ').length)")
+    assert columns==([1,1,1] if width<640 else [2,2,3]),columns
+    assert p.locator('.preview-row').evaluate_all("rows=>rows.every(r=>r.querySelector('.name').getBoundingClientRect().right<=r.querySelector('strong').getBoundingClientRect().left)")
+    print('Home:',width,js,columns)
    rows=p.locator('#rows .row:visible')
    if path in ['wr/','tt/'] or path.startswith('builders'):
     assert rows.count()>0

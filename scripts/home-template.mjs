@@ -1,5 +1,5 @@
-import { nav, brandImage } from "./html.mjs";
-import { renderBuilderChoices } from "./builders.mjs";
+import { brandImage, link } from "./html.mjs";
+import { builderPreviews } from "./builders.mjs";
 
 const escapeHtml = (value) => String(value).replace(/[&<>"']/g, (character) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[character]);
 
@@ -9,7 +9,7 @@ export function previewRow(player, index, label, snapshotTimestamp) {
 }
 
 export function renderHomePage(snapshot, builders, gp="") {
-  const updated = new Date(snapshot.fetchedAt).toLocaleString(undefined, { dateStyle: "medium", timeStyle: "short" });
+  const updated = new Date(snapshot.fetchedAt).toLocaleString("en-GB", { timeZone:"UTC", dateStyle: "medium", timeStyle: "short" });
   const wr = [...snapshot.winners.reduce((map, record) => {
     const player = map.get(record.player) || { name: record.player, value: 0, verified: 0 };
     player.value += 1;
@@ -24,6 +24,9 @@ export function renderHomePage(snapshot, builders, gp="") {
     map.set(record.player, player);
     return map;
   }, new Map()).values()].sort((a, b) => b.value - a.value || b.wins - a.wins || a.name.localeCompare(b.name)).slice(0, 3);
+  const cards = builderPreviews(builders);
+  const card = (slug, title, rows) => `<a class="choice" href="./${slug}/"><h3>${title}<span aria-hidden="true">↗</span></h3><div class="preview">${rows}</div></a>`;
+  const podium = (players, unit) => players.map((player,i)=>previewRow(player,i,unit,snapshot.fetchedAt)).join("");
   return `<!doctype html>
 <html lang="en">
 <head>
@@ -31,22 +34,88 @@ export function renderHomePage(snapshot, builders, gp="") {
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <title>BoatLabs Leaderboards</title>
   <style>
-    .group-title{margin:22px 0 9px;font-size:13px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
-    :root{color-scheme:dark;--bg:#080b10;--line:#2a3441;--text:#f3f5f7;--muted:#9ca8b5;--gold:#ffc85c;--cyan:#65ddea}*{box-sizing:border-box}body{min-height:100vh;margin:0;display:grid;place-items:center;background:radial-gradient(800px 480px at 85% -15%,#1a2636,transparent 68%),var(--bg);color:var(--text);font:15px/1.45 Inter,ui-sans-serif,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}.shell{width:min(760px,calc(100% - 32px));padding:32px 0}.brand{display:flex;align-items:center;justify-content:center;gap:11px;margin-bottom:27px;color:var(--muted);font-size:11px;font-weight:850;letter-spacing:.13em}.mark{width:34px;height:34px}.choices{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:13px}.choice{padding:20px;border:1px solid var(--line);border-radius:14px;background:#10161f;color:inherit;text-decoration:none;transition:.16s ease}.choice:hover{transform:translateY(-3px);border-color:#66798f;background:#141e2a}.choice .tag{display:block;color:var(--gold);font-size:11px;font-weight:900;letter-spacing:.12em}.choice.performance .tag{color:var(--cyan)}.choice h3{font-size:23px;letter-spacing:-.04em;margin:15px 0 14px}.preview{border-top:1px solid #25303d;padding-top:7px}.preview-row{display:grid;grid-template-columns:18px 27px minmax(0,1fr) auto;align-items:center;gap:7px;min-height:39px;border-bottom:1px solid #202936;font-size:12px}.preview-row:last-child{border-bottom:0}.rank{color:var(--gold);font-weight:900}.performance .rank{color:var(--cyan)}.preview img{width:25px;height:25px;border-radius:5px;background:#263140}.name{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:700}.preview strong{font-size:11px}.arrow{display:block;margin-top:18px;font-weight:850}.meta{margin-top:19px;color:#718090;text-align:center;font-size:11px}@media(max-width:560px){body{display:block}.shell{padding:34px 0}.choices{grid-template-columns:1fr}}
+    :root{color-scheme:dark;--gold:#d3af37;--line:#28303a;--muted:#a3afbf}
+    *{box-sizing:border-box}
+    body{margin:0;background:#080b10;color:#f3f5f7;font:14px/1.4 Inter,system-ui,sans-serif}
+    .shell{width:min(1080px,94%);margin:auto;padding-bottom:24px}
+    header,.brand,.section-head,h3{display:flex;align-items:center;justify-content:space-between;gap:10px}
+    header{padding:18px 0;border-bottom:1px solid var(--line)}
+    h1,h2,h3{margin:0}
+    .brand{font-size:20px;letter-spacing:-.04em}
+    .mark{width:38px;height:38px}
+    .shell .archive{margin:0;gap:22px;font-size:13px;font-weight:600}
+    a{text-decoration:none;color:inherit}
+    .shell .archive a{color:#c3ccd8}
+    .shell .archive a:hover,.choice:hover h3{color:var(--gold)}
+    a:focus-visible{outline:2px solid var(--gold);outline-offset:3px}
+    .section-head{margin:23px 0 9px}
+    h2{color:var(--muted);font-size:12px;letter-spacing:.13em;text-transform:uppercase}
+    .section-head a{color:var(--gold);font-size:13px;font-weight:600}
+    .section-head a:hover{text-decoration:underline}
+    .choices{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+    .builders{grid-template-columns:repeat(3,minmax(0,1fr))}
+    .choice{padding:0 16px 6px;background:#10151d;border:1px solid var(--line);border-radius:9px;transition:border-color .15s,background .15s}
+    .choice:hover{border-color:#756438;background:#141a22}
+    h3{font-size:17px;letter-spacing:-.025em;padding:11px 0;border-bottom:1px solid var(--line)}
+    h3 span{color:var(--gold);font-size:16px}
+    .preview-row{display:grid;grid-template-columns:16px 25px minmax(0,1fr) auto;align-items:center;gap:9px;min-height:38px;font-size:13px}
+    .preview-row+.preview-row{border-top:1px solid #202630}
+    .rank{font-weight:750;color:var(--gold);text-align:center}
+    .preview-row:nth-child(2) .rank{color:#c0cad6}
+    .preview-row:nth-child(3) .rank{color:#d79565}
+    .preview-row img{width:25px;height:25px;image-rendering:pixelated;background:#263140;border-radius:4px}
+    .name{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:600}
+    .name small{font-weight:400}
+    strong{font-variant-numeric:tabular-nums;white-space:nowrap}
+    footer{margin-top:20px;color:var(--muted);font-size:12px;text-align:right}
+    @media(max-width:960px){.builders{grid-template-columns:1fr}}
+    @media(max-width:740px){
+      header{flex-direction:column;align-items:flex-start;padding:12px 0 0;gap:2px}
+      .shell .archive{width:100%;justify-content:space-between;gap:4px}
+      .archive a{padding:11px 0}
+    }
+    @media(max-width:640px){
+      .shell{width:calc(100% - 28px)}
+      .brand{font-size:18px}
+      .mark{width:32px;height:32px}
+      .choices{grid-template-columns:1fr;gap:9px}
+      .section-head{margin:17px 0 7px;min-height:26px}
+      .section-head a{padding:4px 0}
+      .choice{padding:0 12px 4px}
+      h3{font-size:16px;padding:8px 0}
+      .preview-row{min-height:34px;gap:7px}
+      footer{text-align:center}
+    }
   </style>
 </head>
 <body>
-  <main class="shell">
-    <h1 class="brand" style="margin:0;font-size:15px"><span class="mark">${brandImage}</span> BOATLABS LEADERBOARDS</h1>${nav}
-    <h2 class="group-title">Drivers</h2>
-    <section class="choices">
-      <a class="choice" href="./wr/"><span class="tag">WR LEADERBOARD</span><h3>Current leaders</h3><div class="preview">${wr.map((player, index) => previewRow(player, index, "WR", snapshot.fetchedAt)).join("")}</div><span class="arrow">View full leaderboard →</span></a>
-      <a class="choice performance" href="./tt/"><span class="tag">TT POINTS LEADERBOARD</span><h3>Current leaders</h3><div class="preview">${performance.map((player, index) => previewRow(player, index, "pts", snapshot.fetchedAt)).join("")}</div><span class="arrow">View full leaderboard →</span></a>
-    </section>
-    ${gp}
-    ${renderBuilderChoices(builders)}
-    <div class="meta">Driver snapshot · ${updated} · ${snapshot.tracksScanned} tracks</div>
-  </main>
+  <div class="shell">
+    <header>
+      <h1 class="brand"><span class="mark">${brandImage}</span>BoatLabs Leaderboards</h1>
+      <nav class="archive" aria-label="Main">${link("players/","Players")} ${link("tracks/","Tracks")} ${link("events/","Grand Prix")} ${link("about/","Methodology")}</nav>
+    </header>
+    <main>
+      <section>
+        <div class="section-head"><h2>Time Trials</h2></div>
+        <div class="choices">
+          ${card("wr","World Records",podium(wr,"WR"))}
+          ${card("tt","TT Points",podium(performance,"pts"))}
+        </div>
+      </section>
+      ${gp ? `<section>
+        <div class="section-head"><h2>Grand Prix</h2><a href="./events/">Race archive · ${gp.raceCount} races →</a></div>
+        <div class="choices">
+          ${card("events/wins","GP Wins",gp.wins)}
+          ${card("events/points","GP Points",gp.points)}
+        </div>
+      </section>` : ""}
+      ${cards.length ? `<section>
+        <div class="section-head"><h2>Builders</h2><a href="./tracks-most-played/">All tracks by playtime →</a></div>
+        <div class="choices builders">${cards.map(c=>card(c.slug,c.label,c.rows)).join("")}</div>
+      </section>` : ""}
+    </main>
+    <footer>Driver snapshot · ${updated} UTC · ${snapshot.tracksScanned} tracks</footer>
+  </div>
 </body>
 </html>`;
 }

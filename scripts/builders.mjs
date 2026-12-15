@@ -113,12 +113,12 @@ function trackRankingLink(prefix) {
   return `<a href="${prefix}tracks-most-played/" style="display:flex;flex:none;align-items:center;justify-content:space-between;gap:8px;margin-top:12px;padding:9px 12px;border:1px solid var(--line);border-radius:9px;background:#10151d;color:#f3f5f7;text-decoration:none;text-align:left;font-size:12px"><strong>View all tracks by playtime</strong><span aria-hidden="true">→</span></a>`;
 }
 
-export function renderBuilderChoices(data) {
-  if (!data?.tracks?.length) return "";
-  return '<h2 class="group-title">Builders</h2><section class="choices">'+builderModes.map(mode=>{
+export function builderPreviews(data) {
+  if (!data?.tracks?.length) return [];
+  return builderModes.map(mode=>{
     const rows = rankBuilders(data,mode).slice(0,3).map(p=>`<div class="preview-row"><span class="rank">${p.rank}</span>${builderAvatar(p,32,data.fetchedAt,true)}<span class="name" title="${escape(mode.single?p.best.track:p.name)}">${escape(p.name)}${mode.single?`<small style="display:block;overflow:hidden;text-overflow:ellipsis;color:var(--muted)">${escape(p.best.track)}</small>`:""}</span><strong>${hours(p.score)} h</strong></div>`).join("");
-    return `<a class="choice performance" href="./${mode.slug}/"><span class="tag">BUILDERS</span><h3>${mode.label}</h3><div class="preview">${rows}</div><span class="arrow">View full leaderboard →</span></a>`;
-  }).join("")+'</section>'+trackRankingLink('./');
+    return {slug:mode.slug, label:mode.label, rows};
+  });
 }
 
 export function renderBuilderPage(data, mode) {

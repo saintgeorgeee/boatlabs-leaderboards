@@ -270,8 +270,5 @@ export function grandPrix(add,cache,people,tracks){
     });
   }
   console.log(`GP: ${races.length} races · ${all.length} drivers · ${races.filter(r=>!r.course).length} unlinked tracks`);
-  return `<h2 class="group-title">Grand Prix</h2><section class="choices">
-  <a class="choice" href="./events/wins/"><span class="tag">GRAND PRIX WINS</span><h3>Current leaders</h3><div class="preview">${previews.wins}</div><span class="arrow">View full leaderboard →</span></a>
-  <a class="choice performance" href="./events/points/"><span class="tag">GP POINTS LEADERBOARD</span><h3>Current leaders</h3><div class="preview">${previews.points}</div><span class="arrow">View full leaderboard →</span></a></section>
-  <a href="./events/" style="display:flex;justify-content:space-between;margin-top:12px;padding:13px 18px;font-size:13px;font-weight:700;border-radius:12px;border:1px solid var(--line);background:#10161f;color:var(--gold);text-decoration:none">Grand Prix archive <span>${races.length} races →</span></a>`;
+  return { ...previews, raceCount: races.length };
 }
