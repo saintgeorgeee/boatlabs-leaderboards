@@ -230,7 +230,7 @@ ${times.length?"<h2>Time trial results · Top 20</h2>"+table(["Player","Place","
   }
   // Frozen annual report, accessible by direct URL only.
   await mkdir("site/2026", {recursive:true});
-  for (const asset of ["index.html","style.css","story.js","report.json"]) {
+  for (const asset of ["index.html","style.css","story.js","skinview3d.js","skinview3d.LICENSE","report.json"]) {
     await copyFile("scripts/2026/"+asset, "site/2026/"+asset);
   }
   await copyFile("scripts/stats.css","site/stats.css");

@@ -23,7 +23,7 @@ for rs in tracks.values():
    gap=r['ms']-a['ms'];diff=r['position']-a['position']
    if diff>3:continue
    bonus=1+{2:.15,3:.08}.get(r['position'],0)+.1*max(0,1-gap/rs[0]['ms']/.005)
-   love[p][a['player']].append(([0,1,.3,.1][diff]*bonus,diff))
+   love[p][a['player']].append(([0,1,.3,.1][diff]*bonus,diff,a['position']))
   un.append(r)
 
 # Adaptive reciprocal matching and leaderboard buddies
@@ -113,7 +113,9 @@ for p in names:
     drivers[p] = dict(rank=sum(v>=tt[p] for v in tt.values()),
         results=[sum(v<=n for v in places) for n in (1,3,10,20)],
         tracks=list(best.values())[:3],buddy=buddy,
-        love=[l,sum(diff==1 for _,diff in love[p][l]),len(love[p][l])] if l else None,
+        love=[l,sum(x[1]==1 for x in love[p][l]),len(love[p][l]),
+              sum(x[1]==2 for x in love[p][l]),sum(x[1]==3 for x in love[p][l]),
+              sum(x[1]==1 and x[2]==1 for x in love[p][l])] if l else None,
         twin=[t,similarity[p]] if t else None)
 data=dict(date=s['fetchedAt'][:10],total=len(tt),drivers=drivers)
 Path(__file__).with_name('report.json').write_text(json.dumps(data,separators=(',',':'))+'\n')
