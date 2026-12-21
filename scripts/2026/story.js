@@ -9,7 +9,55 @@ const esc = s => String(s).replaceAll('&','&amp;').replaceAll('<','&lt;').replac
 const nick = s => s.length>22 ? s.slice(0,8)+'…' : s;
 const plural=(n,word)=>n+' '+word+(n===1?'':'s');
 
-const gold='#ffcf70',white='#f3f5f7',muted='#a3afbf';
+const paper='#fff9e9', ink='#111325', blue='#253afa', lime='#d3ff48', pink='#ff98c2';
+const themes=[
+ [paper,ink,blue,lime], [blue,paper,lime,ink], [lime,ink,blue,paper],
+ [ink,paper,pink,blue], [pink,ink,blue,lime], ['#ff623c',ink,paper,pink],
+ [blue,paper,pink,lime], [paper,ink,blue,lime]
+];
+// Continuous banks of racing lines, with a chequered sector at each turn.
+function paint(){
+ const canvas=$('art'), w=innerWidth,h=innerHeight,dpr=Math.min(devicePixelRatio,2);
+ canvas.width=w*dpr;canvas.height=h*dpr;
+ const c=canvas.getContext('2d'), [bg,fg,accent,flash]=themes[page+1];
+ document.body.style.setProperty('--bg',bg);document.body.style.setProperty('--fg',fg);
+ c.scale(dpr,dpr);
+ const mobile=w<780, landing=page<0;
+ document.body.style.setProperty('--light',[blue,lime,blue,pink,ink,ink,lime,blue][page+1]);
+ const size=Math.min(w,h*1.35);
+ for(let side=0;side<2;side++){
+  c.save();
+  if(side){c.translate(w,h);c.rotate(Math.PI)}
+  if(page>=0 && page%2===0){c.translate(w,0);c.scale(-1,1)}
+  const depth=landing ? (mobile ? .29 : .34) : .24;
+  const a=landing ? 0 : -.04;
+  const path=new Path2D();
+  path.moveTo(-w*.26,h*(depth+.06+a));
+  path.bezierCurveTo(.12*w,h*(depth+.22+a),w*.15,h*(depth-.09+a),w*.31,h*(depth-.15+a));
+  path.bezierCurveTo(w*.49,h*(depth-.24+a),w*.69,h*(depth+.06+a),w*.86,h*(-.18+a));
+  const unit=Math.min(size*.032,h*.026)*(landing?1:mobile?.52:.7);
+  const stripe=(n,col,dash=[],off=0)=>{
+    c.strokeStyle=col;c.lineWidth=n*unit;c.setLineDash(dash);c.lineDashOffset=off;c.stroke(path)
+  };
+  const main=side?flash:accent;
+  stripe(11,main);stripe(10.3,bg);stripe(9.6,main);stripe(8.9,bg);stripe(8.2,main);
+  stripe(6.6,bg);stripe(6,main);stripe(3.2,bg);stripe(2.6,main);
+  stripe(1.95,side?accent:fg,[unit,unit]);stripe(.67,main);stripe(.65,side?accent:fg,[unit,unit],unit);
+  c.restore();
+ }
+ if(!landing){
+   // Fade the curves before the text column. Keep the centre clear on phones.
+   const clear=Math.min(335,w*.43);
+   const edge=Math.max(.02,.5-clear/w);
+   const mask=c.createLinearGradient(0,0,w,0);
+   for(const [x,opacity] of [[0,1],[edge*.40,.95],[edge,0],[1-edge,0],[1-edge*.40,.95],[1,1]]){
+    mask.addColorStop(x,'rgba(0,0,0,'+opacity+')');
+   }
+   c.globalCompositeOperation='destination-in';
+   c.fillStyle=mask;c.fillRect(0,0,w,h);
+ }
+}
+const white=paper,muted='#e0e5ff';
 const logo=new Image();
 logo.src='../boatlabs-gold-transparent-192.webp';
 function urls(name,side){
@@ -96,7 +144,7 @@ function route(){
  player=names.find(n=>n.toLowerCase()===name.toLowerCase());
  home.hidden=!!player;story.hidden=!player;
  cancelAnimationFrame(raf);hideList();query.blur();query.value='';$('status').textContent='';
- if(!player){page=-1;if(name)$('status').textContent='Player unavailable. Try another name.';return}
+ if(!player){page=-1;paint();if(name)$('status').textContent='Player unavailable. Try another name.';return}
  driver=data.drivers[player];warm();paused=reduced;
  $('who').textContent=nick(player);
  show(0);
@@ -151,17 +199,24 @@ function summary(){
   c.drawImage(img,x+(w-a)/2,y+(h-b)/2,a,b);
  };
  function draw(images){
-  const bg=c.createLinearGradient(0,0,0,1350);
-  bg.addColorStop(0,'#15202e');bg.addColorStop(.6,'#0b1017');bg.addColorStop(1,'#080b10');
-  c.fillStyle=bg;c.fillRect(0,0,1080,1350);
-  art(logo,52,36,82,82);text('BoatLabs Wrapped',149,94,44);text('2026',1015,94,44,gold,160,'right');
+  c.fillStyle=blue;c.fillRect(0,0,1080,1350);
+  for(let i=0;i<36;i++){
+   c.fillStyle=i%2?lime:ink;c.fillRect(i*30,0,30,18);
+   c.fillStyle=i%2?ink:lime;c.fillRect(i*30,18,30,18);
+  }
+  c.save();
+  c.beginPath();c.rect(52,54,82,82);c.clip();c.clearRect(52,54,82,82);
+  art(logo,52,54,82,82);
+  c.globalCompositeOperation='source-in';c.fillStyle=paper;c.fillRect(52,54,82,82);
+  c.globalCompositeOperation='destination-over';c.fillStyle=blue;c.fillRect(52,54,82,82);c.restore();
+  text('BoatLabs Wrapped',149,111,44);text('2026',1015,111,44,lime,160,'right');
   art(images[0],714,136,285,388);
   text(nick(owner),62,258,76,white,627);
-  text('#'+report.rank,58,414,142,gold,615);
+  text('#'+report.rank,58,414,142,lime,615);
   text('Time Trial   ·   Top '+percent+'%',65,486,38,muted,610);
-  for(const y of [564,789,995]){c.fillStyle='#28303a';c.fillRect(65,y,950,2)}
+  for(const y of [564,789,995]){c.fillStyle='#ffffff6b';c.fillRect(65,y,950,2)}
   ['WRs','Podiums','Top 10','Top 20'].forEach((label,i)=>{
-   text(report.results[i],65+245*i,676,82,i===0?gold:white);text(label,65+245*i,737,34,muted)
+   text(report.results[i],65+245*i,676,82,i===0?lime:white);text(label,65+245*i,737,34,muted)
   });
   text('Most fought tracks',65,863,34,muted);
   text(report.tracks.map(t=>t[0]).join('   /   '),65,939,47);
@@ -169,7 +224,7 @@ function summary(){
    const x=213+327*i;
    art(images[i+1],x-76,1020,152,180);
    text(key,x,1250,28,muted,304,'center');
-   text(value?nick(value):i===2?'One of a kind.':'—',x,1304,37,i===2?gold:white,301,'center');
+   text(value?nick(value):i===2?'One of a kind.':'—',x,1304,37,i===2?lime:white,301,'center');
   });
  }
  draw([]);
@@ -201,7 +256,7 @@ function show(i){
  window.scrollTo(0,0);
  slide.innerHTML=content(page);
  $('progress').innerHTML=duration.map((_,j)=>'<span><b style="transform:scaleX('+(j<page||page===6?1:j===page&&paused?.5:0)+')"></b></span>').join('');
- controls();placeSkins();fit();
+ controls();paint();placeSkins();fit();
  if(page===6)summary();else if(!paused)raf=requestAnimationFrame(tick)
 }
 $('back').onclick=()=>show(page-1);
@@ -229,7 +284,8 @@ story.onpointerup=e=>{
 };
 story.onpointercancel=()=>{start=null};
 window.onhashchange=route;
-window.onresize=()=>{fit()};
+window.onresize=()=>{paint();fit()};
+paint();
 
 fetch('report.json').then(r=>{if(!r.ok)throw Error();return r.json()}).then(report=>{
  data=report;names=Object.keys(data.drivers);$('go').disabled=false;
