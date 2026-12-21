@@ -20,10 +20,10 @@ function paint(){
  const canvas=$('art'), w=innerWidth,h=innerHeight,dpr=Math.min(devicePixelRatio,2);
  canvas.width=w*dpr;canvas.height=h*dpr;
  const c=canvas.getContext('2d'), [bg,fg,accent,flash]=themes[page+1];
- document.body.style.setProperty('--bg',bg);document.body.style.setProperty('--fg',fg);
+ document.documentElement.style.setProperty('--bg',bg);document.documentElement.style.setProperty('--fg',fg);
  c.scale(dpr,dpr);
  const mobile=w<780, landing=page<0;
- document.body.style.setProperty('--light',[blue,lime,blue,pink,ink,ink,lime,blue][page+1]);
+ document.documentElement.style.setProperty('--light',[blue,lime,blue,pink,ink,ink,lime,blue][page+1]);
  const size=Math.min(w,h*1.35);
  for(let side=0;side<2;side++){
   c.save();
