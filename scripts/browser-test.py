@@ -150,6 +150,32 @@ with sync_playwright() as pw:
     summary.click()
     assert not rows.first.is_visible()
    assert not errors,errors
+  if js:
+   import json
+   wrapped=json.loads(Path('site/2026/report.json').read_text())['drivers']
+   for driver,entry in wrapped.items():
+    if entry['twin']:
+     other,score=entry['twin']
+     assert wrapped[other]['twin']==[driver,score]
+   p.emulate_media(reduced_motion="reduce")
+   p.goto(base+'2026/')
+   p.wait_for_selector('#go:enabled')
+   player=max(wrapped,key=len)
+   p.locator('#query').fill(player.lower())
+   p.locator('#query').press('Enter')
+   p.wait_for_selector('#story:visible')
+   for step in range(7):
+    assert p.evaluate('document.documentElement.scrollWidth<=innerWidth'),step
+    if step<6:
+     assert p.locator('#slide h1').is_visible()
+     p.locator('#next').click()
+   assert p.locator('#recap').is_visible()
+   with p.expect_download() as save:
+    p.locator('#save').click()
+   assert save.value.suggested_filename.endswith('.png')
+   p.locator('#close').click()
+   p.wait_for_selector('#query:visible')
+   assert not errors,errors
   print(width,js,"OK")
   p.close()
  b.close()
