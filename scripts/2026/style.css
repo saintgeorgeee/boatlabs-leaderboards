@@ -95,3 +95,6 @@ body[data-page="5"]{--bg:#08060f!important}
 .flood{position:fixed;inset:0;z-index:-1;background:#253afa;pointer-events:none}
 body[data-page="5"]:before,body[data-page="5"]:after{display:none}
 .match{font-size:clamp(54px,11vh,100px);font-weight:900;line-height:1;color:#d3ff48;font-variant-numeric:tabular-nums}
+/* The long name must never push the header buttons off narrow screens. */
+.bar>.brand{min-width:0;font-size:clamp(13px,3.9vw,18px);white-space:normal;text-align:left}
+.bar>.brand i,.bar>button{flex:none}
