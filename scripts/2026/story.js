@@ -107,7 +107,7 @@ const textures=new Map();
 function texture(name){
  if(!textures.has(name))textures.set(name,(async()=>{
   const id=encodeURIComponent(name);
-  for(const url of ['https://mc-heads.net/skin/'+id,'https://minotar.net/skin/'+id]){
+  for(const url of ['https://minotar.net/skin/'+id,'https://mc-heads.net/skin/'+id]){
    const img=new Image();img.crossOrigin='anonymous';img.referrerPolicy='no-referrer';img.src=url;
    try{
     await Promise.race([img.decode(),new Promise((_,reject)=>setTimeout(reject,6000))]);
@@ -156,7 +156,7 @@ function model(name,side,pose){
   if(skin)try{return await render(skin,side,pose)}catch(e){console.warn('Pose render failed',e)}
   // Fallback: a plain standing render.
   const img=new Image();img.referrerPolicy='no-referrer';img.crossOrigin='anonymous';
-  img.src='https://mc-heads.net/body/'+encodeURIComponent(name)+'/400/'+(side==='card'?'left':side);
+  img.src='https://minotar.net/armor/body/'+encodeURIComponent(name)+'/400.png';
   return img.decode().then(()=>img,()=>null);
  }));
  return models.get(key);
