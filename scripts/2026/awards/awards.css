@@ -86,3 +86,9 @@
 .awards #story #start:hover{background:none;color:var(--light)}
 .awards[data-award="mention"] .mvp-name{font-size:clamp(31px,8.7vw,62px)}
 
+
+/* The header reads as a block, with breathing room before the reveal. */
+.awards #slide > .award-head{margin-bottom:clamp(10px,2.4dvh,22px);transform-origin:center}
+.awards #slide .subtitle{opacity:.9}
+.awards #slide .subtitle .only{color:inherit;font-weight:950;text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:3px}
+@media(max-height:650px){.awards #slide > .award-head{margin-bottom:9px}}
