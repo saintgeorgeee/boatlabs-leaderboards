@@ -70,8 +70,6 @@
  .awards .rank-player.winner .rank-name{font-size:13px}
 }
 .awards .award-head{display:flex;flex-direction:column;align-items:center;gap:6px;width:100%;margin:0 auto}
-.awards #slide .subtitle{font-size:clamp(15px,3.8vw,20px);line-height:1.28;font-weight:650;letter-spacing:-.025em;color:var(--fg);opacity:.84;max-width:29em;margin:0 auto;text-wrap:balance}
-.awards[data-award="mutual"] #slide h1{font-size:clamp(29px,7vw,49px);max-width:14em}
 .awards[data-award="circle"] #slide .relation-copy{font-size:clamp(15px,4vw,22px);font-weight:750;color:var(--fg);min-height:2.55em;display:grid;align-content:center;line-height:1.24;max-width:31em}
 .awards[data-award="circle"] .circle-stage{margin-top:0}
 .awards[data-award="mention"] .mvp-name{font-size:clamp(31px,8.7vw,62px)}
@@ -79,13 +77,10 @@
 
 /* The header reads as a block, with breathing room before the reveal. */
 .awards #slide > .award-head{margin-bottom:clamp(10px,2.4dvh,22px);transform-origin:center}
-.awards #slide .subtitle{opacity:1;color:#111325}
-.awards #slide .subtitle .only{color:inherit;font-weight:950;text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:3px}
 @media(max-height:650px){.awards #slide > .award-head{margin-bottom:9px}}
 
 .awards .category-intro{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;text-align:center;text-wrap:balance;font-size:clamp(30px,7.8vw,56px);font-weight:900;letter-spacing:-.06em;line-height:1.06;color:#fff;background:#111325;z-index:3;pointer-events:none;padding:26px}
 .awards .category-intro .only{color:inherit;font-weight:950;display:inline;text-decoration:underline;text-decoration-thickness:3px;text-underline-offset:5px}
-.awards[data-award="mention"] #slide h1{font-size:clamp(30px,7.2vw,53px);max-width:15em}
 
 .awards .category-intro>span{display:block;width:min(100%,660px)}
 .awards[data-award="intro"] #story #start{font:inherit;letter-spacing:inherit;line-height:inherit;color:#fff;width:auto;height:auto;min-width:0;border:0;border-radius:0;padding:0;background:none;text-align:center;display:block}
@@ -130,3 +125,15 @@ body.awards::before,body.awards::after{display:none}
  .awards .rank-name,.awards .rank-player.winner .rank-name{font-size:14px}
  .awards .circle-stage{height:48dvh}
 }
+.awards #slide>.award-head h1{font-size:clamp(17px,4.4vw,25px);line-height:1.16;font-weight:720;letter-spacing:-.03em;max-width:23em;color:var(--fg)}
+.awards #slide>.award-head .only{font-weight:950;text-decoration:underline;text-underline-offset:.14em}
+.awards[data-award="circle"] #slide>.award-head h1{color:var(--light)}
+.awards .final-beat{display:grid;place-items:center;margin-top:clamp(8px,2.4dvh,26px)}
+.awards .final-beat>*{grid-area:1/1}
+.awards .final-beat .result{margin:0}
+.awards .quote{margin:0;font-size:clamp(30px,min(9vw,7.4dvh),64px);line-height:1.05;letter-spacing:-.055em;font-weight:800;text-align:center}
+.awards .quote span,.awards .quote b{display:block}
+.awards .quote b{font-weight:950}
+.awards .static-scene .final-beat{gap:16px}
+.awards .static-scene .final-beat>*{grid-area:auto}
+.awards .static-scene .quote{font-size:clamp(21px,5vw,36px)}
