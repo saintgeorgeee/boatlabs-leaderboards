@@ -45,7 +45,7 @@
 .awards .rank-player.winner .rank-number{font-size:clamp(70px,17vw,124px);color:var(--light)}
 .awards .rank-name{font-size:clamp(12px,3.3vw,20px);font-weight:830;letter-spacing:-.035em;line-height:1.1;overflow-wrap:anywhere;text-align:center;width:100%}
 .awards .rank-player.winner .rank-name{font-size:clamp(14px,3.8vw,23px)}
-.awards .circle-stage{position:relative;max-width:640px;width:100%;height:clamp(258px,46dvh,418px);overflow:clip;margin:4px auto;isolation:isolate}
+.awards .circle-stage{position:relative;max-width:640px;width:100%;height:clamp(238px,42dvh,382px);overflow:clip;margin:4px auto;isolation:isolate}
 .awards .circle-player{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);opacity:0;width:43%;display:grid;justify-items:center;gap:8px;text-align:center;will-change:transform,opacity,left}
 .awards .circle-player .skin{height:clamp(96px,23dvh,210px)}
 .awards .circle-player b{font-size:clamp(13px,3.8vw,23px);font-weight:860;letter-spacing:-.045em;line-height:1;overflow-wrap:anywhere}
@@ -61,7 +61,7 @@
  .awards .buddy-skins .skin{height:clamp(43px,10dvh,70px)}
  .awards .buddy-row{padding-block:3px}
  .awards .person .skin{height:24dvh}
- .awards .circle-stage{height:clamp(214px,43dvh,290px)}
+ .awards .circle-stage{height:clamp(205px,38dvh,270px)}
  .awards .circle-player .skin{height:clamp(90px,21dvh,140px)}
  .awards .rank-player .skin{height:18dvh}
  .awards .rank-player.winner .skin{height:29dvh}
@@ -77,7 +77,7 @@
 .awards .award-head{display:flex;flex-direction:column;align-items:center;gap:6px;width:100%;margin:0 auto}
 .awards #slide .subtitle{font-size:clamp(15px,3.8vw,20px);line-height:1.28;font-weight:650;letter-spacing:-.025em;color:var(--fg);opacity:.84;max-width:29em;margin:0 auto;text-wrap:balance}
 .awards[data-award="mutual"] #slide h1{font-size:clamp(29px,7vw,49px);max-width:14em}
-.awards[data-award="circle"] #slide .subtitle{font-size:clamp(15px,4vw,23px);font-weight:760;opacity:1;min-height:2.55em;display:grid;align-content:center}
+.awards[data-award="circle"] #slide .relation-copy{font-size:clamp(15px,4vw,22px);font-weight:750;color:var(--fg);min-height:2.55em;display:grid;align-content:center;line-height:1.24;max-width:31em}
 .awards[data-award="circle"] .circle-stage{margin-top:0}
 .awards #story .bar>.brand{font-size:clamp(12.5px,3.6vw,18px);max-width:100%}
 .awards #story footer button{font-size:14px;font-weight:750;border:none;border-radius:20px;min-width:66px;padding:0 12px}
@@ -89,6 +89,10 @@
 
 /* The header reads as a block, with breathing room before the reveal. */
 .awards #slide > .award-head{margin-bottom:clamp(10px,2.4dvh,22px);transform-origin:center}
-.awards #slide .subtitle{opacity:.9}
+.awards #slide .subtitle{opacity:1;color:var(--muted)}
 .awards #slide .subtitle .only{color:inherit;font-weight:950;text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:3px}
 @media(max-height:650px){.awards #slide > .award-head{margin-bottom:9px}}
+
+.awards .category-intro{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;text-align:center;text-wrap:balance;font-size:clamp(30px,7.8vw,56px);font-weight:900;letter-spacing:-.06em;line-height:1.06;color:var(--fg);z-index:3;pointer-events:none}
+.awards .category-intro .only{color:inherit;font-weight:950;display:inline;text-decoration:underline;text-decoration-thickness:3px;text-underline-offset:5px}
+.awards[data-award="mention"] #slide h1{font-size:clamp(30px,7.2vw,53px);max-width:15em}
