@@ -76,7 +76,7 @@ function model(name,side,pose){
 
 const paper='#fff9e9',ink='#111325',blue='#253afa',lime='#d3ff48',pink='#ff98c2',orange='#ff674c';
 const palette={blue:[blue,paper,lime],lime:[lime,ink,blue],dark:[ink,paper,pink],pink:[pink,ink,blue],orange:[orange,ink,ink],gold:['#ffe04c',ink,blue]};
-const heading=title=>'<h1>'+esc(title)+'</h1>';
+const heading=(title,subtitle='')=>'<div class="award-head"><h1>'+esc(title)+'</h1>'+(subtitle?'<p class="subtitle">'+esc(subtitle)+'</p>':'')+'</div>';
 const skin=(n,side='right',pose='wave')=>'<div class="skin" data-name="'+esc(n)+'" data-side="'+side+'" data-pose="'+pose+'" aria-hidden="true"></div>';
 const person=(n,side,pose,extra='')=>'<div class="person '+extra+'">'+skin(n,side,pose)+'<b class="person-name">'+esc(nick(n))+'</b></div>';
 const mutual=(d,k)=>Object.entries(d).filter(([a,v])=>v[k]&&a<v[k][0]&&d[v[k][0]]?.[k]?.[0]===a).map(([a,v])=>({a,b:v[k][0],score:v[k][1]}));
@@ -96,43 +96,47 @@ function makeSlides(report){
  const circleValid=d[a]?.buddy?.[0]===b&&d[b]?.buddy?.[0]===a&&d[b]?.love?.[0]===c&&d[c]?.buddy?.[0]===b&&d[c]?.twin?.[0]===a&&d[a]?.twin?.[0]===c&&d[c]?.love?.[0]===a;
  const categoryPeople=[new Set(buddies.flatMap(x=>[x.a,x.b])),new Set(rival?[rival.a,rival.b]:[]),new Set(popular.map(x=>x[0])),new Set(rivals.map(x=>x[0])),new Set(circleValid?circle:[])];
  const scores=Object.keys(d).map(n=>[n,categoryPeople.filter(s=>s.has(n)).length]).sort((a,b)=>b[1]-a[1]||a[0].localeCompare(b[0]));
- const [mvp,mvpCount]=scores[0];
+ const [mvp]=scores[0];
  const slides=[];
  const add=(theme,ms,kind,html)=>slides.push({theme,ms,kind,html});
- add('blue',Infinity,'intro','<div class="intro"><span class="year">2026</span>'+heading('The Awards')+'<button class="cta" id="start">Start →</button></div>');
- add('blue',13800,'buddies',heading('Real Buddies')+'<p class="descriptor">Shared leaderboards</p><div class="buddy-list">'+buddies.slice().reverse().map((x,i)=>{
+ add('blue',Infinity,'intro','<div class="intro"><h1><button id="start" aria-label="Start awards">&apos;26 Awards</button></h1></div>');
+ add('blue',13800,'buddies',heading('Real Buddies','Shared Top 20 leaderboards')+'<div class="buddy-list">'+buddies.slice().reverse().map((x,i)=>{
   const rank=buddies.length-i;
   return '<div class="buddy-row'+(rank===1?' first':'')+'"><span class="buddy-rank">'+rank+'</span><div class="buddy-skins">'+skin(x.a,'right','highfive')+skin(x.b,'left','highfive')+'</div><div class="buddy-names"><b>'+esc(nick(x.a))+'</b><b>'+esc(nick(x.b))+'</b></div><strong class="buddy-count">'+x.score+'</strong></div>';
  }).join('')+'</div>');
  if(rival){
   const x=d[rival.a].love,y=d[rival.b].love;
-  add('orange',11300,'mutual',heading('The Feeling Is Mutual')+'<div class="mutual-pair"><div class="rival">'+person(rival.a,'right','faceoff')+'<span class="ahead-count">'+y[2]+'× ahead</span></div><div class="versus">↔</div><div class="rival">'+person(rival.b,'left','faceoff')+'<span class="ahead-count">'+x[2]+'× ahead</span></div></div><div class="result"><strong class="hero-number">'+(x[2]+y[2])+'</strong><p class="descriptor">Times 1–3 places apart</p></div>');
+  add('orange',11300,'mutual',heading(`"They say it's hate, no. It's love"`,'The only mutual Love or Hate')+'<div class="mutual-pair"><div class="rival">'+person(rival.a,'right','faceoff')+'<span class="ahead-count">'+y[2]+'× ahead</span></div><div class="rival">'+person(rival.b,'left','faceoff')+'<span class="ahead-count">'+x[2]+'× ahead</span></div></div><div class="result"><strong class="hero-number">'+(x[2]+y[2])+'</strong><p class="descriptor">Times 1–3 places apart</p></div>');
  }
  function rankings(list,title,theme,label){
   const top=list[0];
   const order=[...list.slice(1).reverse(),top];
-  add(theme,11000,'ranking',heading(title)+'<p class="descriptor">'+esc(label)+'</p><div class="ranking">'+order.map(([n,count],i)=>{
+  add(theme,11000,'ranking',heading(title,label)+'<div class="ranking">'+order.map(([n,count],i)=>{
    const rank=1+list.filter(x=>x[1]>count).length;
    return '<div class="rank-player'+(rank===1?' winner':'')+'" data-rank="'+rank+'">'+skin(n,rank===1?'right':i===0?'left':'right',rank===1?'showoff':'wave')+'<b class="rank-number">'+count+'</b><span class="rank-name">'+esc(nick(n))+'</span></div>';
   }).join('')+'</div>');
  }
- rankings(popular,'Always There','pink','Times chosen as Buddy');
- rankings(rivals,'Always Ahead','lime','Times chosen as Love or Hate');
+ rankings(popular,'Always There','pink','Most Buddy appearances');
+ rankings(rivals,'Always Ahead','lime','Most Love or Hate appearances');
  if(circleValid){
-  add('dark',19400,'circle',heading("It's Complicated")+'<div class="circle-stage">'+circle.map(n=>'<div class="circle-player" data-player="'+esc(n)+'">'+skin(n,'right','twin')+'<b>'+esc(nick(n))+'</b></div>').join('')+'<span id="relationArrow" class="relation-arrow" aria-hidden="true"></span></div><div class="relation-copy" id="relationCopy" aria-live="polite"></div>');
+  add('dark',21800,'circle','<div class="award-head"><h1>It’s Complicated</h1><p class="subtitle relation-copy" id="relationCopy" aria-live="polite"></p></div><div class="circle-stage">'+circle.map(n=>'<div class="circle-player" data-player="'+esc(n)+'">'+skin(n,'right','twin')+'<b>'+esc(nick(n))+'</b></div>').join('')+'</div>');
  }
- add('gold',11000,'mvp',heading('Checkpoint MVP')+'<div class="mvp-art">'+skin(mvp,'right','champion')+'</div><div class="mvp-name">'+esc(nick(mvp))+'</div><p class="descriptor">'+mvpCount+' award categories</p>');
- add('blue',Infinity,'outro','<div class="intro">'+heading('Thank you.')+'<button id="restart" class="cta">Replay ↻</button><a class="checkpoint-link" href="../">Your Checkpoint →</a></div>');
+ const feature=(theme,kind,title,subtitle,n,pose)=>add(theme,9800,kind,heading(title,subtitle)+'<div class="mvp-art">'+skin(n,'right',pose)+'</div><div class="mvp-name">'+esc(nick(n))+'</div>');
+ feature('gold','mvp','Checkpoint MVP','',mvp,'champion');
+ feature('pink','mention','Honourable Mention','Always there. Always ahead.','Teddyishappyl','showoff');
+ const ttWinner=Object.keys(d).sort((a,b)=>d[a].rank-d[b].rank)[0];
+ feature('blue','mention','Honourable Mention','#1 in Time Trial',ttWinner,'champion');
+ add('blue',Infinity,'outro','<div class="intro">'+heading('Thank you.')+'<button id="restart" class="cta">Replay</button><a class="checkpoint-link" href="../">Your Checkpoint</a></div>');
  return slides;
 }
 
 const circleBeats=[
- {at:0,people:['BoltDaCatgirl','_Hutspot'],label:'Mutual Buddies',arrow:'↔'},
- {at:3400,people:['_Hutspot','Lapis_Lettuce'],label:'Love or Hate',arrow:'→'},
- {at:6700,people:['Lapis_Lettuce','_Hutspot'],label:'Leaderboard Buddy',arrow:'→'},
- {at:9900,people:['Lapis_Lettuce','BoltDaCatgirl'],label:'Twins',arrow:'↔'},
- {at:13200,people:['Lapis_Lettuce','BoltDaCatgirl'],label:'Love or Hate',arrow:'→'},
- {at:16500,people:['_Hutspot','BoltDaCatgirl','Lapis_Lettuce'],label:'',arrow:''}
+ {at:0,people:['BoltDaCatgirl','_Hutspot'],copy:'BoltDaCatgirl and _Hutspot are mutual Buddies.'},
+ {at:3700,people:['_Hutspot','Lapis_Lettuce'],copy:'Lapis_Lettuce is _Hutspot’s Love or Hate.'},
+ {at:7500,people:['Lapis_Lettuce','_Hutspot'],copy:'_Hutspot is Lapis_Lettuce’s Buddy.'},
+ {at:11300,people:['Lapis_Lettuce','BoltDaCatgirl'],copy:'Lapis_Lettuce and BoltDaCatgirl are Twins.'},
+ {at:15100,people:['Lapis_Lettuce','BoltDaCatgirl'],copy:'BoltDaCatgirl is also Lapis_Lettuce’s Love or Hate.'},
+ {at:19000,people:['_Hutspot','BoltDaCatgirl','Lapis_Lettuce'],copy:''}
 ];
 let pages=[],index=0,paused=reduced,elapsed=0,last=0,raf=0,effects=[],circleBeat=-1;
 function play(el,frames,options){
@@ -160,32 +164,29 @@ function setCircleBeat(i,animate=true){
  const all=beat.people.length===3;
  stage.classList.toggle('all-three',all);
  nodes.forEach((node,j)=>{
-  // Read the current animated position before interrupting an earlier move.
-  const current=getComputedStyle(node),before={left:current.left,opacity:current.opacity,transform:current.transform};
+  // Keep the third driver in the composition while the featured pair trades places.
+  const current=getComputedStyle(node),before={left:current.left,top:current.top,opacity:current.opacity,transform:current.transform};
   node.getAnimations().forEach(x=>x.cancel());
   effects=effects.filter(a=>a.playState!=='idle');
   const slot=beat.people.indexOf(node.dataset.player);
-  const x=slot<0?(j%2?108:-8):all?[16,50,84][slot]:beat.label==='Twins'?[26,74][slot]:[23,77][slot];
-  const target={left:x+'%',opacity:slot<0?'0':'1',transform:'translate(-50%,-50%) scale('+(slot<0?'.68':all?'.83':'1')+') rotate('+(slot<0?(j%2?23:-23):'0')+'deg)'};
+  const x=slot<0?50:all?[17,50,83][slot]:[23,77][slot];
+  const y=slot<0?23:all?50:73;
+  const scale=slot<0?.65:all?.82:1;
+  const target={left:x+'%',top:y+'%',opacity:slot<0?'.78':'1',transform:'translate(-50%,-50%) scale('+scale+') rotate(0deg)'};
   Object.assign(node.style,target);
-  node.setAttribute('aria-hidden',String(slot<0));
+  node.style.zIndex=slot<0?'0':'1';
   if(animate&&i>0&&!paused){
    play(node,[before,{...target,transform:target.transform.replace('rotate(0deg)','rotate('+(slot===0?-8:8)+'deg) rotateY('+(slot===0?-18:18)+'deg)'),offset:.65},target],{duration:880,easing:'cubic-bezier(.22,1,.36,1)'});
-  }else if(animate&&i===0&&!paused&&slot>=0){
-   play(node,[{...target,opacity:0,transform:target.transform+' translateY(28px) rotate(12deg)'},target],{duration:750,delay:slot*120,fill:'backwards',easing:'cubic-bezier(.22,1,.36,1)'});
+  }else if(animate&&i===0&&!paused){
+   play(node,[{...target,opacity:.6,transform:target.transform+' translateY(15px) rotate(8deg)'},target],{duration:750,delay:j*70,fill:'backwards',easing:'cubic-bezier(.22,1,.36,1)'});
   }
  });
- const copy=$('relationCopy'),arrow=$('relationArrow');
- copy.getAnimations().forEach(x=>x.cancel());arrow.getAnimations().forEach(x=>x.cancel());
+ const copy=$('relationCopy');
+ copy.getAnimations().forEach(x=>x.cancel());
  effects=effects.filter(a=>a.playState!=='idle');
- copy.textContent=beat.label;arrow.textContent=beat.arrow;
- const accent=beat.label.includes('Buddy')||beat.label.includes('Buddies')?'#d3ff48':beat.label==='Love or Hate'?'#ff8b76':'#ff98c2';
- copy.style.color=accent;arrow.style.color=accent;
- arrow.setAttribute('aria-label',beat.arrow==='→'?'Left player selects right player':beat.arrow==='↔'?'Mutual relationship':'');
- if(animate&&!paused&&beat.label){
-  play(copy,[{opacity:0,transform:'translateY(12px)'},{opacity:1,transform:'none'}],{duration:450,delay:i===0?550:350,fill:'backwards'});
-  play(arrow,[{opacity:0,transform:'translate(-50%,-50%) scale(.6)'},{opacity:1,transform:'translate(-50%,-50%) scale(1)'}],{duration:450,delay:500,fill:'backwards'});
- }
+ copy.textContent=beat.copy;
+ if(animate&&!paused&&beat.copy)play(copy,[{opacity:0,transform:'translateY(7px)'},{opacity:1,transform:'none'}],{duration:450,delay:150,fill:'backwards'});
+
 }
 function circleIndexAt(ms){
  let selected=0;
@@ -199,7 +200,7 @@ function controls(){
  $('pause').setAttribute('aria-label',paused?'Play':'Pause');
  $('back').disabled=index===0;
  $('next').disabled=!pages.length;
- $('next').textContent=index===pages.length-1?'↻':'→';
+ $('next').textContent=index===pages.length-1?'Replay':'Next';
  $('next').setAttribute('aria-label',index===pages.length-1?'Replay':'Next');
 }
 const ease='cubic-bezier(.22,1,.36,1)';
@@ -209,8 +210,8 @@ function reveal(){
  if(index>0)$('wipe').querySelectorAll('i').forEach((el,i)=>play(el,[{transform:'translateY(0)'},{transform:'translateY(-102%)'}],{duration:480,delay:i*65,easing:'cubic-bezier(.7,0,.2,1)',fill:'backwards'}));
  const enter=(el,delay,from,duration=700)=>play(el,[{opacity:0,transform:from},{opacity:1,transform:'none'}],{duration,delay,fill:'backwards',easing:ease});
  enter(slide.querySelector('h1'),index?450:80,'translateY(20px)');
- const descriptor=slide.querySelector(':scope > .descriptor');
- if(descriptor&&kind!=='mvp')enter(descriptor,650,'translateY(8px)',450);
+ const subtitle=slide.querySelector('.subtitle');
+ if(subtitle&&kind!=='circle')enter(subtitle,570,'translateY(8px)',450);
  if(kind==='buddies'){
   slide.querySelectorAll('.buddy-row').forEach((el,i)=>enter(el,1100+i*1850,'translateX('+(i%2?25:-25)+'px) scale(.97)',680));
  }else if(kind==='ranking'){
@@ -218,14 +219,11 @@ function reveal(){
  }else if(kind==='mutual'){
   const rivals=slide.querySelectorAll('.rival');
   rivals.forEach((el,i)=>enter(el,960+i*340,'translateX('+(i===0?-52:52)+'px) rotate('+(i===0?-8:8)+'deg)',850));
-  enter(slide.querySelector('.versus'),1700,'scale(.5)');
   enter(slide.querySelector('.result'),2300,'translateY(20px) scale(.9)');
- }else if(kind==='mvp'){
+ }else if(kind==='mvp'||kind==='mention'){
   enter(slide.querySelector('.mvp-art'),1100,'translateY(45px) scale(.65) rotate(-8deg)',1000);
   enter(slide.querySelector('.mvp-name'),1900,'translateY(24px) scale(.95)');
-  enter(descriptor,2600,'translateY(8px)');
  }else if(kind==='intro'||kind==='outro'){
-  enter(slide.querySelector('.year'),120,'translateY(13px)');
   enter(slide.querySelector('.cta'),650,'translateY(15px)');
  }
 }
