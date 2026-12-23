@@ -99,7 +99,7 @@ function makeSlides(report){
  const [mvp]=scores[0];
  const slides=[];
  const add=(theme,ms,kind,html,opening='')=>slides.push({theme,ms,kind,html,opening});
- add('blue',Infinity,'intro','<div class="intro"><h1>&apos;26 Awards</h1><button id="start" class="cta">Start</button></div>');
+ add('blue',3000,'intro','<div class="intro"><h1><button id="start" aria-label="Start awards">&apos;26 Awards</button></h1></div>');
  add('paper',15100,'buddies',heading('Real Buddies','Most shared Top 20s between mutual Buddies')+'<div class="buddy-list">'+buddies.slice().reverse().map((x,i)=>{
   const rank=buddies.length-i;
   return '<div class="buddy-row'+(rank===1?' first':'')+'"><span class="buddy-rank">'+rank+'</span><div class="buddy-skins">'+skin(x.a,'right','highfive')+skin(x.b,'left','highfive')+'</div><div class="buddy-names"><b>'+esc(nick(x.a))+'</b><b>'+esc(nick(x.b))+'</b></div><strong class="buddy-count">'+x.score+'</strong></div>';
@@ -119,7 +119,7 @@ function makeSlides(report){
  rankings(popular,'Always There','pink','Most Leaderboard Buddy appearances');
  rankings(rivals,'Always Ahead','lime','Most Love or Hate appearances');
  if(circleValid){
-  add('dark',23800,'circle',heading('It’s Complicated')+'<div class="circle-stage">'+circle.map(n=>'<div class="circle-player" data-player="'+esc(n)+'">'+skin(n,'right','twin')+'<b>'+esc(nick(n))+'</b></div>').join('')+'</div><p class="relation-copy" id="relationCopy" aria-live="polite"></p>');
+  add('dark',23800,'circle',heading('It’s Complicated')+'<p class="relation-copy" id="relationCopy" aria-live="polite"></p><div class="circle-stage">'+circle.map(n=>'<div class="circle-player" data-player="'+esc(n)+'">'+skin(n,'right','twin')+'<b>'+esc(nick(n))+'</b></div>').join('')+'</div>');
  }
  const feature=(theme,kind,title,opening,n,pose)=>add(theme,11100,kind,heading(title)+'<div class="mvp-art">'+skin(n,'right',pose)+'</div><div class="mvp-name">'+esc(nick(n))+'</div>',opening);
  feature('gold','mvp','Checkpoint MVP','',mvp,'champion');
@@ -169,14 +169,15 @@ function setCircleBeat(i,animate=true){
   node.getAnimations().forEach(x=>x.cancel());
   effects=effects.filter(a=>a.playState!=='idle');
   const slot=beat.people.indexOf(node.dataset.player);
-  const x=slot<0?50:all?[17,50,83][slot]:[23,77][slot];
-  const y=slot<0?23:all?50:73;
-  const scale=slot<0?.65:all?.82:1;
-  const target={left:x+'%',top:y+'%',opacity:slot<0?'.78':'1',transform:'translate(-50%,-50%) scale('+scale+') rotate(0deg)'};
+  // Fixed horizontal lanes keep every name and skin visible, even during transitions.
+  const x=[16.5,50,83.5][j];
+  const y=all?53:slot<0?60:44;
+  const scale=slot<0?.76:all?.90:1;
+  const target={left:x+'%',top:y+'%',opacity:slot<0?'.76':'1',transform:'translate(-50%,-50%) scale('+scale+') rotate(0deg)'};
   Object.assign(node.style,target);
   node.style.zIndex=slot<0?'0':'1';
   if(animate&&i>0&&!paused){
-   play(node,[before,{...target,transform:target.transform.replace('rotate(0deg)','rotate('+(slot===0?-8:8)+'deg) rotateY('+(slot===0?-18:18)+'deg)'),offset:.65},target],{duration:880,easing:'cubic-bezier(.22,1,.36,1)'});
+   play(node,[before,{...target,transform:target.transform.replace('rotate(0deg)','rotate('+(slot===0?-7:7)+'deg) rotateY('+(slot===0?-16:16)+'deg)'),offset:.61},target],{duration:880,easing:'cubic-bezier(.22,1,.36,1)'});
   }else if(animate&&i===0&&!paused){
    play(node,[{...target,opacity:.6,transform:target.transform+' translateY(15px) rotate(8deg)'},target],{duration:750,delay:j*70,fill:'backwards',easing:'cubic-bezier(.22,1,.36,1)'});
   }
@@ -214,33 +215,24 @@ function reveal(){
  const title=slide.querySelector('h1'),subtitle=slide.querySelector('.subtitle');
  const timed=Number.isFinite(pages[index].ms);
  const contentDelay=2350;
- const categoryText=subtitle?.innerHTML||(pages[index].opening?esc(pages[index].opening):'');
+ const categoryText=subtitle?.innerHTML||(pages[index].opening?esc(pages[index].opening):title?.innerHTML);
  if(timed&&head&&categoryText){
-  // The actual award category is the only content on screen for the opening beat.
-  // Its duplicate is purely visual; the persistent heading remains accessible.
+  // White opening title on a dark stage. The final header uses the slide palette.
   const category=document.createElement('div');
   category.className='category-intro';
   category.setAttribute('aria-hidden','true');
   category.innerHTML='<span>'+categoryText+'</span>';
   slide.append(category);
   play(category,[
+   {opacity:1,offset:0},{opacity:1,offset:.87},{opacity:0,offset:1}
+  ],{duration:1890,fill:'both',easing:'ease-in-out'});
+  play(category.firstElementChild,[
    {opacity:0,transform:'translateY(12px)',offset:0},
    {opacity:1,transform:'none',offset:.19},
    {opacity:1,transform:'none',offset:.80},
    {opacity:0,transform:'translateY(-13px)',offset:1}
-  ],{duration:1480,delay:410,fill:'both',easing:'ease-in-out'});
+  ],{duration:1440,delay:410,fill:'both',easing:'ease-in-out'});
   enter(head,1880,'translateY(13px)',470);
- }else if(timed&&head){
-  // MVP has no secondary title: hold the title at the center, then move it up.
-  const rect=head.getBoundingClientRect();
-  const dy=Math.max(0,innerHeight/2-rect.top-rect.height/2);
-  const center='translateY('+dy+'px)';
-  play(head,[
-   {opacity:0,transform:'translateY('+(dy+18)+'px)',offset:0},
-   {opacity:1,transform:center,offset:.20},
-   {opacity:1,transform:center,offset:.69,easing:'cubic-bezier(.76,0,.18,1)'},
-   {opacity:1,transform:'none',offset:1}
-  ],{duration:1890,delay:410,fill:'backwards',easing:'linear'});
  }else{
   enter(title,index?450:80,'translateY(20px)');
  }
@@ -315,6 +307,7 @@ document.addEventListener('keydown',e=>{
  if(e.code==='Space'&&e.target.tagName!=='BUTTON'&&pages.length&&Number.isFinite(pages[index].ms)){e.preventDefault();$('pause').click()}
 });
 let touch;
+slide.addEventListener('click',e=>{if(pages[index]?.kind==='intro'&&!e.target.closest('button'))show(1)});
 slide.addEventListener('pointerdown',e=>{touch=e.target.closest('button,a')?null:[e.clientX,e.clientY]});
 slide.addEventListener('pointerup',e=>{if(!touch)return;const [x,y]=touch;touch=null;if(Math.abs(e.clientY-y)<45&&Math.abs(e.clientX-x)>45)step(e.clientX<x?1:-1)});
 slide.addEventListener('pointercancel',()=>{touch=null});
