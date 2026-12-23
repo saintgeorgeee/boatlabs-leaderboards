@@ -75,7 +75,7 @@ function model(name,side,pose){
 }
 
 const paper='#fff9e9',ink='#111325',blue='#253afa',lime='#d3ff48',pink='#ff98c2',orange='#ff674c';
-const palette={blue:[blue,paper,lime],lime:[lime,ink,blue],dark:[ink,paper,pink],pink:[pink,ink,blue],orange:[orange,ink,ink],gold:['#ffe04c',ink,blue]};
+const palette={blue:[blue,paper,lime],lime:[lime,ink,blue],dark:[ink,paper,pink],pink:[pink,ink,ink],orange:[orange,ink,ink],gold:['#ffe04c',ink,ink]};
 const heading=(title,subtitle='')=>'<div class="award-head"><h1>'+esc(title)+'</h1>'+(subtitle?'<p class="subtitle">'+esc(subtitle).replace(/\bONLY\b/g,'<strong class="only">ONLY</strong>')+'</p>':'')+'</div>';
 const skin=(n,side='right',pose='wave')=>'<div class="skin" data-name="'+esc(n)+'" data-side="'+side+'" data-pose="'+pose+'" aria-hidden="true"></div>';
 const person=(n,side,pose,extra='')=>'<div class="person '+extra+'">'+skin(n,side,pose)+'<b class="person-name">'+esc(nick(n))+'</b></div>';
@@ -100,7 +100,7 @@ function makeSlides(report){
  const slides=[];
  const add=(theme,ms,kind,html)=>slides.push({theme,ms,kind,html});
  add('blue',Infinity,'intro','<div class="intro"><h1><button id="start" aria-label="Start awards">&apos;26 Awards</button></h1></div>');
- add('blue',15100,'buddies',heading('Real Buddies','Mutual Buddies by shared Top 20s')+'<div class="buddy-list">'+buddies.slice().reverse().map((x,i)=>{
+ add('blue',15100,'buddies',heading('Real Buddies','Most shared Top 20s between mutual Buddies')+'<div class="buddy-list">'+buddies.slice().reverse().map((x,i)=>{
   const rank=buddies.length-i;
   return '<div class="buddy-row'+(rank===1?' first':'')+'"><span class="buddy-rank">'+rank+'</span><div class="buddy-skins">'+skin(x.a,'right','highfive')+skin(x.b,'left','highfive')+'</div><div class="buddy-names"><b>'+esc(nick(x.a))+'</b><b>'+esc(nick(x.b))+'</b></div><strong class="buddy-count">'+x.score+'</strong></div>';
  }).join('')+'</div>');
@@ -119,13 +119,13 @@ function makeSlides(report){
  rankings(popular,'Always There','pink','Most Leaderboard Buddy appearances');
  rankings(rivals,'Always Ahead','lime','Most Love or Hate appearances');
  if(circleValid){
-  add('dark',23800,'circle','<div class="award-head"><h1>It’s Complicated</h1><p class="subtitle relation-copy" id="relationCopy" aria-live="polite"></p></div><div class="circle-stage">'+circle.map(n=>'<div class="circle-player" data-player="'+esc(n)+'">'+skin(n,'right','twin')+'<b>'+esc(nick(n))+'</b></div>').join('')+'</div>');
+  add('dark',23800,'circle',heading('It’s Complicated','Full Circle')+'<div class="circle-stage">'+circle.map(n=>'<div class="circle-player" data-player="'+esc(n)+'">'+skin(n,'right','twin')+'<b>'+esc(nick(n))+'</b></div>').join('')+'</div><p class="relation-copy" id="relationCopy" aria-live="polite"></p>');
  }
  const feature=(theme,kind,title,subtitle,n,pose)=>add(theme,11100,kind,heading(title,subtitle)+'<div class="mvp-art">'+skin(n,'right',pose)+'</div><div class="mvp-name">'+esc(nick(n))+'</div>');
  feature('gold','mvp','Checkpoint MVP','',mvp,'champion');
- feature('pink','mention','Honourable Mention','Always there, as a true teddy <3','Teddyishappyl','showoff');
+ feature('pink','mention','Always there, as a true teddy <3','Honourable Mention','Teddyishappyl','showoff');
  const ttWinner=Object.keys(d).sort((a,b)=>d[a].rank-d[b].rank)[0];
- feature('blue','mention','Honourable Mention','#1 in Time Trial',ttWinner,'champion');
+ feature('blue','mention','#1 in Time Trial','Honourable Mention',ttWinner,'champion');
  add('blue',Infinity,'outro','<div class="intro">'+heading('Thank you.')+'<button id="restart" class="cta">Replay</button><a class="checkpoint-link" href="../">Your Checkpoint</a></div>');
  return slides;
 }
@@ -213,8 +213,23 @@ function reveal(){
  const title=slide.querySelector('h1'),subtitle=slide.querySelector('.subtitle');
  const timed=Number.isFinite(pages[index].ms);
  const contentDelay=2350;
- if(timed&&head){
-  // Let the category own the screen before it settles into its final position.
+ if(timed&&head&&subtitle){
+  // The actual award category is the only content on screen for the opening beat.
+  // Its duplicate is purely visual; the persistent heading remains accessible.
+  const category=document.createElement('div');
+  category.className='category-intro';
+  category.setAttribute('aria-hidden','true');
+  category.innerHTML='<span>'+subtitle.innerHTML+'</span>';
+  slide.append(category);
+  play(category,[
+   {opacity:0,transform:'translateY(12px)',offset:0},
+   {opacity:1,transform:'none',offset:.19},
+   {opacity:1,transform:'none',offset:.80},
+   {opacity:0,transform:'translateY(-13px)',offset:1}
+  ],{duration:1480,delay:410,fill:'both',easing:'ease-in-out'});
+  enter(head,1880,'translateY(13px)',470);
+ }else if(timed&&head){
+  // MVP has no secondary title: hold the title at the center, then move it up.
   const rect=head.getBoundingClientRect();
   const dy=Math.max(0,innerHeight/2-rect.top-rect.height/2);
   const center='translateY('+dy+'px)';
@@ -224,11 +239,6 @@ function reveal(){
    {opacity:1,transform:center,offset:.69,easing:'cubic-bezier(.76,0,.18,1)'},
    {opacity:1,transform:'none',offset:1}
   ],{duration:1890,delay:410,fill:'backwards',easing:'linear'});
-  if(subtitle&&kind!=='circle'){
-   enter(subtitle,440,'translateY(7px)',390);
-   enter(title,690,'translateY(13px)',490);
-  }
-  if(kind==='circle')enter(subtitle,contentDelay,'translateY(6px)',480);
  }else{
   enter(title,index?450:80,'translateY(20px)');
  }
@@ -245,6 +255,7 @@ function reveal(){
   enter(slide.querySelector('.mvp-name'),contentDelay+800,'translateY(24px) scale(.95)');
  }else if(kind==='circle'){
   enter(slide.querySelector('.circle-stage'),contentDelay,'translateY(25px) scale(.94)',800);
+  enter(slide.querySelector('.relation-copy'),contentDelay+220,'translateY(6px)',480);
  }else if(kind==='intro'||kind==='outro'){
   enter(slide.querySelector('.cta'),650,'translateY(15px)');
  }
