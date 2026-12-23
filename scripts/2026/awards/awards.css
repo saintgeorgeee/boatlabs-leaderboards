@@ -1,0 +1,54 @@
+.awards { --bg:#253afa; --fg:#fff9e9; --light:#d3ff48; }
+.awards #story{width:min(100%,760px);min-height:100svh}
+.awards #close{display:grid;place-items:center;width:42px;height:42px;border-radius:50%;font-size:26px;text-decoration:none;color:inherit;flex:none}
+.awards #close:hover{background:var(--line)}
+.awards #slide{display:flex;flex-direction:column;justify-content:center;gap:12px;padding:12px 0}
+.awards #slide h1{font-size:clamp(34px,7.5vw,62px)}
+.awards #slide h2{color:var(--light);margin:0 auto}
+.awards p{margin:0 auto}
+.awards .eyebrow{font-size:clamp(13px,3vw,17px);font-weight:850;letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
+.awards .intro h1{font-size:clamp(66px,15vw,120px)!important;letter-spacing:-.08em!important}
+.awards .intro .year{color:var(--light);font-size:clamp(48px,12vw,100px);font-weight:900;letter-spacing:-.075em;line-height:.9}
+.awards .intro .race-mark{width:min(76%,350px);height:22px;margin:12px auto;background:repeating-linear-gradient(90deg,var(--light) 0 22px,transparent 22px 44px);clip-path:polygon(0 0,100% 0,96% 100%,0 100%)}
+.awards #story .cta{height:auto;min-height:48px;color:var(--bg);background:var(--fg);border-radius:40px;padding:12px 30px;font-weight:850;font-size:17px;margin:12px auto;display:inline-flex;align-items:center;justify-content:center;gap:8px;text-decoration:none}
+.awards #story .cta:hover{background:var(--light);color:var(--bg)}
+.awards .stage{margin:4px auto;gap:clamp(12px,4vw,36px);width:100%;align-items:end}
+.awards .person{min-width:0;flex:0 1 43%;display:grid;justify-items:center;gap:8px}
+.awards .person .skin{width:100%;height:clamp(105px,29svh,260px)}
+.awards .person b{font-size:clamp(15px,3.8vw,25px);font-weight:850;letter-spacing:-.04em;line-height:1.04;overflow-wrap:anywhere}
+.awards .person.hero{flex-basis:68%}
+.awards .person.hero .skin{height:clamp(130px,32svh,300px)}
+.awards .metric{font-size:clamp(62px,17vw,124px);font-weight:950;letter-spacing:-.075em;line-height:.92;color:var(--light);font-variant-numeric:tabular-nums}
+.awards .submetric{font-size:clamp(14px,3vw,21px);font-weight:720;letter-spacing:-.02em;color:var(--muted)}
+.awards .rank-list{display:grid;gap:8px;margin:4px 0}
+.awards .rank-row{display:flex;align-items:center;justify-content:space-between;gap:8px;border-top:1px solid var(--line);padding:10px 4px;font-size:clamp(15px,3.8vw,22px);font-weight:750}
+.awards .rank-row strong{color:var(--light);white-space:nowrap;font-variant-numeric:tabular-nums}
+.awards .duel-stats{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:6px 0}
+.awards .stat{background:var(--fg);color:var(--bg);border-radius:18px;padding:10px 7px;font-size:clamp(12px,2.7vw,17px);font-weight:720;line-height:1.15}
+.awards .stat b{display:block;font-size:clamp(36px,8vw,60px);font-weight:950;line-height:1.08;letter-spacing:-.06em}
+.awards .relationship{display:grid;grid-template-columns:1fr 1fr;grid-template-rows:auto auto;gap:10px 16px;position:relative;margin:3px auto;width:100%;max-width:570px;isolation:isolate}
+.awards .relationship .person{z-index:1;gap:4px}
+.awards .relationship .person:first-child{grid-column:1/-1;justify-self:center;width:42%}
+.awards .relationship .person .skin{height:clamp(76px,15svh,142px)}
+.awards .relationship .person b{font-size:clamp(13px,3.2vw,20px)}
+.awards .relationship .person:nth-child(2){justify-self:start;width:85%}
+.awards .relationship .person:nth-child(3){justify-self:end;width:85%}
+.awards .edges{position:absolute;inset:0;width:100%;height:100%;z-index:0;overflow:visible}
+.awards .edges path{fill:none;stroke-width:1.8;stroke-linecap:round;stroke-dasharray:3 2}
+.awards .legend{display:flex;justify-content:center;gap:8px 16px;flex-wrap:wrap;font-size:12px;font-weight:800}
+.awards .legend span:before{content:"";display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:5px;background:var(--key)}
+.awards .circle-copy{font-size:clamp(13px,2.8vw,17px);line-height:1.25}
+.awards .twin-table{display:grid;gap:9px}
+.awards .twin-row{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:8px;padding:10px 12px;border:1px solid var(--line);border-radius:13px;font-size:clamp(14px,3.5vw,20px);font-weight:800;text-align:left}
+.awards .twin-row strong{color:var(--light);font-size:clamp(22px,5.5vw,34px);line-height:1;letter-spacing:-.05em}
+.awards .twin-row.winner{background:var(--fg);color:var(--bg)}
+.awards .twin-row.winner strong{color:var(--bg)}
+.awards .mvp-reasons{display:flex;flex-wrap:wrap;justify-content:center;gap:5px}
+.awards .mvp-reasons span{border:1px solid var(--line);border-radius:22px;padding:5px 10px;font-size:clamp(12px,2.8vw,16px);font-weight:780}
+.awards #story #pause[hidden]{display:none}
+.awards .skin.missing{background:var(--line);border-radius:12px;min-height:50px}
+@media(max-height:650px){.awards #slide{gap:7px}.awards .stage{margin:0 auto}.awards .person .skin{height:25svh}.awards .relationship .person .skin{height:12svh}.awards .rank-row{padding:5px}.awards #story{padding-top:8px}.awards .twin-row{padding:6px 8px}}
+@media(max-width:370px){.awards #story{padding-inline:13px}.awards .relationship{gap:8px}.awards .legend{gap:5px 8px}}
+
+.awards #story footer button:disabled{opacity:.3;cursor:default}
+.awards .intro .cta + .cta{margin-left:6px}
