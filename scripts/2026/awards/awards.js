@@ -75,7 +75,7 @@ function model(name,side,pose){
 }
 
 const paper='#fff9e9',ink='#111325',blue='#253afa',lime='#d3ff48',pink='#ff98c2',orange='#ff674c';
-const palette={blue:[blue,paper,lime],lime:[lime,ink,blue],dark:[ink,paper,pink],pink:[pink,ink,ink],orange:[orange,ink,ink],gold:['#ffe04c',ink,ink]};
+const palette={paper:[paper,ink,blue],blue:[blue,paper,lime],lime:[lime,ink,blue],dark:[ink,paper,pink],pink:[pink,ink,ink],orange:[orange,ink,ink],gold:['#ffe04c',ink,ink]};
 const heading=(title,subtitle='')=>'<div class="award-head"><h1>'+esc(title)+'</h1>'+(subtitle?'<p class="subtitle">'+esc(subtitle).replace(/\bONLY\b/g,'<strong class="only">ONLY</strong>')+'</p>':'')+'</div>';
 const skin=(n,side='right',pose='wave')=>'<div class="skin" data-name="'+esc(n)+'" data-side="'+side+'" data-pose="'+pose+'" aria-hidden="true"></div>';
 const person=(n,side,pose,extra='')=>'<div class="person '+extra+'">'+skin(n,side,pose)+'<b class="person-name">'+esc(nick(n))+'</b></div>';
@@ -98,9 +98,9 @@ function makeSlides(report){
  const scores=Object.keys(d).map(n=>[n,categoryPeople.filter(s=>s.has(n)).length]).sort((a,b)=>b[1]-a[1]||a[0].localeCompare(b[0]));
  const [mvp]=scores[0];
  const slides=[];
- const add=(theme,ms,kind,html)=>slides.push({theme,ms,kind,html});
- add('blue',Infinity,'intro','<div class="intro"><h1><button id="start" aria-label="Start awards">&apos;26 Awards</button></h1></div>');
- add('blue',15100,'buddies',heading('Real Buddies','Most shared Top 20s between mutual Buddies')+'<div class="buddy-list">'+buddies.slice().reverse().map((x,i)=>{
+ const add=(theme,ms,kind,html,opening='')=>slides.push({theme,ms,kind,html,opening});
+ add('blue',Infinity,'intro','<div class="intro"><h1>&apos;26 Awards</h1><button id="start" class="cta">Start</button></div>');
+ add('paper',15100,'buddies',heading('Real Buddies','Most shared Top 20s between mutual Buddies')+'<div class="buddy-list">'+buddies.slice().reverse().map((x,i)=>{
   const rank=buddies.length-i;
   return '<div class="buddy-row'+(rank===1?' first':'')+'"><span class="buddy-rank">'+rank+'</span><div class="buddy-skins">'+skin(x.a,'right','highfive')+skin(x.b,'left','highfive')+'</div><div class="buddy-names"><b>'+esc(nick(x.a))+'</b><b>'+esc(nick(x.b))+'</b></div><strong class="buddy-count">'+x.score+'</strong></div>';
  }).join('')+'</div>');
@@ -119,13 +119,13 @@ function makeSlides(report){
  rankings(popular,'Always There','pink','Most Leaderboard Buddy appearances');
  rankings(rivals,'Always Ahead','lime','Most Love or Hate appearances');
  if(circleValid){
-  add('dark',23800,'circle',heading('It’s Complicated','Full Circle')+'<div class="circle-stage">'+circle.map(n=>'<div class="circle-player" data-player="'+esc(n)+'">'+skin(n,'right','twin')+'<b>'+esc(nick(n))+'</b></div>').join('')+'</div><p class="relation-copy" id="relationCopy" aria-live="polite"></p>');
+  add('dark',23800,'circle',heading('It’s Complicated')+'<div class="circle-stage">'+circle.map(n=>'<div class="circle-player" data-player="'+esc(n)+'">'+skin(n,'right','twin')+'<b>'+esc(nick(n))+'</b></div>').join('')+'</div><p class="relation-copy" id="relationCopy" aria-live="polite"></p>');
  }
- const feature=(theme,kind,title,subtitle,n,pose)=>add(theme,11100,kind,heading(title,subtitle)+'<div class="mvp-art">'+skin(n,'right',pose)+'</div><div class="mvp-name">'+esc(nick(n))+'</div>');
+ const feature=(theme,kind,title,opening,n,pose)=>add(theme,11100,kind,heading(title)+'<div class="mvp-art">'+skin(n,'right',pose)+'</div><div class="mvp-name">'+esc(nick(n))+'</div>',opening);
  feature('gold','mvp','Checkpoint MVP','',mvp,'champion');
  feature('pink','mention','Always there, as a true teddy <3','Honourable Mention','Teddyishappyl','showoff');
  const ttWinner=Object.keys(d).sort((a,b)=>d[a].rank-d[b].rank)[0];
- feature('blue','mention','#1 in Time Trial','Honourable Mention',ttWinner,'champion');
+ feature('lime','mention','#1 in Time Trial','Honourable Mention',ttWinner,'champion');
  add('blue',Infinity,'outro','<div class="intro">'+heading('Thank you.')+'<button id="restart" class="cta">Replay</button><a class="checkpoint-link" href="../">Your Checkpoint</a></div>');
  return slides;
 }
@@ -200,6 +200,7 @@ function controls(){
  $('pause').setAttribute('aria-label',paused?'Play':'Pause');
  $('back').disabled=index===0;
  $('next').disabled=!pages.length;
+ $('next').hidden=pages[index]?.kind==='intro';
  $('next').textContent=index===pages.length-1?'Replay':'Next';
  $('next').setAttribute('aria-label',index===pages.length-1?'Replay':'Next');
 }
@@ -213,13 +214,14 @@ function reveal(){
  const title=slide.querySelector('h1'),subtitle=slide.querySelector('.subtitle');
  const timed=Number.isFinite(pages[index].ms);
  const contentDelay=2350;
- if(timed&&head&&subtitle){
+ const categoryText=subtitle?.innerHTML||(pages[index].opening?esc(pages[index].opening):'');
+ if(timed&&head&&categoryText){
   // The actual award category is the only content on screen for the opening beat.
   // Its duplicate is purely visual; the persistent heading remains accessible.
   const category=document.createElement('div');
   category.className='category-intro';
   category.setAttribute('aria-hidden','true');
-  category.innerHTML='<span>'+subtitle.innerHTML+'</span>';
+  category.innerHTML='<span>'+categoryText+'</span>';
   slide.append(category);
   play(category,[
    {opacity:0,transform:'translateY(12px)',offset:0},
