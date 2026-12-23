@@ -38,7 +38,7 @@
 .awards .rank-player .skin{height:clamp(98px,20dvh,180px)}
 .awards .rank-player.winner .skin{height:clamp(142px,32dvh,282px)}
 .awards .rank-number{font-variant-numeric:tabular-nums;font-size:clamp(43px,10vw,76px);font-weight:950;line-height:.93;letter-spacing:-.075em}
-.awards .rank-player.winner .rank-number{font-size:clamp(70px,17vw,124px);color:var(--light)}
+.awards .rank-player.winner .rank-number{font-size:clamp(70px,17vw,124px);color:#253afa}
 .awards .rank-name{font-size:clamp(12px,3.3vw,20px);font-weight:830;letter-spacing:-.035em;line-height:1.1;overflow-wrap:anywhere;text-align:center;width:100%}
 .awards .rank-player.winner .rank-name{font-size:clamp(14px,3.8vw,23px)}
 .awards .circle-stage{position:relative;max-width:640px;width:100%;height:clamp(200px,38dvh,350px);overflow:visible;margin:4px auto;isolation:isolate}
@@ -125,9 +125,21 @@ body.awards::before,body.awards::after{display:none}
  .awards .rank-name,.awards .rank-player.winner .rank-name{font-size:14px}
  .awards .circle-stage{height:48dvh}
 }
-.awards #slide>.award-head h1{font-size:clamp(17px,4.4vw,25px);line-height:1.16;font-weight:720;letter-spacing:-.03em;max-width:23em;color:var(--fg)}
+.awards #slide>.award-head h1{max-width:15em;text-wrap:balance;color:var(--fg)}
 .awards #slide>.award-head .only{font-weight:950;text-decoration:underline;text-underline-offset:.14em}
-.awards[data-award="circle"] #slide>.award-head h1{color:var(--light)}
+.awards[data-award="circle"] #slide>.award-head h1{color:var(--fg)}
+@media(min-height:571px){
+ .awards #slide>.award-head h1{font-size:clamp(32px,min(9.2vw,6.6dvh),62px);letter-spacing:-.052em;line-height:1.05}
+ .awards[data-award="buddies"] #slide>.award-head h1{font-size:clamp(30px,min(8.7vw,5.9dvh),56px)}
+}
+@media(min-height:571px) and (max-height:720px){
+ .awards #slide>.award-head{margin-bottom:12px}
+ .awards .buddy-skins .skin{height:10.4dvh}
+ .awards .rank-player.winner .skin{height:32dvh}
+ .awards .rank-player.winner .rank-number{font-size:min(16vw,14dvh)}
+ .awards .person .skin{height:26dvh}
+ .awards .hero-number{font-size:min(18vw,15dvh)}
+}
 .awards .final-beat{display:grid;place-items:center;margin-top:clamp(8px,2.4dvh,26px)}
 .awards .final-beat>*{grid-area:1/1}
 .awards .final-beat .result{margin:0}
