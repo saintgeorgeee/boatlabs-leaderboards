@@ -66,6 +66,7 @@ with sync_playwright() as pw:
     assert p.locator('header .archive a[aria-current="page"]').count()==1
    if path=='about/':
     assert p.locator('.scale b').count()==30
+    assert p.locator('.scale').first.locator('b').nth(1).inner_text()=='74'
     for href in p.locator('.contents a').evaluate_all("links=>links.map(a=>a.hash)"):
      assert p.locator(href).count()==1
    if path=='tracks/' and js:
