@@ -130,22 +130,27 @@ function makeSlides(report){
  const ttWinner=Object.keys(d).sort((a,b)=>d[a].rank-d[b].rank)[0];
  feature('lime','mention','#1 in Time Trial','Honourable Mention 2',ttWinner,'champion');
  add('blue',2600,'outro','<div class="intro">'+heading('Thank you.')+'</div>');
- add('dark',Infinity,'encore',wheelMarkup());
+ add('blue',2200,'last','<div class="intro"><h1>One last thing</h1></div>');
+ add('blue',Infinity,'encore',wheelMarkup());
  return slides;
 }
 
 function topDrivers(report){
- return Object.entries(report.drivers).filter(([,v])=>v.rank>=1&&v.rank<=100)
-  .sort((a,b)=>a[1].rank-b[1].rank||a[0].localeCompare(b[0]))
+ const pool=Object.entries(report.drivers).filter(([,v])=>v.rank>=1&&v.rank<=100)
   .map(([name,v])=>({name,rank:v.rank}));
+ for(let i=pool.length-1;i>0;i--){
+  const j=Math.floor(Math.random()*(i+1));
+  [pool[i],pool[j]]=[pool[j],pool[i]];
+ }
+ return pool;
 }
 function wheelMarkup(){
- return '<div class="encore"><h1>One last thing</h1>'+
+ return '<div class="encore">'+
   '<button id="spin" aria-label="Spin for a random Top 100 Checkpoint">'+
   '<span class="dial" aria-hidden="true">'+Array.from({length:100},(_,i)=>
    '<i style="transform:rotate('+i*3.6+'deg)"></i>').join('')+'</span>'+
-  '<span class="needle"></span><span id="hub">Spin</span></button>'+
-  '<div id="picked" aria-live="polite">Top 100 Checkpoints</div>'+
+  '<span class="wheel-text"><span id="hub">Spin</span><span id="picked" aria-live="polite"></span></span></button>'+
+  '<p class="invitation">get to know someone else :)</p>'+
   '<div class="links"><button id="restart">Replay awards</button><a href="../">Your Checkpoint</a></div></div>';
 }
 let spinFrame=0,drivers=[];
@@ -195,7 +200,7 @@ function spin(){
    if(time-landed<1450){spinFrame=requestAnimationFrame(hold);return}
    button.disabled=false;
    hub.textContent='Spin';
-   label.textContent='Top 100 Checkpoints';
+   label.textContent='';
    openCheckpoint(driver);
   }
   spinFrame=requestAnimationFrame(hold);
@@ -270,7 +275,7 @@ function circleIndexAt(ms){
 const ease='cubic-bezier(.22,1,.36,1)';
 function reveal(){
  const kind=pages[index].kind;
- if(reduced||paused)return;
+ if(reduced||paused||kind==='last'||kind==='encore')return;
  if(index>0)$('wipe').querySelectorAll('i').forEach((el,i)=>play(el,[{transform:'translateY(0)'},{transform:'translateY(-102%)'}],{duration:480,delay:i*65,easing:'cubic-bezier(.7,0,.2,1)',fill:'backwards'}));
  const enter=(el,delay,from,duration=700)=>play(el,[{opacity:0,transform:from},{opacity:1,transform:'none'}],{duration,delay,fill:'backwards',easing:ease});
  const head=slide.querySelector('.award-head');
@@ -317,10 +322,7 @@ function reveal(){
  }else if(kind==='circle'){
   enter(slide.querySelector('.circle-stage'),contentDelay,'translateY(25px) scale(.94)',800);
   enter(slide.querySelector('.relation-copy'),contentDelay+220,'translateY(6px)',480);
- }else if(kind==='encore'){
-  enter(slide.querySelector('#spin'),1250,'scale(.78) rotate(-32deg)',900);
-  enter(slide.querySelector('#picked'),1650,'translateY(12px)');
-  enter(slide.querySelector('.links'),2200,'translateY(8px)');
+
  }
 }
 function tick(now){
