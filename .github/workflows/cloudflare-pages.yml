@@ -1,0 +1,163 @@
+name: Publish BoatLabs to Cloudflare Pages
+
+on:
+  workflow_run:
+    workflows: ["Update BoatLabs leaderboards"]
+    types: [completed]
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  actions: read
+
+concurrency:
+  group: cloudflare-pages
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    if: github.event_name == 'workflow_dispatch' || (github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.head_repository.full_name == github.repository)
+    runs-on: ubuntu-latest
+    steps:
+      - name: Find published site artifact
+        id: snapshot
+        env:
+          GH_TOKEN: ${{ github.token }}
+          SOURCE_RUN: ${{ github.event.workflow_run.id }}
+        run: |
+          set -euo pipefail
+          if [ -n "$SOURCE_RUN" ]; then
+            run_ids="$SOURCE_RUN"
+          else
+            run_ids="$(gh api "repos/$GITHUB_REPOSITORY/actions/workflows/daily-snapshot.yml/runs?branch=main&status=success&per_page=100" --jq '.workflow_runs[].id')"
+          fi
+          for run_id in $run_ids; do
+            artifact="$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$run_id/artifacts?name=github-pages" --jq '[.artifacts[] | select(.expired == false)][0].id // empty')"
+            if [ -n "$artifact" ]; then
+              echo "run_id=$run_id" >> "$GITHUB_OUTPUT"
+              echo "sha=$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$run_id" --jq .head_sha)" >> "$GITHUB_OUTPUT"
+              exit 0
+            fi
+          done
+          if [ -n "$SOURCE_RUN" ]; then
+            echo "No new site was published by the scheduled update."
+          else
+            echo "No recent site artifact found." >&2
+            exit 1
+          fi
+      - uses: actions/checkout@v4
+        if: steps.snapshot.outputs.run_id != ''
+        with:
+          ref: ${{ steps.snapshot.outputs.sha }}
+      - uses: actions/setup-node@v4
+        if: steps.snapshot.outputs.run_id != ''
+        with:
+          node-version: 22
+      - uses: actions/download-artifact@v4
+        if: steps.snapshot.outputs.run_id != ''
+        with:
+          name: github-pages
+          path: published
+          github-token: ${{ github.token }}
+          run-id: ${{ steps.snapshot.outputs.run_id }}
+      - name: Prepare Cloudflare site from published snapshot
+        if: steps.snapshot.outputs.run_id != ''
+        run: |
+          mkdir -p site
+          tar --extract --file=published/artifact.tar --directory=site --no-same-owner
+          python - <<'PY'
+          from pathlib import Path
+          import re
+          import xml.etree.ElementTree as ET
+
+          site = Path("site")
+          # The snapshot cache is for the original workflow, not public CF assets.
+          (site / ".leaderboard-cache.json").unlink(missing_ok=True)
+          (site / ".nojekyll").unlink(missing_ok=True)
+
+          old_path = "/boatlabs-leaderboards/"
+          old_base = "https://saintgeorgeee.github.io" + old_path
+          new_base = "https://blstats.pages.dev/"
+          root_link = re.compile(r'(?<![\w./:-])' + re.escape(old_path))
+          for file in site.rglob("*"):
+              if file.is_file() and file.suffix in {".html", ".js", ".css", ".xml", ".json"}:
+                  original = file.read_text(encoding="utf-8")
+                  updated = root_link.sub("/", original.replace(old_base, new_base))
+                  if original != updated:
+                      file.write_text(updated, encoding="utf-8")
+
+          sitemap = ET.parse(site / "sitemap.xml")
+          for loc in sitemap.findall(".//{*}loc"):
+              assert loc.text.startswith(new_base), loc.text
+              path = loc.text.removeprefix(new_base)
+              assert (site / path / "index.html").is_file(), path
+
+          for path in ["", "wr/", "tt/", "players/", "tracks/", "events/", "2026/", "2026/awards/"]:
+              assert (site / path / "index.html").is_file(), path
+          assert 'rel="canonical" href="' + new_base + '"' in (site / "index.html").read_text()
+          files = [file for file in site.rglob("*") if file.is_file()]
+          assert len(files) <= 20000, f"Pages free-plan file limit exceeded: {len(files)}"
+          for file in files:
+              assert file.stat().st_size <= 25 * 1024 * 1024, f"Pages asset too large: {file}"
+          print(f"Prepared {len(files)} files for {new_base}")
+
+          browser_test = Path("scripts/browser-test.py")
+          test_source = browser_test.read_text()
+          browser_test.write_text(test_source.replace(old_base, new_base).replace(old_path, "/"))
+          PY
+      - name: Test desktop and mobile before deployment
+        if: steps.snapshot.outputs.run_id != ''
+        run: |
+          python -m pip install playwright==1.51.0
+          python scripts/browser-test.py
+      - name: Create or locate Cloudflare Pages project
+        if: steps.snapshot.outputs.run_id != ''
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ vars.CLOUDFLARE_ACCOUNT_ID }}
+        run: |
+          set -euo pipefail
+          test -n "$CLOUDFLARE_API_TOKEN"
+          test -n "$CLOUDFLARE_ACCOUNT_ID"
+          endpoint="https://api.cloudflare.com/client/v4/accounts/$CLOUDFLARE_ACCOUNT_ID/pages/projects"
+          status="$(curl -sS -o project.json -w '%{http_code}' -H "Authorization: Bearer $CLOUDFLARE_API_TOKEN" "$endpoint/blstats")"
+          if [ "$status" = 404 ]; then
+            curl --fail-with-body -sS -X POST -H "Authorization: Bearer $CLOUDFLARE_API_TOKEN" \
+              -H 'Content-Type: application/json' \
+              --data '{"name":"blstats","production_branch":"main"}' "$endpoint" -o project.json
+          elif [ "$status" != 200 ]; then
+            jq -r '.errors[]?.message' project.json
+            exit 1
+          fi
+          jq -e '.success and .result.subdomain == "blstats.pages.dev" and .result.production_branch == "main"' project.json >/dev/null
+          echo "Cloudflare Pages project: blstats.pages.dev"
+      - name: Deploy production assets to Cloudflare Pages
+        if: steps.snapshot.outputs.run_id != ''
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ vars.CLOUDFLARE_ACCOUNT_ID }}
+        run: npx --yes wrangler@4 pages deploy site --project-name=blstats --branch=main --commit-dirty=true
+      - name: Verify published site
+        if: steps.snapshot.outputs.run_id != ''
+        run: |
+          node --input-type=module <<'JS'
+          import assert from 'node:assert/strict';
+          import {readFile} from 'node:fs/promises';
+          import {setTimeout as delay} from 'node:timers/promises';
+          const origin = 'https://blstats.pages.dev/';
+          for (const path of ['', 'wr/', 'tt/', 'players/', 'tracks/', 'events/', '2026/', '2026/awards/', 'sitemap.xml', 'theme.css', 'boatlabs-gold-transparent-192.webp']) {
+            const expected = await readFile('site/' + (path === '' || path.endsWith('/') ? path + 'index.html' : path));
+            let matches = false;
+            for (let attempt = 0; attempt < 6; attempt++) {
+              try {
+                const response = await fetch(origin + path + '?verify=' + process.env.GITHUB_RUN_ID + '-' + attempt, {signal: AbortSignal.timeout(15000)});
+                matches = response.ok && Buffer.from(await response.arrayBuffer()).equals(expected);
+                if (matches) break;
+              } catch {}
+              await delay(5000);
+            }
+            assert(matches, 'Published asset mismatch: ' + path);
+            console.log('Verified', origin + path);
+          }
+          JS
