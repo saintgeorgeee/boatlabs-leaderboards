@@ -22,13 +22,18 @@ with sync_playwright() as pw:
    p.goto(base+path,wait_until='domcontentloaded')
    assert p.locator('h1').is_visible(),path
    boat=p.locator('.mark .brand-boat')
-   assert boat.is_visible() and boat.get_attribute('src')==p.locator('link[rel="icon"]').get_attribute('href')
+   assert boat.is_visible() and boat.get_attribute('src')==base+'boatlabs-gold-transparent-192.webp'
+   assert p.locator('link[rel="icon"]').get_attribute('href')==base+'boatlabs-stats-icon-192.webp'
+   assert p.locator('meta[property="og:image"]').get_attribute('content')==base+'boatlabs-stats-share-512.webp'
+   assert p.locator('meta[property="og:image:width"]').get_attribute('content')=='512'
    assert boat.evaluate('(img)=>img.decode().then(()=>img.naturalWidth===192 && img.clientWidth===img.clientHeight)'),path
    if path: assert p.locator('a.mark').get_attribute('href')=='/boatlabs-leaderboards/'
    assert p.evaluate('document.documentElement.scrollWidth<=innerWidth'),path
    assert 'BoatLabs Stats' in p.title(), path
    if not path:
     assert p.locator('h1.brand').inner_text().strip() == 'BoatLabs Stats'
+    assert p.locator('meta[property="og:title"]').get_attribute('content')=='BoatLabs Stats'
+    assert 'builder rankings' in p.locator('meta[property="og:description"]').get_attribute('content')
     checkpoint=p.locator('.checkpoint-banner')
     assert checkpoint.is_visible() and checkpoint.get_attribute('href')=='./2026/'
     assert '2026 IS HERE!' in checkpoint.inner_text()

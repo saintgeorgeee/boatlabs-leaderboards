@@ -6,7 +6,7 @@ import { renderSite } from "./site-template.mjs";
 import { renderHomePage } from "./home-template.mjs";
 import { renderBuilderPage, renderMostPlayedTracks, builderModes } from "./builders.mjs";
 import { PERFORMANCE_POINTS } from "./performance-weighting.mjs";
-import { escape as e, documentPage, root, origin, source, table, link, brandImage, iconFile, logoFile } from "./html.mjs";
+import { escape as e, documentPage, root, origin, source, table, link, brandImage, iconFile, logoFile, markFile } from "./html.mjs";
 
 const scale=PERFORMANCE_POINTS.map((v,i)=>`<span>P${i+1} <b>${v}</b></span>`).join("");
 const slug=s=>s.toLowerCase().replace(/[^a-z0-9_-]+/g,"-")||"unknown";
@@ -123,7 +123,7 @@ export async function publish(cache){
   const gp=grandPrix(add,cache,people,tracks);
   const ownerLink=t=>t.ownerPath?link(t.ownerPath,t.ownerName):"—";
   const catalog={...b,ownerPaths:cache.builderPaths,tracks:b.tracks.map(t=>({...t,path:root+tracks.get(t.command).path}))};
-  add("","Minecraft Ice Boat Racing Stats","Minecraft ice boat racing on BoatLabs. World records, TT points, Grand Prix results, player profiles and track stats.",{html:renderHomePage(s,b,gp),type:"CollectionPage"});
+  add("","Minecraft Ice Boat Racing Stats","Your home for BoatLabs ice boat racing stats. Explore world records, time trials, Grand Prix results, builder rankings and player profiles.",{html:renderHomePage(s,b,gp),type:"CollectionPage"});
   for(const [key,list,title,desc] of [
     ["wr",wr,"World record leaderboard","World records and verified wins by player"],
     ["tt",tt,"TT points leaderboard","Time trial points from top 20 finishes by player"]
@@ -243,7 +243,7 @@ ${times.length?"<h2>Time trial results · Top 20</h2>"+table(["Player","Place","
   }
   await copyFile("scripts/theme.css","site/theme.css");
   await copyFile("scripts/stats.css","site/stats.css");
-  for(const file of [iconFile,"boatlabs-favicon-gold-192.webp","boatlabs-favicon-192.webp","boatlabs-logo-512.webp"])await copyFile("scripts/brand/"+file,"site/"+file);
+  for(const file of [iconFile,logoFile,markFile,"boatlabs-favicon-gold-192.webp","boatlabs-favicon-192.webp","boatlabs-logo-512.webp"])await copyFile("scripts/brand/"+file,"site/"+file);
   await writeFile("site/sitemap.xml",'<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">'+urls.join("\n")+"</urlset>");
   await writeFile("site/.leaderboard-cache.json",JSON.stringify(cache));
   await writeFile("site/.nojekyll","");

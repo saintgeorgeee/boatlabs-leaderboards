@@ -170,7 +170,7 @@ jobs:
         if: github.event_name == 'push' && steps.snapshot.outputs.publish == 'true'
         run: |
           node --input-type=module <<'JS'
-          import {origin,root,iconFile} from './scripts/html.mjs';
+          import {origin,root,iconFile,logoFile} from './scripts/html.mjs';
           import {readFile} from 'node:fs/promises';
           import {createHash} from 'node:crypto';
           import assert from 'node:assert/strict';
@@ -179,7 +179,7 @@ jobs:
           const host=await fetch(origin+'/',{redirect:'manual'});
           console.log('Hostname root:',host.status,host.headers.get('location'),(await host.text()).match(/<title>(.*?)<\/title>/is)?.[1]?.slice(0,100));
           import {existsSync} from 'node:fs';
-          const checks=[iconFile,'','wr/','players/','tracks/','events/','about/','stats.css','events/points/','builders-total/'];
+          const checks=[iconFile,logoFile,'','wr/','players/','tracks/','events/','about/','stats.css','events/points/','builders-total/'];
           if(existsSync('site/players/martinitusxd/index.html'))checks.push('players/martinitusxd/');
           for(const file of checks){
             const asset=file.endsWith('.webp')||file.endsWith('.css');
