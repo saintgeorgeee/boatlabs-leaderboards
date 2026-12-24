@@ -1,0 +1,60 @@
+name: Check awards on mobile
+on:
+  push:
+    branches: [checkpoint-2026-mobile-qa]
+permissions:
+  contents: read
+jobs:
+  mobile:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: python -m pip install playwright
+      - run: |
+          cd scripts
+          python -m http.server 8111 --bind 127.0.0.1 &
+          python - <<'PY'
+          from playwright.sync_api import sync_playwright
+          import shutil
+          with sync_playwright() as pw:
+              browser=pw.chromium.launch(executable_path=shutil.which("google-chrome"))
+              for w,h in [(360,640),(390,844),(412,915)]:
+                  p=browser.new_page(viewport=dict(width=w,height=h),is_mobile=True,has_touch=True,device_scale_factor=2)
+                  errors=[]
+                  p.on("pageerror",lambda e: errors.append(str(e)))
+                  p.goto("http://127.0.0.1:8111/2026/awards/",wait_until="domcontentloaded")
+                  p.wait_for_selector("#next")
+                  p.touchscreen.tap(w//2,h//2)
+                  assert p.evaluate("!paused && index===0")
+                  p.tap("#next")
+                  p.wait_for_timeout(800)
+                  p.tap("#toggle")
+                  t=p.evaluate("elapsed")
+                  p.touchscreen.tap(60,200)
+                  p.wait_for_timeout(400)
+                  assert p.evaluate("paused && index===1 && elapsed") == t
+                  assert p.is_visible("#toggle .play")
+                  p.tap("#toggle")
+                  p.wait_for_timeout(300)
+                  assert p.evaluate("elapsed")>t
+                  p.tap("#previous")
+                  assert p.evaluate("index===0")
+                  for i in range(p.evaluate("pages.length")):
+                      p.evaluate("(i)=>{show(i);effects.forEach(a=>a.finish())}",i)
+                      p.wait_for_timeout(100)
+                      assert p.evaluate("document.documentElement.scrollWidth<=innerWidth+1 && document.documentElement.scrollHeight<=innerHeight+1"),(w,i,p.evaluate("[document.documentElement.scrollWidth,document.documentElement.scrollHeight]"))
+                      if p.is_visible("#playback"):
+                          assert p.evaluate("document.querySelector('#slide').getBoundingClientRect().bottom<=document.querySelector('#playback').getBoundingClientRect().top+1")
+                  assert not p.is_visible("#playback")
+                  for k in range(10): p.touchscreen.tap(w//2,h//2)
+                  p.wait_for_selector("iframe.player-recap",timeout=12000)
+                  assert p.locator("iframe").count()==1
+                  p.frame_locator("iframe").locator("#story").wait_for(state="visible",timeout=15000)
+                  assert not errors,errors
+                  print(w,h,"PASS",p.evaluate("pages.length"),"scenes, controls, spin and recap")
+                  p.close()
+              browser.close()
+          PY
