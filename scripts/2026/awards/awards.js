@@ -153,13 +153,16 @@ function wheelMarkup(){
   '<p class="invitation">get to know someone else :)</p>'+
   '<div class="links"><button id="restart">Replay awards</button><a href="../">Your Checkpoint</a></div></div>';
 }
-let spinFrame=0,drivers=[];
+let spinFrame=0,drivers=[],activeRecap=null;
 function openCheckpoint(driver){
  const frame=document.createElement('iframe');
+ activeRecap=frame;
  frame.title=driver.name+' · Checkpoint 2026';
  frame.className='player-recap';
  function closeRecap(){
-  frame.remove();
+  if(activeRecap!==frame)return;
+  activeRecap=null;frame.remove();
+  inputUntil=performance.now()+350;
   $('spin')?.focus({preventScroll:true});
  }
  frame.addEventListener('load',()=>{
@@ -173,7 +176,7 @@ function openCheckpoint(driver){
 }
 function spin(){
  const button=$('spin');
- if(!button||button.disabled||!drivers.length)return;
+ if(activeRecap||!button||button.disabled||!drivers.length||performance.now()<inputUntil)return;
  const hub=$('hub'),dial=button.querySelector('.dial'),label=$('picked');
  const count=drivers.length,win=Math.floor(Math.random()*count);
  const from=Number(button.dataset.stop||0);
@@ -325,8 +328,10 @@ function reveal(){
 
  }
 }
+let touch=null,inputUntil=0;
 function tick(now){
- if(!document.hidden)elapsed+=Math.max(0,now-last);
+ if(paused||document.hidden)return;
+ elapsed+=Math.max(0,now-last);
  last=now;
  if(elapsed>=pages[index].ms){show(index+1);return}
  if(pages[index].kind==='circle')setCircleBeat(circleIndexAt(elapsed));
@@ -334,7 +339,10 @@ function tick(now){
  if(!paused)raf=requestAnimationFrame(tick);
 }
 function show(next){
- if(!pages.length)return;
+ if(!pages.length||activeRecap)return;
+ touch=null;
+ paused=false;
+ delete document.body.dataset.paused;
  cancelAnimationFrame(spinFrame);cancelAnimationFrame(raf);effects.forEach(a=>a.cancel());effects=[];
  index=(next+pages.length)%pages.length;elapsed=0;last=performance.now();circleBeat=-1;
  const page=pages[index],colors=palette[page.theme],root=document.documentElement.style;
@@ -342,18 +350,18 @@ function show(next){
  document.body.dataset.award=page.kind;
  slide.innerHTML=page.html;
  slide.classList.toggle('static-scene',reduced||paused);
- $('start')?.addEventListener('click',()=>show(1));
+ $('start')?.addEventListener('click',()=>{if(acceptInput(450))show(1)});
  $('spin')?.addEventListener('click',spin);
- $('restart')?.addEventListener('click',()=>{paused=false;show(0)});
+ $('restart')?.addEventListener('click',()=>{if(!activeRecap&&performance.now()>=inputUntil){inputUntil=performance.now()+450;show(0)}});
  renderSkins();
  if(page.kind==='circle')setCircleBeat(0,false);
  reveal();
  window.scrollTo(0,0);
- if(!paused&&Number.isFinite(page.ms))raf=requestAnimationFrame(tick);
+ if(!document.hidden&&Number.isFinite(page.ms))raf=requestAnimationFrame(tick);
 }
 function step(direction){
  if(!pages.length||$('spin')?.disabled)return;
- if(direction>0&&pages[index].kind==='encore')return;
+ if(direction>0&&pages[index].kind==='encore'||direction<0&&index===0)return;
  if(pages[index].kind==='circle'&&direction>0&&elapsed<3350){
   effects.forEach(a=>a.finish());elapsed=3350;last=performance.now();return;
  }
@@ -367,31 +375,55 @@ function step(direction){
 }
 function togglePause(){
  if(!pages.length||!Number.isFinite(pages[index].ms))return;
- paused=!paused;last=performance.now();cancelAnimationFrame(raf);
- effects.forEach(a=>{if(paused&&a.playState==='running')a.pause();else if(!paused&&a.playState==='paused')a.play()});
- if(!paused)raf=requestAnimationFrame(tick);
-};
-document.addEventListener('visibilitychange',()=>{
+ // A tap during a wipe must not freeze a blank transition.
+ if(!paused&&!reduced&&index>0&&elapsed<650)return;
+ paused=!paused;
+ if(paused)document.body.dataset.paused='';
+ else delete document.body.dataset.paused;
+ syncPlayback();
+}
+function syncPlayback(){
+ cancelAnimationFrame(raf);
  last=performance.now();
- if(document.hidden)effects.forEach(a=>{if(a.playState==='running')a.pause()});
- else if(!paused)effects.forEach(a=>{if(a.playState==='paused')a.play()});
-});
+ const stop=paused||document.hidden;
+ for(const effect of effects){
+  if(stop&&effect.playState==='running')effect.pause();
+  else if(!stop&&effect.playState==='paused')effect.play();
+ }
+ if(!stop&&Number.isFinite(pages[index]?.ms))raf=requestAnimationFrame(tick);
+}
+function acceptInput(delay){
+ const now=performance.now();
+ if(activeRecap||!pages.length||now<inputUntil)return false;
+ inputUntil=now+delay;
+ return true;
+}
+document.addEventListener('visibilitychange',()=>{touch=null;syncPlayback()});
 document.addEventListener('keydown',e=>{
- if(e.key==='ArrowRight')step(1);
- if(e.key==='ArrowLeft')step(-1);
- if(e.code==='Space'&&e.target.tagName!=='BUTTON'&&pages.length&&Number.isFinite(pages[index].ms)){e.preventDefault();togglePause()}
+ if(e.repeat||e.altKey||e.ctrlKey||e.metaKey||activeRecap)return;
+ if(e.key==='ArrowRight'||e.key==='ArrowLeft'){
+  e.preventDefault();
+  if(acceptInput(200))step(e.key==='ArrowRight'?1:-1);
+ }else if(e.code==='Space'&&!e.target.closest('button,a')){
+  e.preventDefault();
+  if(acceptInput(250))togglePause();
+ }
 });
-let touch;
-
-document.addEventListener('pointerdown',e=>{touch=e.target.closest('button,a')?null:[e.clientX,e.clientY]});
+document.addEventListener('pointerdown',e=>{
+ if(e.isPrimary===false||e.button!==0||e.target.closest('button,a')||activeRecap){
+  touch=null;return;
+ }
+ touch={x:e.clientX,y:e.clientY,id:e.pointerId};
+});
 document.addEventListener('pointerup',e=>{
- if(!touch)return;
- const [x,y]=touch;touch=null;
+ if(!touch||touch.id!==e.pointerId)return;
+ const {x,y}=touch;touch=null;
  const dx=e.clientX-x,dy=e.clientY-y;
  if(Math.abs(dy)>44||e.target.closest('button,a'))return;
- if(Math.abs(dx)>45)step(dx<0?1:-1);
- else if(Math.abs(dx)<10&&Math.abs(dy)<10){
-  if(pages[index]?.kind==='intro')show(1);
+ if(Math.abs(dx)>45){
+  if(acceptInput(260))step(dx<0?1:-1);
+ }else if(Math.abs(dx)<10&&Math.abs(dy)<10&&acceptInput(320)){
+  if(pages[index].kind==='intro'){inputUntil=performance.now()+450;show(1)}
   else togglePause();
  }
 });
