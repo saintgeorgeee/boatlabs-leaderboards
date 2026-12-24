@@ -109,7 +109,7 @@ function overallStandings(people){
   }));
   // Square-root normalization keeps exceptional leaders from flattening the rest of the field.
   const metrics = [
-    ["ttPoints", 41.25], ["worldRecords", 13.75],
+    ["ttPoints", 33], ["worldRecords", 22],
     ["gpPoints", 14], ["gpWins", 4], ["gpStarts", 2],
     ["buildTime", 18.75], ["built", 6.25]
   ];
@@ -161,7 +161,7 @@ export function publishProfiles(add,cache,people,tracks){
     <details class="overall-method"><summary>Overall score · How it works</summary>
       <p>Time Trials (55%): TT points and world records. Grand Prix (20%): points, wins and starts. Building (25%): total track playtime and tracks built.</p>
       <p>Each metric is scored against its current leader using the square root of the player's share of that leader's value. Missing results contribute zero. Scores are rounded to one decimal, with shared ranks for ties.</p>
-      <p>Time Trials: 41.25% points, 13.75% WRs. GP: 14% points, 4% wins, 2% starts. Building: 18.75% playtime, 6.25% tracks.</p>
+      <p>Time Trials: 33% points, 22% WRs. GP: 14% points, 4% wins, 2% starts. Building: 18.75% playtime, 6.25% tracks.</p>
     </details><div class="overall-directory">`+
     table(["Rank","Player","Overall","TT rank","TT pts","WRs","GP pts","Built"],standings.map(({person:p,score,rank:position})=>[
       "#"+position,link(p.path,p.name)+`<small class="role">${e(role(p))}</small>`,score.toFixed(1),rank(p.tt),p.points??"—",p.wins??"—",p.gp?.points??"—",p.builder?.tracks.length??"—"
