@@ -151,8 +151,6 @@ body.awards::before,body.awards::after{display:none}
 .awards #story #spin{--size:min(78vw,54dvh,410px);width:var(--size);height:var(--size);position:relative;padding:0;background:transparent;color:var(--fg);touch-action:manipulation}
 .awards .dial,.awards .dial i{position:absolute;inset:0;pointer-events:none}
 .awards .dial i:before{content:"";position:absolute;top:0;left:50%;width:2px;height:3%;background:currentColor;transform:translateX(-50%)}
-.awards .dial i:nth-child(10n+1):before{height:6%}
-.awards .dial i:first-child:before{height:8%;width:5px;background:var(--light)}
 .awards #spin:after{content:"";position:absolute;top:-3%;width:9px;height:9px;border-radius:50%;background:var(--light)}
 .awards .wheel-text{display:grid;gap:6px;max-width:87%;justify-items:center;line-height:1.04}
 .awards #hub{font-size:calc(var(--size)*.18);font-weight:900;letter-spacing:-.06em;font-variant-numeric:tabular-nums}
@@ -165,3 +163,5 @@ body.awards::before,body.awards::after{display:none}
 .awards #story .links>*{color:var(--muted);line-height:1.2;font-size:14px;font-weight:600;text-decoration:underline;text-underline-offset:4px;padding:0;border-radius:0}
 .awards[data-award="last"] #slide .intro h1{font-size:clamp(42px,11vw,92px)!important;letter-spacing:-.06em!important}
 .awards .player-recap{position:fixed;inset:0;z-index:10;width:100%;height:100%;border:0;background:#fff9e9}
+.awards #story{touch-action:pan-y pinch-zoom;user-select:none;-webkit-user-select:none}
+.awards[data-paused] #story::after{content:"Tap to resume";position:fixed;bottom:max(12px,env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);z-index:8;pointer-events:none;background:#111325e6;color:#fff9e9;font-size:13px;font-weight:650;line-height:1;padding:9px 16px;border-radius:20px;white-space:nowrap}
