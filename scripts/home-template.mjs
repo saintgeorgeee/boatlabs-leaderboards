@@ -25,7 +25,7 @@ export function renderHomePage(snapshot, builders, gp="") {
     return map;
   }, new Map()).values()].sort((a, b) => b.value - a.value || b.wins - a.wins || a.name.localeCompare(b.name)).slice(0, 3);
   const cards = builderPreviews(builders);
-  const card = (slug, title, rows) => `<a class="choice" href="./${slug}/"><h3>${title}<span aria-hidden="true">↗</span></h3><div class="preview">${rows}</div></a>`;
+  const card = (slug, title, rows) => `<a class="choice" href="./${slug}/"><h3>${title}<svg aria-hidden="true" viewBox="0 0 24 24"><path d="M5 19 19 5M6 5h13v13"/></svg></h3><div class="preview">${rows}</div></a>`;
   const podium = (players, unit) => players.map((player,i)=>previewRow(player,i,unit,snapshot.fetchedAt)).join("");
   return `<!doctype html>
 <html lang="en">
@@ -34,9 +34,9 @@ export function renderHomePage(snapshot, builders, gp="") {
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <title>BoatLabs Leaderboards</title>
   <style>
-    :root{color-scheme:dark;--gold:#d3af37;--line:#28303a;--muted:#a3afbf}
+    :root{color-scheme:light;--gold:#253afa;--line:#dfdfed;--muted:#59596b}
     *{box-sizing:border-box}
-    body{margin:0;background:#080b10;color:#f3f5f7;font:14px/1.4 Inter,system-ui,sans-serif}
+    body{margin:0;background:#fff9e9;color:#111325;font:14px/1.4 Inter,system-ui,sans-serif}
     .shell{width:min(1080px,94%);margin:auto;padding-bottom:24px}
     header,.brand,.section-head,h3{display:flex;align-items:center;justify-content:space-between;gap:10px}
     header{padding:18px 0;border-bottom:1px solid var(--line)}
@@ -45,7 +45,7 @@ export function renderHomePage(snapshot, builders, gp="") {
     .mark{width:38px;height:38px}
     .shell .archive{margin:0;gap:22px;font-size:13px;font-weight:600}
     a{text-decoration:none;color:inherit}
-    .shell .archive a{color:#c3ccd8}
+    .shell .archive a{color:#333348}
     .shell .archive a:hover,.choice:hover h3{color:var(--gold)}
     a:focus-visible{outline:2px solid var(--gold);outline-offset:3px}
     .section-head{margin:23px 0 9px}
@@ -54,16 +54,16 @@ export function renderHomePage(snapshot, builders, gp="") {
     .section-head a:hover{text-decoration:underline}
     .choices{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
     .builders{grid-template-columns:repeat(3,minmax(0,1fr))}
-    .choice{padding:0 16px 6px;background:#10151d;border:1px solid var(--line);border-radius:9px;transition:border-color .15s,background .15s}
-    .choice:hover{border-color:#756438;background:#141a22}
+    .choice{padding:0 16px 6px;background:#ffffff;border:1px solid var(--line);border-radius:9px;transition:border-color .15s,background .15s}
+    .choice:hover{border-color:#111325;background:#ffffff}
     h3{font-size:17px;letter-spacing:-.025em;padding:11px 0;border-bottom:1px solid var(--line)}
     h3 span{color:var(--gold);font-size:16px}
     .preview-row{display:grid;grid-template-columns:16px 25px minmax(0,1fr) auto;align-items:center;gap:9px;min-height:38px;font-size:13px}
-    .preview-row+.preview-row{border-top:1px solid #202630}
+    .preview-row+.preview-row{border-top:1px solid #ececf1}
     .rank{font-weight:750;color:var(--gold);text-align:center}
-    .preview-row:nth-child(2) .rank{color:#c0cad6}
-    .preview-row:nth-child(3) .rank{color:#d79565}
-    .preview-row img{width:25px;height:25px;image-rendering:pixelated;background:#263140;border-radius:4px}
+    .preview-row:nth-child(2) .rank{color:#696a78}
+    .preview-row:nth-child(3) .rank{color:#696a78}
+    .preview-row img{width:25px;height:25px;image-rendering:pixelated;background:#eeeff6;border-radius:4px}
     .name{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:600}
     .name small{font-weight:400}
     strong{font-variant-numeric:tabular-nums;white-space:nowrap}
@@ -88,10 +88,10 @@ export function renderHomePage(snapshot, builders, gp="") {
     }
   </style>
 </head>
-<body>
+<body class="home">
   <div class="shell">
     <header>
-      <h1 class="brand"><span class="mark">${brandImage}</span>BoatLabs Leaderboards</h1>
+      <h1 class="brand"><span class="mark">${brandImage}</span><span>BoatLabs <em>Leaderboards</em></span></h1>
       ${navigation()}
     </header>
     <main>
