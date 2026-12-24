@@ -102,7 +102,7 @@ function makeSlides(report){
  const [mvp]=[...totals].sort((a,b)=>b[1]-a[1]||a[0].localeCompare(b[0]))[0];
  const slides=[];
  const add=(theme,ms,kind,html,opening='')=>slides.push({theme,ms,kind,html,opening});
- add('blue',3000,'intro','<div class="intro"><h1><button id="start" aria-label="Start Checkpoint awards" style="font-size:clamp(34px,min(13vw,12dvh),96px);line-height:1.04;text-wrap:balance">Checkpoint &apos;26 Awards</button></h1></div>');
+ add('blue',3000,'intro','<div class="intro"><h1><span class="opening" style="font-size:clamp(34px,min(13vw,12dvh),96px);line-height:1.04;text-wrap:balance">Checkpoint &apos;26 Awards</span></h1></div>');
  add('paper',9800,'buddies',heading('Most shared Top 20s between mutual Buddies')+'<div class="buddy-list">'+buddies.slice().reverse().map((x,i)=>{
   const rank=buddies.length-i;
   return '<div class="buddy-row'+(rank===1?' first':'')+'"><span class="buddy-rank">'+rank+'</span><div class="buddy-skins">'+skin(x.a,'right','highfive')+skin(x.b,'left','highfive')+'</div><div class="buddy-names"><b>'+esc(nick(x.a))+'</b><b>'+esc(nick(x.b))+'</b></div><strong class="buddy-count">'+x.score+'</strong></div>';
@@ -328,7 +328,7 @@ function reveal(){
 
  }
 }
-let touch=null,inputUntil=0;
+let inputUntil=0;
 function tick(now){
  if(paused||document.hidden)return;
  elapsed+=Math.max(0,now-last);
@@ -340,7 +340,6 @@ function tick(now){
 }
 function show(next){
  if(!pages.length||activeRecap)return;
- touch=null;
  paused=false;
  delete document.body.dataset.paused;
  cancelAnimationFrame(spinFrame);cancelAnimationFrame(raf);effects.forEach(a=>a.cancel());effects=[];
@@ -350,7 +349,9 @@ function show(next){
  document.body.dataset.award=page.kind;
  slide.innerHTML=page.html;
  slide.classList.toggle('static-scene',reduced||paused);
- $('start')?.addEventListener('click',()=>{if(acceptInput(450))show(1)});
+ $('playback').hidden=page.kind==='encore';
+ $('previous').disabled=index===0;
+ $('toggle').setAttribute('aria-label','Pause');
  $('spin')?.addEventListener('click',spin);
  $('restart')?.addEventListener('click',()=>{if(!activeRecap&&performance.now()>=inputUntil){inputUntil=performance.now()+450;show(0)}});
  renderSkins();
@@ -375,9 +376,8 @@ function step(direction){
 }
 function togglePause(){
  if(!pages.length||!Number.isFinite(pages[index].ms))return;
- // A tap during a wipe must not freeze a blank transition.
- if(!paused&&!reduced&&index>0&&elapsed<650)return;
  paused=!paused;
+ $('toggle').setAttribute('aria-label',paused?'Resume':'Pause');
  if(paused)document.body.dataset.paused='';
  else delete document.body.dataset.paused;
  syncPlayback();
@@ -398,36 +398,10 @@ function acceptInput(delay){
  inputUntil=now+delay;
  return true;
 }
-document.addEventListener('visibilitychange',()=>{touch=null;syncPlayback()});
-document.addEventListener('keydown',e=>{
- if(e.repeat||e.altKey||e.ctrlKey||e.metaKey||activeRecap)return;
- if(e.key==='ArrowRight'||e.key==='ArrowLeft'){
-  e.preventDefault();
-  if(acceptInput(200))step(e.key==='ArrowRight'?1:-1);
- }else if(e.code==='Space'&&!e.target.closest('button,a')){
-  e.preventDefault();
-  if(acceptInput(250))togglePause();
- }
-});
-document.addEventListener('pointerdown',e=>{
- if(e.isPrimary===false||e.button!==0||e.target.closest('button,a')||activeRecap){
-  touch=null;return;
- }
- touch={x:e.clientX,y:e.clientY,id:e.pointerId};
-});
-document.addEventListener('pointerup',e=>{
- if(!touch||touch.id!==e.pointerId)return;
- const {x,y}=touch;touch=null;
- const dx=e.clientX-x,dy=e.clientY-y;
- if(Math.abs(dy)>44||e.target.closest('button,a'))return;
- if(Math.abs(dx)>45){
-  if(acceptInput(260))step(dx<0?1:-1);
- }else if(Math.abs(dx)<10&&Math.abs(dy)<10&&acceptInput(320)){
-  if(pages[index].kind==='intro'){inputUntil=performance.now()+450;show(1)}
-  else togglePause();
- }
-});
-document.addEventListener('pointercancel',()=>{touch=null});
+document.addEventListener('visibilitychange',syncPlayback);
+$('previous').addEventListener('click',()=>{if(acceptInput(200))step(-1)});
+$('next').addEventListener('click',()=>{if(acceptInput(200))step(1)});
+$('toggle').addEventListener('click',togglePause);
 fetch('../report.json').then(r=>{if(!r.ok)throw Error('Missing report');return r.json()}).then(report=>{
  drivers=topDrivers(report);pages=makeSlides(report);show(location.hash==='#encore'?pages.length-1:0);
  // Warm posed renders to keep the first reveals in sync with the artwork.
