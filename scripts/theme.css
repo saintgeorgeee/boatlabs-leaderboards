@@ -1,7 +1,7 @@
 :root{color-scheme:light;--bg:#fff9e9;--panel:white;--line:#dfdfe5;--text:#111325;--muted:#59596b;--gold:#253afa;--green:#107952;--ink:#111325;--blue:#253afa}
 body{background:var(--bg);color:var(--ink);font-family:Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;accent-color:var(--blue)}
-.mark{display:grid;place-items:center;flex:none;background:var(--ink)!important;mask:url(./boatlabs-gold-transparent-192.webp) center/contain no-repeat}
-.mark img{visibility:hidden}
+.mark{display:grid;place-items:center;flex:none}
+.mark .brand-boat{filter:brightness(0) invert(8%) sepia(22%) saturate(1350%) hue-rotate(193deg) brightness(87%)}
 body .brand{font-size:clamp(21px,2.4vw,27px);font-weight:820;letter-spacing:-.055em;gap:8px;white-space:nowrap}
 .brand em{color:var(--blue)}
 body .archive a,body .shell .archive a{color:var(--ink);letter-spacing:-.025em;font-weight:650;font-size:14px}

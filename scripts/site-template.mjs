@@ -42,7 +42,7 @@ export function renderSite(snapshot, players, wr, scale, gp=false) {
     const rows=[...document.querySelectorAll("#rows .row")];
     rows.forEach((row,i)=>{
       const player=players[i], img=row.querySelector("img");
-      img.onerror=()=>{img.onerror=()=>{img.parentElement.textContent=initial(player.name)};img.src="https://mc-heads.net/avatar/"+encodeURIComponent(player.name)+"/48"};
+      img.onerror=()=>{img.onerror=()=>{img.alt=initial(player.name)};img.src="https://mc-heads.net/avatar/"+encodeURIComponent(player.name)+"/48"};
       if(img.complete&&!img.naturalWidth)img.onerror();
       row.onclick=e=>{
         if(e.ctrlKey||e.metaKey||e.shiftKey||e.altKey)return;
