@@ -33,7 +33,8 @@ with sync_playwright() as pw:
    if not path:
     assert p.locator('h1.brand').inner_text().strip() == 'BoatLabs Stats'
     assert p.locator('meta[property="og:title"]').get_attribute('content')=='BoatLabs Stats'
-    assert 'builder rankings' in p.locator('meta[property="og:description"]').get_attribute('content')
+    assert p.locator('meta[property="og:description"]').get_attribute('content')=="Every leaderboard you'll ever need of BoatLabs and so much more | Unofficial, community tool"
+    assert p.locator('meta[name="twitter:description"]').get_attribute('content')=="Every leaderboard you'll ever need of BoatLabs and so much more | Unofficial, community tool"
     checkpoint=p.locator('.checkpoint-banner')
     assert checkpoint.is_visible() and checkpoint.get_attribute('href')=='./2026/'
     assert '2026 IS HERE!' in checkpoint.inner_text()

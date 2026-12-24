@@ -25,6 +25,7 @@ export function documentPage({path,title,description,at,html,body,heading,parent
   const dataSource=isGP?"https://api.boatlabs.net/v1/timingsystems/getEvents":source;
   const name=path?title+" | "+brand:brand+" | "+title;
   const socialTitle=path?name:brand;
+  const socialDescription=path?description:"Every leaderboard you'll ever need of BoatLabs and so much more | Unofficial, community tool";
   const crumbs=[["","BoatLabs"],...(parent?[parent]:[]),[path,heading||title]];
   const schema={"@context":"https://schema.org","@type":type,url,name,description,inLanguage:"en",dateModified:at,
     isBasedOn:dataSource,isPartOf:website,
@@ -44,11 +45,11 @@ ${verification}<link rel="canonical" href="${url}">
 <meta property="og:image:alt" content="${brand} logo">
 <meta name="twitter:card" content="summary"><meta name="twitter:image" content="${home+logoFile}">
 <meta name="twitter:image:alt" content="${brand} logo">
-<meta name="twitter:title" content="${escape(socialTitle)}"><meta name="twitter:description" content="${escape(description)}">
+<meta name="twitter:title" content="${escape(socialTitle)}"><meta name="twitter:description" content="${escape(socialDescription)}">
 <meta name="description" content="${escape(description)}">
 ${index?"":'<meta name="robots" content="noindex">'}
 <meta property="og:type" content="website"><meta property="og:site_name" content="BoatLabs Stats">
-<meta property="og:title" content="${escape(socialTitle)}"><meta property="og:description" content="${escape(description)}"><meta property="og:url" content="${url}">
+<meta property="og:title" content="${escape(socialTitle)}"><meta property="og:description" content="${escape(socialDescription)}"><meta property="og:url" content="${url}">
 <script type="application/ld+json">${JSON.stringify(schema).replace(/</g,"\\u003c")}</script>
 <style>.archive{display:flex;flex-wrap:wrap;justify-content:center;gap:21px;font-weight:700;font-size:14px;margin:14px 0}.archive a,.detail-title a{color:#253afa;text-decoration:none}a.row,a.mark{text-decoration:none}.row[hidden]{display:none!important}.mark{flex:none}.mark .brand-boat{display:block;width:100%;height:100%;object-fit:contain;float:none;margin:0;border-radius:0}</style>
 <style>
