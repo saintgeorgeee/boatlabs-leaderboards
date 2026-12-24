@@ -208,6 +208,7 @@ ${times.length?"<h2>Time trial results · Top 20</h2>"+table(["Player","Place","
 <p>The update date refers to the data collection, not the date a record was set.</p></article>`
   });
   const urls=[];
+  const staticPages=new Set(["2026/","2026/awards/"]);
   for(const [path,{html,index}] of pageList){
     assert.equal((html.match(/<h1\b/g)||[]).length,1,path);
     assert(html.includes('rel="canonical" href="'+origin+root+path+'"'));
@@ -222,13 +223,16 @@ ${times.length?"<h2>Time trial results · Top 20</h2>"+table(["Player","Place","
     assert(head.includes('<meta property="og:image" content="'+origin+root+logoFile+'">'),path);
     for(const [,href] of html.matchAll(/<a\b[^>]* href="([^"]+)"/g)){
       const u=new URL(href,schema.url);
-      if(u.origin===origin) assert(u.pathname.startsWith(root)&&pageList.has(u.pathname.slice(root.length)),path+" -> "+href);
+      if(u.origin===origin) {
+        const target=u.pathname.slice(root.length);
+        assert(u.pathname.startsWith(root)&&(pageList.has(target)||staticPages.has(target)),path+" -> "+href);
+      }
     }
     await mkdir("site/"+path,{recursive:true});
     await writeFile("site/"+path+"index.html",html);
     if(index) urls.push("<url><loc>"+schema.url+"</loc></url>");
   }
-  // Frozen annual report, accessible by direct URL only.
+  // Frozen annual report and awards, linked from the home and excluded from the sitemap.
   await mkdir("site/2026", {recursive:true});
   for (const asset of ["index.html","style.css","story.js","skinview3d.js","skinview3d.LICENSE","report.json"]) {
     await copyFile("scripts/2026/"+asset, "site/2026/"+asset);

@@ -48,6 +48,14 @@ export function renderHomePage(snapshot, builders, gp="") {
     .shell .archive a{color:#333348}
     .shell .archive a:hover,.choice:hover h3{color:var(--gold)}
     a:focus-visible{outline:2px solid var(--gold);outline-offset:3px}
+    .checkpoint-banner{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px 18px;margin:20px 0 3px;padding:14px 18px;background:#253afa;color:#fff;border:1.7px solid #111325;border-radius:16px;box-shadow:0 3px #111325;transition:transform .16s,box-shadow .16s}
+    .checkpoint-banner:hover{transform:translateY(-2px);box-shadow:0 5px #111325}
+    .checkpoint-banner:active{transform:translateY(2px);box-shadow:0 1px #111325}
+    .checkpoint-banner strong{font-size:clamp(22px,3vw,30px);letter-spacing:-.05em;line-height:1.1;font-weight:840;white-space:normal;color:#e5ff83}
+    .checkpoint-banner span{display:flex;align-items:center;gap:8px;font-size:15px;font-weight:700}
+    .checkpoint-banner svg{width:20px;height:20px;stroke:currentColor;fill:none;stroke-width:2.4}
+    @media(max-width:640px){.checkpoint-banner{margin-top:16px;padding:12px 14px;gap:6px 12px}.checkpoint-banner span{font-size:13px}}
+    @media(prefers-reduced-motion:reduce){.checkpoint-banner{transition:none}.checkpoint-banner:hover,.checkpoint-banner:active{transform:none}}
     .section-head{margin:23px 0 9px}
     h2{color:var(--muted);font-size:12px;letter-spacing:.13em;text-transform:uppercase}
     .section-head a{color:var(--gold);font-size:13px;font-weight:600}
@@ -94,6 +102,7 @@ export function renderHomePage(snapshot, builders, gp="") {
       <h1 class="brand"><span class="mark">${brandImage}</span><span>BoatLabs <em>Stats</em></span></h1>
       ${navigation()}
     </header>
+    <a class="checkpoint-banner" href="./2026/"><strong>2026 IS HERE!</strong><span>Find your Checkpoint <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M5 19 19 5M6 5h13v13"/></svg></span></a>
     <main>
       <section>
         <div class="section-head"><h2>Time Trials</h2></div>

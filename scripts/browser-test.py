@@ -29,6 +29,9 @@ with sync_playwright() as pw:
    assert 'BoatLabs Stats' in p.title(), path
    if not path:
     assert p.locator('h1.brand').inner_text().strip() == 'BoatLabs Stats'
+    checkpoint=p.locator('.checkpoint-banner')
+    assert checkpoint.is_visible() and checkpoint.get_attribute('href')=='./2026/'
+    assert '2026 IS HERE!' in checkpoint.inner_text()
     assert p.locator('.choice').count()==7 and p.locator('.preview-row').count()==21
     columns=p.locator('.choices').evaluate_all("groups=>groups.map(g=>getComputedStyle(g).gridTemplateColumns.split(' ').length)")
     assert columns==([1,1,1] if width<640 else [2,2,3]),columns
@@ -176,6 +179,15 @@ with sync_playwright() as pw:
      other,score=entry['twin']
      assert wrapped[other]['twin']==[driver,score]
    p.emulate_media(reduced_motion="reduce")
+   p.goto(base)
+   p.locator('.checkpoint-banner').click()
+   p.wait_for_url(base+'2026/')
+   awards=p.locator('.checkpoint-awards')
+   assert awards.is_visible() and awards.get_attribute('href')=='./awards/'
+   assert awards.evaluate('(link)=>link.getBoundingClientRect().bottom<=innerHeight')
+   awards.click()
+   p.wait_for_url(base+'2026/awards/')
+   assert 'Awards' in p.title()
    p.goto(base+'2026/')
    assert p.title() == 'BL Stats Checkpoint 2026'
    assert 'BL Stats Checkpoint' in p.locator('label.brand').inner_text()
