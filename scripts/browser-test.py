@@ -68,6 +68,11 @@ with sync_playwright() as pw:
     assert p.locator('tbody tr:visible').count()>0
     query.fill('')
    if path=='players/':
+    scores=p.locator('.overall-directory tbody tr td:nth-child(3)').all_text_contents()
+    scores=list(map(float,scores))
+    assert scores and scores==sorted(scores,reverse=True) and all(0<=score<=100 for score in scores)
+    assert p.locator('.overall-directory tbody tr td:first-child').first.inner_text()=='#1'
+    assert p.locator('#member-filters input').is_visible()==js
     if js:
      p.locator('#member-filters select').select_option('Builder')
      assert p.locator('tbody tr:visible').count()>0

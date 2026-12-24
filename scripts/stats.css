@@ -127,3 +127,11 @@ summary{cursor:pointer;margin:8px 0;color:var(--gold)}
 .profile-stats details[open]>summary::after{content:"−"}
 .profile-stats summary:hover,.profile-stats summary:focus-visible{border-color:var(--gold)}
 .profile-stats details,.profile-stats details .scroll{margin-top:8px}
+
+.overall-directory table{min-width:640px}
+.overall-directory :is(th,td):nth-child(2){text-align:left}
+.overall-directory :is(th,td):not(:nth-child(2)){white-space:nowrap}
+.overall-directory td:nth-child(3){font-weight:750;color:var(--gold)}
+.overall-method{margin-bottom:10px}
+.overall-method summary{display:inline-block;background:transparent;border:0;padding:0;color:var(--gold);font-size:12px;margin:0}
+.overall-method p{font-size:13px;margin:8px 0}

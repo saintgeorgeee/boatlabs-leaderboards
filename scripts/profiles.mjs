@@ -96,13 +96,45 @@ function racingPanel(p,tracks,log,day){
   </section>`;
 }
 
-function profileFilters(){
-  return `<form id="member-filters" hidden role="search">
-    <input type="search" aria-label="Search members" placeholder="Search username" autocomplete="off">
-    <select aria-label="Filter by role"><option value="">All roles</option><option>Racer</option><option>Builder</option><option value="Racer &amp; Builder">Both roles</option></select>
-  </form>`;
+function overallStandings(people){
+  const entries = people.map(person => ({
+    person,
+    ttPoints: person.points ?? 0,
+    worldRecords: person.wins ?? 0,
+    gpPoints: person.gp?.points ?? 0,
+    gpWins: person.gp?.wins ?? 0,
+    gpStarts: person.gp?.starts ?? 0,
+    buildTime: (person.builder?.tracks ?? []).reduce((sum, track) => sum + (valid(track.ms) ? track.ms : 0), 0),
+    built: person.builder?.tracks.length ?? 0
+  }));
+  // Square-root normalization keeps exceptional leaders from flattening the rest of the field.
+  const metrics = [
+    ["ttPoints", 33.75], ["worldRecords", 11.25],
+    ["gpPoints", 24.5], ["gpWins", 7], ["gpStarts", 3.5],
+    ["buildTime", 15], ["built", 5]
+  ];
+  const maxima = Object.fromEntries(metrics.map(([key]) =>
+    [key, entries.reduce((max, entry) => Math.max(max, entry[key]), 0)]
+  ));
+  for(const entry of entries){
+    const score = metrics.reduce((sum, [key, weight]) =>
+      sum + (maxima[key] ? weight * Math.sqrt(entry[key] / maxima[key]) : 0), 0);
+    entry.score = Math.round(score * 10) / 10;
+  }
+  entries.sort((a,b) => b.score - a.score || a.person.name.localeCompare(b.person.name));
+  for(let i=0;i<entries.length;i++){
+    entries[i].rank = i && entries[i-1].score === entries[i].score ? entries[i-1].rank : i+1;
+  }
+  return entries;
 }
-const searchScript=`<p id="no-results" role="status" hidden>No matching members.</p><script>
+
+function profileFilters(){
+  return `<noscript><style>#member-filters{display:none!important}</style></noscript><form id="member-filters" role="search">
+    <input type="search" aria-label="Search members" placeholder="Search player" autocomplete="off">
+    <select aria-label="Filter by role"><option value="">All roles</option><option>Racer</option><option>Builder</option><option value="Racer &amp; Builder">Both roles</option></select>
+  </form><p id="no-results" role="status" hidden>No matching members.</p><script>document.getElementById("member-filters").onsubmit=event=>event.preventDefault();</script>`;
+}
+const searchScript=`<script>
   const form=document.getElementById("member-filters");
   const entries=[...document.querySelectorAll("tbody tr")].map(row=>({
     row,name:row.querySelector("a").textContent.toLowerCase(),role:row.querySelector(".role").textContent
@@ -116,18 +148,24 @@ const searchScript=`<p id="no-results" role="status" hidden>No matching members.
     }
     document.getElementById("no-results").hidden=any;
   }
-  form.hidden=false;
   form.oninput=filter;
-  form.onsubmit=event=>event.preventDefault();
   filter();
 </script>`;
 
 export function publishProfiles(add,cache,people,tracks){
   const day=cache.snapshot.fetchedAt.slice(0,10), at=cache.builders.fetchedAt;
   const history=cache.playerHistory??={};
-  add("players/","Players – Racers and builders","BoatLabs racers and builders, their TT ranks, world records and tracks.",{
-    type:"CollectionPage",heading:"Players",body:`<p class="counts">${people.length} members · ${people.filter(p=>p.tt||p.gp).length} racers · ${people.filter(p=>p.builder).length} builders · ${link("about/#profiles","Role criteria")}</p>${profileFilters()}`+
-    table(["Player","TT rank","Points","WRs","Built"],people.map(p=>[link(p.path,p.name)+`<small class="role">${e(role(p))}</small>`,rank(p.tt),p.points??"—",p.wins??"—",p.builder?.tracks.length??"—"]))+searchScript
+  const standings=overallStandings(people);
+  add("players/","Players – Overall rankings","Overall BoatLabs community rankings across time trials, Grand Prix and building.",{
+    type:"CollectionPage",heading:"Players",body:`<p class="counts">${people.length} members · ${people.filter(p=>p.tt||p.gp).length} racers · ${people.filter(p=>p.builder).length} builders · ${link("about/#profiles","Role criteria")}</p>${profileFilters()}
+    <details class="overall-method"><summary>Overall score · How it works</summary>
+      <p>Time Trials (45%): TT points and world records. Grand Prix (35%): points, wins and starts. Building (20%): total track playtime and tracks built.</p>
+      <p>Each metric is scored against its current leader using the square root of the player's share of that leader's value. Missing results contribute zero. Scores are rounded to one decimal, with shared ranks for ties.</p>
+      <p>Time Trials: 33.75% points, 11.25% WRs. GP: 24.5% points, 7% wins, 3.5% starts. Building: 15% playtime, 5% tracks.</p>
+    </details><div class="overall-directory">`+
+    table(["Rank","Player","Overall","TT rank","TT pts","WRs","GP pts","Built"],standings.map(({person:p,score,rank:position})=>[
+      "#"+position,link(p.path,p.name)+`<small class="role">${e(role(p))}</small>`,score.toFixed(1),rank(p.tt),p.points??"—",p.wins??"—",p.gp?.points??"—",p.builder?.tracks.length??"—"
+    ]))+"</div>"+searchScript
   });
   for(const p of people){
     const b=p.builder,n=b?.tracks.length;
