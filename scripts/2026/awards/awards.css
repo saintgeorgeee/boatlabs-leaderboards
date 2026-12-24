@@ -83,9 +83,6 @@
 .awards .category-intro .only{color:inherit;font-weight:950;display:inline;text-decoration:underline;text-decoration-thickness:3px;text-underline-offset:5px}
 
 .awards .category-intro>span{display:block;width:min(100%,660px)}
-.awards[data-award="intro"] #story #start{font:inherit;letter-spacing:inherit;line-height:inherit;color:#fff;width:auto;height:auto;min-width:0;border:0;border-radius:0;padding:0;background:none;text-align:center;display:block}
-.awards[data-award="intro"] #story #start:hover{background:none;color:#fff}
-.awards[data-award="intro"] #slide{cursor:pointer}
 .awards[data-award="mutual"] .mutual-pair{margin-top:clamp(12px,2.1dvh,24px)}
 .awards[data-award="mutual"] .result{margin-top:clamp(10px,2dvh,20px)}
 .awards[data-award="mutual"] .result .descriptor{color:var(--light);text-align:center}
@@ -164,4 +161,13 @@ body.awards::before,body.awards::after{display:none}
 .awards[data-award="last"] #slide .intro h1{font-size:clamp(42px,11vw,92px)!important;letter-spacing:-.06em!important}
 .awards .player-recap{position:fixed;inset:0;z-index:10;width:100%;height:100%;border:0;background:#fff9e9}
 .awards #story{touch-action:pan-y pinch-zoom;user-select:none;-webkit-user-select:none}
-.awards[data-paused] #story::after{content:"Tap to resume";position:fixed;bottom:max(12px,env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);z-index:8;pointer-events:none;background:#111325e6;color:#fff9e9;font-size:13px;font-weight:650;line-height:1;padding:9px 16px;border-radius:20px;white-space:nowrap}
+.awards .opening{display:block;color:white}
+.awards:not([data-award="encore"]) #story{padding-bottom:calc(52px + env(safe-area-inset-bottom))}
+#playback:not([hidden]){position:fixed;z-index:8;right:calc(6px + env(safe-area-inset-right));bottom:calc(4px + env(safe-area-inset-bottom));display:flex}
+#story #playback button{display:grid;place-items:center;width:44px;height:44px;padding:0;touch-action:manipulation;color:white;background:transparent;opacity:.8}
+#story #playback button:disabled{opacity:.3;cursor:default}
+#story #playback button:enabled:is(:hover,:focus-visible,:active){opacity:1;background:#11132530}
+#playback svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2.5;stroke-linecap:round;stroke-linejoin:round;filter:drop-shadow(0 1px 2px #11132590)}
+#playback .pause{stroke-width:3.5}
+#playback .play{fill:currentColor;stroke-width:1}
+body:not([data-paused]) #playback .play,[data-paused] #playback .pause{display:none}
