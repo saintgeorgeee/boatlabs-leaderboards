@@ -167,9 +167,9 @@ ${times.length?"<h2>Time trial results · Top 20</h2>"+table(["Player","Place","
     });
   }
 
-  add("about/","About & ranking methods","How BoatLabs Leaderboards counts world records, awards TT and GP points, and ranks track builders.",{
+  add("about/","About & ranking methods","How BoatLabs Stats counts world records, awards TT and GP points, and ranks track builders.",{
     type:"AboutPage",heading:"Methodology",body:`<nav class="contents" aria-label="On this page"><a href="#records">World records</a><a href="#tt">Time trial points</a><a href="#profiles">Community profiles</a><a href="#gp">Grand Prix</a><a href="#builders">Builder standings</a><a href="#coverage">Coverage and updates</a></nav><article>
-<p>BoatLabs Leaderboards is an independent community project, not an official BoatLabs service. This project was made with the use of AI.</p>
+<p>BoatLabs Stats is an independent community project, not an official BoatLabs service. This project was made with the use of AI.</p>
 <h2 id="records">World records</h2>
 <p>The first time listed on each BoatLabs track counts as its world record (WR). A green check indicates that BoatLabs has verified the run. Both verified and unverified records count towards the WR leaderboard.</p>
 <p>Times are shown to the nearest millisecond.</p>
@@ -213,7 +213,7 @@ ${times.length?"<h2>Time trial results · Top 20</h2>"+table(["Player","Place","
     assert(html.includes('rel="canonical" href="'+origin+root+path+'"'));
     const schema=JSON.parse(html.match(/<script type="application\/ld\+json">(.*?)<\/script>/s)[1]);
     assert.equal(schema.url,origin+root+path);
-    assert.equal(schema.isPartOf.name,"BoatLabs Leaderboards");
+    assert.equal(schema.isPartOf.name,"BoatLabs Stats");
     assert.equal(schema.isPartOf.url,origin+root);
     assert.equal(schema.isPartOf.image.url,origin+root+logoFile);
     assert(html.includes(brandImage)&&!html.includes(">BL<"),path);

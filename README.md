@@ -1,6 +1,6 @@
-# BoatLabs Leaderboards
+# BoatLabs Stats
 
-[Public site](https://saintgeorgeee.github.io/boatlabs-leaderboards/) · [Methods](https://saintgeorgeee.github.io/boatlabs-leaderboards/about/) · [Sitemap](https://saintgeorgeee.github.io/boatlabs-leaderboards/sitemap.xml)
+[Public site](https://blstats.pages.dev/) · [GitHub Pages mirror](https://saintgeorgeee.github.io/boatlabs-leaderboards/) · [Methods](https://blstats.pages.dev/about/) · [Sitemap](https://blstats.pages.dev/sitemap.xml)
 
 Independent Minecraft ice boat racing statistics from public BoatLabs data. This project was implemented with AI assistance.
 

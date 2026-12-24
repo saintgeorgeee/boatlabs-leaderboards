@@ -26,7 +26,9 @@ with sync_playwright() as pw:
    assert boat.evaluate('(img)=>img.decode().then(()=>img.naturalWidth===192 && img.clientWidth===img.clientHeight)'),path
    if path: assert p.locator('a.mark').get_attribute('href')=='/boatlabs-leaderboards/'
    assert p.evaluate('document.documentElement.scrollWidth<=innerWidth'),path
+   assert 'BoatLabs Stats' in p.title(), path
    if not path:
+    assert p.locator('h1.brand').inner_text().strip() == 'BoatLabs Stats'
     assert p.locator('.choice').count()==7 and p.locator('.preview-row').count()==21
     columns=p.locator('.choices').evaluate_all("groups=>groups.map(g=>getComputedStyle(g).gridTemplateColumns.split(' ').length)")
     assert columns==([1,1,1] if width<640 else [2,2,3]),columns
@@ -159,6 +161,8 @@ with sync_playwright() as pw:
      assert wrapped[other]['twin']==[driver,score]
    p.emulate_media(reduced_motion="reduce")
    p.goto(base+'2026/')
+   assert p.title() == 'BL Stats Checkpoint 2026'
+   assert 'BL Stats Checkpoint' in p.locator('label.brand').inner_text()
    p.wait_for_selector('#go:enabled')
    player=max(wrapped,key=len)
    p.locator('#query').fill(player.lower())

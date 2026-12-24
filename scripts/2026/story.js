@@ -301,7 +301,7 @@ function summary(){
    c.fillStyle=color;c.beginPath();c.moveTo(1080,130);c.arc(1080,130,r,Math.PI/2,Math.PI);c.fill();
   });
   [night,lime,pink].forEach((color,i)=>{c.fillStyle=color;c.fillRect(0,650+i*34,150-i*40,34)});
-  text('BL Leaderboards Checkpoint',56,88,40,paper,700,'left',850);
+  text('BL Stats Checkpoint',56,88,40,paper,700,'left',850);
   text('2026',1024,88,48,night,190,'right',900);
   c.save();c.shadowColor='#0007';c.shadowBlur=34;c.shadowOffsetY=20;
   const hero=images[0];

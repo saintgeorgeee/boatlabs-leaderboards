@@ -32,7 +32,7 @@ export function renderHomePage(snapshot, builders, gp="") {
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
-  <title>BoatLabs Leaderboards</title>
+  <title>BoatLabs Stats</title>
   <style>
     :root{color-scheme:light;--gold:#253afa;--line:#dfdfed;--muted:#59596b}
     *{box-sizing:border-box}
@@ -91,7 +91,7 @@ export function renderHomePage(snapshot, builders, gp="") {
 <body class="home">
   <div class="shell">
     <header>
-      <h1 class="brand"><span class="mark">${brandImage}</span><span>BoatLabs <em>Leaderboards</em></span></h1>
+      <h1 class="brand"><span class="mark">${brandImage}</span><span>BoatLabs <em>Stats</em></span></h1>
       ${navigation()}
     </header>
     <main>

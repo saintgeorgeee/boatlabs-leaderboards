@@ -5,7 +5,7 @@ export const logoFile=iconFile;
 const home=origin+root;
 export const brandImage=`<img class="brand-boat" src="${home+iconFile}" width="38" height="38" alt="">`;
 export const homeButton=`<a class="mark" href="${root}" aria-label="Home">${brandImage}</a>`;
-const brand="BoatLabs Leaderboards";
+const brand="BoatLabs Stats";
 const website={"@type":"WebSite","@id":home+"#website",url:home,name:brand,inLanguage:"en",
   image:{"@type":"ImageObject",url:home+logoFile,width:192,height:192,caption:brand+" logo"}};
 export const source = "https://boatlabs.net/tracks";
@@ -44,7 +44,7 @@ ${verification}<link rel="canonical" href="${url}">
 <meta name="twitter:image:alt" content="${brand} logo">
 <meta name="description" content="${escape(description)}">
 ${index?"":'<meta name="robots" content="noindex">'}
-<meta property="og:type" content="website"><meta property="og:site_name" content="BoatLabs Leaderboards">
+<meta property="og:type" content="website"><meta property="og:site_name" content="BoatLabs Stats">
 <meta property="og:title" content="${escape(name)}"><meta property="og:description" content="${escape(description)}"><meta property="og:url" content="${url}">
 <script type="application/ld+json">${JSON.stringify(schema).replace(/</g,"\\u003c")}</script>
 <style>.archive{display:flex;flex-wrap:wrap;justify-content:center;gap:21px;font-weight:700;font-size:14px;margin:14px 0}.archive a,.detail-title a{color:#253afa;text-decoration:none}a.row,a.mark{text-decoration:none}.row[hidden]{display:none!important}.mark{flex:none}.mark .brand-boat{display:block;width:100%;height:100%;object-fit:contain;float:none;margin:0;border-radius:0}</style>

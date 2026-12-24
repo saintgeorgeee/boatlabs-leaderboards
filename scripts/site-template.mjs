@@ -19,7 +19,7 @@ export function renderSite(snapshot, players, wr, scale, gp=false) {
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <meta name="description" content="Unofficial daily BoatLabs leaderboards.">
-  <title>BoatLabs Leaderboards</title>
+  <title>BoatLabs Stats</title>
   <style>${leaderboardStyles} ${gp?".gp-bonus{display:block;color:var(--gold);margin-top:5px;font-size:11px}.card-bottom{flex-wrap:wrap}.card-bottom .time{font-size:12px}.avatar img{image-rendering:pixelated}@media(max-width:620px){.top h1{font-size:12px}.site-nav a{padding:6px 5px}.top{gap:5px}}":""}</style>
 </head>
 <body>
