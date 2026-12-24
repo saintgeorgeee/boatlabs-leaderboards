@@ -102,7 +102,7 @@ function makeSlides(report){
  const [mvp]=[...totals].sort((a,b)=>b[1]-a[1]||a[0].localeCompare(b[0]))[0];
  const slides=[];
  const add=(theme,ms,kind,html,opening='')=>slides.push({theme,ms,kind,html,opening});
- add('blue',3000,'intro','<div class="intro"><h1><button id="start" aria-label="Start awards">&apos;26 Awards</button></h1></div>');
+ add('blue',3000,'intro','<div class="intro"><h1><button id="start" aria-label="Start Checkpoint awards" style="font-size:clamp(34px,min(13vw,12dvh),96px);line-height:1.04;text-wrap:balance">Checkpoint &apos;26 Awards</button></h1></div>');
  add('paper',9800,'buddies',heading('Most shared Top 20s between mutual Buddies')+'<div class="buddy-list">'+buddies.slice().reverse().map((x,i)=>{
   const rank=buddies.length-i;
   return '<div class="buddy-row'+(rank===1?' first':'')+'"><span class="buddy-rank">'+rank+'</span><div class="buddy-skins">'+skin(x.a,'right','highfive')+skin(x.b,'left','highfive')+'</div><div class="buddy-names"><b>'+esc(nick(x.a))+'</b><b>'+esc(nick(x.b))+'</b></div><strong class="buddy-count">'+x.score+'</strong></div>';
@@ -126,7 +126,7 @@ function makeSlides(report){
  }
  const feature=(theme,kind,title,opening,n,pose)=>add(theme,7200,kind,heading(title)+'<div class="mvp-art">'+skin(n,'right',pose)+'</div><div class="mvp-name">'+esc(nick(n))+'</div>',opening);
  feature('gold','mvp','Checkpoint MVP','',mvp,'champion');
- feature('pink','mention',"Of course it's you again.",'Honourable Mention','BoltDaCatgirl' ,'showoff');
+ feature('pink','mention','meow','Honourable Mention','BoltDaCatgirl' ,'showoff');
  const ttWinner=Object.keys(d).sort((a,b)=>d[a].rank-d[b].rank)[0];
  feature('lime','mention','#1 in Time Trial','Honourable Mention 2',ttWinner,'champion');
  add('blue',2600,'outro','<div class="intro">'+heading('Thank you.')+'</div>');
