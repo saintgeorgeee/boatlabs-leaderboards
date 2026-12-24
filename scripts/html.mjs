@@ -1,5 +1,6 @@
 export const root = "/boatlabs-leaderboards/";
 export const origin = "https://saintgeorgeee.github.io";
+export const canonicalBase = "https://blstats.pages.dev/";
 export const markFile="boatlabs-gold-transparent-192.webp";
 export const iconFile="boatlabs-stats-icon-192.webp";
 export const logoFile="boatlabs-stats-share-512.webp";
@@ -36,7 +37,7 @@ export function documentPage({path,title,description,at,html,body,heading,parent
   const verification=path?"":[["google-site-verification",process.env.SEARCH_CONSOLE_TOKEN],["msvalidate.01",process.env.BING_TOKEN]]
     .filter(([,token])=>token).map(([name,value])=>`<meta name="${name}" content="${escape(value)}">`).join("");
   const tags=`<title>${escape(name)}</title>
-${verification}<link rel="canonical" href="${url}">
+${verification}<link rel="canonical" href="${canonicalBase+path}">
 <link rel="icon" type="image/webp" sizes="192x192" href="${home+iconFile}">
 <meta name="application-name" content="${brand}">
 <meta property="og:image" content="${home+logoFile}">

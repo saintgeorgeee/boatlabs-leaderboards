@@ -6,7 +6,7 @@ import { renderSite } from "./site-template.mjs";
 import { renderHomePage } from "./home-template.mjs";
 import { renderBuilderPage, renderMostPlayedTracks, builderModes } from "./builders.mjs";
 import { PERFORMANCE_POINTS } from "./performance-weighting.mjs";
-import { escape as e, documentPage, root, origin, source, table, link, brandImage, iconFile, logoFile, markFile } from "./html.mjs";
+import { escape as e, documentPage, root, origin, source, table, link, brandImage, iconFile, logoFile, markFile, canonicalBase } from "./html.mjs";
 
 const scale=PERFORMANCE_POINTS.map((v,i)=>`<span>P${i+1} <b>${v}</b></span>`).join("");
 const slug=s=>s.toLowerCase().replace(/[^a-z0-9_-]+/g,"-")||"unknown";
@@ -211,7 +211,7 @@ ${times.length?"<h2>Time trial results · Top 20</h2>"+table(["Player","Place","
   const staticPages=new Set(["2026/","2026/awards/"]);
   for(const [path,{html,index}] of pageList){
     assert.equal((html.match(/<h1\b/g)||[]).length,1,path);
-    assert(html.includes('rel="canonical" href="'+origin+root+path+'"'));
+    assert(html.includes('rel="canonical" href="'+canonicalBase+path+'"'),path);
     const schema=JSON.parse(html.match(/<script type="application\/ld\+json">(.*?)<\/script>/s)[1]);
     assert.equal(schema.url,origin+root+path);
     assert.equal(schema.isPartOf.name,"BoatLabs Stats");

@@ -87,11 +87,27 @@ jobs:
                   if original != updated:
                       file.write_text(updated, encoding="utf-8")
 
+          # This public ownership tag belongs specifically to the Cloudflare URL-prefix property.
+          # Keep the original GitHub Pages tag untouched in its published artifact.
+          homepage = site / "index.html"
+          verification = '<meta name="google-site-verification" content="Oj9Bb6VDrw9C07SHKHzHXpkbWZTbk9jy9KZEUcYSf44">'
+          html = homepage.read_text(encoding="utf-8")
+          html, count = re.subn(r'<meta\s+name="google-site-verification"\s+content="[^"]*"\s*/?>', verification, html)
+          assert count == 1, "Expected exactly one original Google verification tag"
+          assert verification in html.split("</head>")[0]
+          homepage.write_text(html, encoding="utf-8")
+
+          # Without a real file, Pages can serve the HTML fallback at /robots.txt.
+          robots = "User-agent: *\nAllow: /\nSitemap: " + new_base + "sitemap.xml\n"
+          (site / "robots.txt").write_text(robots, encoding="utf-8")
+
           sitemap = ET.parse(site / "sitemap.xml")
           for loc in sitemap.findall(".//{*}loc"):
               assert loc.text.startswith(new_base), loc.text
               path = loc.text.removeprefix(new_base)
-              assert (site / path / "index.html").is_file(), path
+              page = site / path / "index.html"
+              assert page.is_file(), path
+              assert '<link rel="canonical" href="' + loc.text + '">' in page.read_text(encoding="utf-8"), path
 
           for path in ["", "wr/", "tt/", "players/", "tracks/", "events/", "2026/", "2026/awards/"]:
               assert (site / path / "index.html").is_file(), path
@@ -146,13 +162,14 @@ jobs:
           import {readFile} from 'node:fs/promises';
           import {setTimeout as delay} from 'node:timers/promises';
           const origin = 'https://blstats.pages.dev/';
-          for (const path of ['', 'wr/', 'tt/', 'players/', 'tracks/', 'events/', '2026/', '2026/awards/', 'sitemap.xml', 'theme.css', 'boatlabs-gold-transparent-192.webp', 'boatlabs-stats-icon-192.webp', 'boatlabs-stats-share-512.webp']) {
+          for (const path of ['', 'wr/', 'tt/', 'players/', 'tracks/', 'events/', '2026/', '2026/awards/', 'sitemap.xml', 'robots.txt', 'theme.css', 'boatlabs-gold-transparent-192.webp', 'boatlabs-stats-icon-192.webp', 'boatlabs-stats-share-512.webp']) {
             const expected = await readFile('site/' + (path === '' || path.endsWith('/') ? path + 'index.html' : path));
             let matches = false;
             for (let attempt = 0; attempt < 6; attempt++) {
               try {
                 const response = await fetch(origin + path + '?verify=' + process.env.GITHUB_RUN_ID + '-' + attempt, {signal: AbortSignal.timeout(15000)});
                 matches = response.ok && Buffer.from(await response.arrayBuffer()).equals(expected);
+                if (path === "robots.txt") matches &&= (response.headers.get("content-type") || "").startsWith("text/plain");
                 if (matches) break;
               } catch {}
               await delay(5000);
