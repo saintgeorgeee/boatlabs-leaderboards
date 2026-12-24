@@ -129,8 +129,78 @@ function makeSlides(report){
  feature('pink','mention',"Of course it's you again.",'Honourable Mention','BoltDaCatgirl' ,'showoff');
  const ttWinner=Object.keys(d).sort((a,b)=>d[a].rank-d[b].rank)[0];
  feature('lime','mention','#1 in Time Trial','Honourable Mention 2',ttWinner,'champion');
- add('blue',Infinity,'outro','<div class="intro">'+heading('Thank you.')+'<button id="restart" class="cta">Replay</button><a class="checkpoint-link" href="../">Your Checkpoint</a></div>');
+ add('blue',2600,'outro','<div class="intro">'+heading('Thank you.')+'</div>');
+ add('dark',Infinity,'encore',wheelMarkup());
  return slides;
+}
+
+function topDrivers(report){
+ return Object.entries(report.drivers).filter(([,v])=>v.rank>=1&&v.rank<=100)
+  .sort((a,b)=>a[1].rank-b[1].rank||a[0].localeCompare(b[0]))
+  .map(([name,v])=>({name,rank:v.rank}));
+}
+function wheelMarkup(){
+ return '<div class="encore"><h1>One last thing</h1>'+
+  '<button id="spin" aria-label="Spin for a random Top 100 Checkpoint">'+
+  '<span class="dial" aria-hidden="true">'+Array.from({length:100},(_,i)=>
+   '<i style="transform:rotate('+i*3.6+'deg)"></i>').join('')+'</span>'+
+  '<span class="needle"></span><span id="hub">Spin</span></button>'+
+  '<div id="picked" aria-live="polite">Top 100 Checkpoints</div>'+
+  '<div class="links"><button id="restart">Replay awards</button><a href="../">Your Checkpoint</a></div></div>';
+}
+let spinFrame=0,drivers=[];
+function openCheckpoint(driver){
+ const frame=document.createElement('iframe');
+ frame.title=driver.name+' · Checkpoint 2026';
+ frame.className='player-recap';
+ function closeRecap(){
+  frame.remove();
+  $('spin')?.focus({preventScroll:true});
+ }
+ frame.addEventListener('load',()=>{
+  const w=frame.contentWindow;
+  if(!w)return;
+  w.addEventListener('hashchange',()=>{if(!w.location.hash)closeRecap()});
+  w.focus();
+ });
+ frame.src='../#'+encodeURIComponent(driver.name);
+ slide.append(frame);
+}
+function spin(){
+ const button=$('spin');
+ if(!button||button.disabled||!drivers.length)return;
+ const hub=$('hub'),dial=button.querySelector('.dial'),label=$('picked');
+ const count=drivers.length,win=Math.floor(Math.random()*count);
+ const from=Number(button.dataset.stop||0);
+ const travel=3*count+(win-from+count)%count;
+ const start=performance.now();
+ button.disabled=true;
+ label.setAttribute('aria-live','off');
+ let current=-1;
+ function draw(now){
+  const t=reduced?1:Math.min(1,Math.max(0,(now-start)/4450));
+  const position=from+travel*(1-(1-t)**3);
+  const slot=Math.round(position)%count;
+  dial.style.transform='rotate('+(-360*position/count)+'deg)';
+  if(slot!==current){
+   current=slot;
+   hub.textContent='#'+drivers[slot].rank;
+   label.textContent=nick(drivers[slot].name);
+  }
+  if(t<1){spinFrame=requestAnimationFrame(draw);return}
+  button.dataset.stop=String(win);
+  label.setAttribute('aria-live','polite');
+  const driver=drivers[win],landed=now;
+  function hold(time){
+   if(time-landed<1450){spinFrame=requestAnimationFrame(hold);return}
+   button.disabled=false;
+   hub.textContent='Spin';
+   label.textContent='Top 100 Checkpoints';
+   openCheckpoint(driver);
+  }
+  spinFrame=requestAnimationFrame(hold);
+ }
+ spinFrame=requestAnimationFrame(draw);
 }
 
 const circleBeats=[
@@ -208,7 +278,7 @@ function reveal(){
  const timed=Number.isFinite(pages[index].ms);
  const contentDelay=3350;
  const categoryText=pages[index].opening?esc(pages[index].opening):title?.innerHTML;
- if(timed&&head&&categoryText){
+ if(timed&&head&&categoryText&&kind!=='outro'){
   // White opening title on a dark stage. The final header uses the slide palette.
   const category=document.createElement('div');
   category.className='category-intro';
@@ -247,11 +317,10 @@ function reveal(){
  }else if(kind==='circle'){
   enter(slide.querySelector('.circle-stage'),contentDelay,'translateY(25px) scale(.94)',800);
   enter(slide.querySelector('.relation-copy'),contentDelay+220,'translateY(6px)',480);
- }else if(kind==='intro'||kind==='outro'){
-  if(kind==='outro'){
-   enter(slide.querySelector('.cta'),1800,'translateY(15px)');
-   enter(slide.querySelector('.checkpoint-link'),1950,'translateY(12px)');
-  }
+ }else if(kind==='encore'){
+  enter(slide.querySelector('#spin'),1250,'scale(.78) rotate(-32deg)',900);
+  enter(slide.querySelector('#picked'),1650,'translateY(12px)');
+  enter(slide.querySelector('.links'),2200,'translateY(8px)');
  }
 }
 function tick(now){
@@ -264,7 +333,7 @@ function tick(now){
 }
 function show(next){
  if(!pages.length)return;
- cancelAnimationFrame(raf);effects.forEach(a=>a.cancel());effects=[];
+ cancelAnimationFrame(spinFrame);cancelAnimationFrame(raf);effects.forEach(a=>a.cancel());effects=[];
  index=(next+pages.length)%pages.length;elapsed=0;last=performance.now();circleBeat=-1;
  const page=pages[index],colors=palette[page.theme],root=document.documentElement.style;
  ['--bg','--fg','--light'].forEach((k,i)=>root.setProperty(k,colors[i]));
@@ -272,6 +341,7 @@ function show(next){
  slide.innerHTML=page.html;
  slide.classList.toggle('static-scene',reduced||paused);
  $('start')?.addEventListener('click',()=>show(1));
+ $('spin')?.addEventListener('click',spin);
  $('restart')?.addEventListener('click',()=>{paused=false;show(0)});
  renderSkins();
  if(page.kind==='circle')setCircleBeat(0,false);
@@ -280,7 +350,8 @@ function show(next){
  if(!paused&&Number.isFinite(page.ms))raf=requestAnimationFrame(tick);
 }
 function step(direction){
- if(!pages.length)return;
+ if(!pages.length||$('spin')?.disabled)return;
+ if(direction>0&&pages[index].kind==='encore')return;
  if(pages[index].kind==='circle'&&direction>0&&elapsed<3350){
   effects.forEach(a=>a.finish());elapsed=3350;last=performance.now();return;
  }
@@ -324,7 +395,7 @@ document.addEventListener('pointerup',e=>{
 });
 document.addEventListener('pointercancel',()=>{touch=null});
 fetch('../report.json').then(r=>{if(!r.ok)throw Error('Missing report');return r.json()}).then(report=>{
- pages=makeSlides(report);show(0);
+ drivers=topDrivers(report);pages=makeSlides(report);show(location.hash==='#encore'?pages.length-1:0);
  // Warm posed renders to keep the first reveals in sync with the artwork.
  const warm=new Set();
  for(const page of pages)for(const m of page.html.matchAll(/data-name="([^"]+)" data-side="([^"]+)" data-pose="([^"]+)"/g)){
