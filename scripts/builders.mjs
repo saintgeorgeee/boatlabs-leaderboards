@@ -105,12 +105,12 @@ function builderAvatar(player, size, timestamp, preview = false) {
     ...(name ? [minotar(encodeURIComponent(name))] : []),
     `https://skinrender.dev/render/${id}/face?size=${size}&hat=true&default=none`,
   ];
-  const previewStyle = preview ? ' style="width:25px;height:25px;display:grid;place-items:center;background:#263140;border-radius:5px;font-size:10px;font-weight:800"' : "";
+  const previewStyle = preview ? ' style="width:25px;height:25px;display:grid;place-items:center;background:#eeeff6;border-radius:5px;font-size:10px;font-weight:800"' : "";
   return `<span class="avatar"${previewStyle}><img data-sources="${escape(JSON.stringify(sources.slice(1)))}" data-initials="${escape(initials)}" loading="lazy" alt="" onerror="${escape(tryNextAvatar)}" src="${sources[0]}"></span>`;
 }
 
 function trackRankingLink(prefix) {
-  return `<a href="${prefix}tracks-most-played/" style="display:flex;flex:none;align-items:center;justify-content:space-between;gap:8px;margin-top:12px;padding:9px 12px;border:1px solid var(--line);border-radius:9px;background:#10151d;color:#f3f5f7;text-decoration:none;text-align:left;font-size:12px"><strong>View all tracks by playtime</strong><span aria-hidden="true">→</span></a>`;
+  return `<a href="${prefix}tracks-most-played/" style="display:flex;flex:none;align-items:center;justify-content:space-between;gap:8px;margin-top:12px;padding:9px 12px;border:1px solid var(--line);border-radius:9px;background:#ffffff;color:#111325;text-decoration:none;text-align:left;font-size:12px"><strong>View all tracks by playtime</strong><span aria-hidden="true">→</span></a>`;
 }
 
 export function builderPreviews(data) {
