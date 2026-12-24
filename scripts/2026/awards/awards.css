@@ -106,8 +106,6 @@ body.awards::before,body.awards::after{display:none}
 .awards .circle-stage{height:clamp(215px,48dvh,450px)}
 .awards .circle-player .skin{height:clamp(110px,30dvh,265px)}
 .awards .circle-player b{font-size:clamp(11px,3.1vw,20px)}
-.awards .confetti{position:fixed;inset:0;pointer-events:none;overflow:hidden;z-index:-1}
-.awards .confetti i{position:absolute;width:8px;height:15px;top:-20px}
 .awards #story .checkpoint-link{display:block}
 @media(max-height:570px){
  .awards #story{padding-block:10px}
