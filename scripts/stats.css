@@ -128,10 +128,47 @@ summary{cursor:pointer;margin:8px 0;color:var(--gold)}
 .profile-stats summary:hover,.profile-stats summary:focus-visible{border-color:var(--gold)}
 .profile-stats details,.profile-stats details .scroll{margin-top:8px}
 
-.overall-directory table{min-width:640px}
+.overall-directory table{table-layout:fixed;width:100%;min-width:0}
+.overall-directory th{font-size:12px;padding:12px 8px;letter-spacing:.025em}
+.overall-directory td{font-size:16px;padding:12px 8px;line-height:1.35}
+.overall-directory :is(th,td){text-align:center}
 .overall-directory :is(th,td):nth-child(2){text-align:left}
 .overall-directory :is(th,td):not(:nth-child(2)){white-space:nowrap}
-.overall-directory td:nth-child(3){font-weight:750;color:var(--gold)}
+.overall-directory th:nth-child(1){width:8%}
+.overall-directory th:nth-child(2){width:23%}
+.overall-directory th:nth-child(3){width:13%}
+.overall-directory th:nth-child(4){width:12%}
+.overall-directory th:nth-child(5){width:13%}
+.overall-directory th:nth-child(6){width:9%}
+.overall-directory th:nth-child(7){width:12%}
+.overall-directory th:nth-child(8){width:10%}
+.overall-directory td:nth-child(2) a{font-size:17px;font-weight:700}
+.overall-directory td:nth-child(3){font-size:19px;font-weight:750;color:var(--gold)}
+.overall-directory .role{font-size:12px;line-height:1.4;margin-top:3px}
+@media(max-width:720px){
+  .overall-directory .scroll{overflow:hidden}
+  .overall-directory table,.overall-directory thead,.overall-directory tbody{display:block;width:100%}
+  .overall-directory tr{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));align-items:center;padding:11px 9px;column-gap:4px;row-gap:9px}
+  .overall-directory tr[hidden]{display:none}
+  .overall-directory thead tr{background:#eff0ff;padding-block:10px}
+  .overall-directory tbody tr{border-top:1px solid #e1e3ed}
+  .overall-directory :is(th,td){width:auto!important;border:0;padding:0!important;min-width:0}
+  .overall-directory th{font-size:11px}
+  .overall-directory :is(th,td):nth-child(1){grid-column:span 1}
+  .overall-directory :is(th,td):nth-child(2){grid-column:span 3}
+  .overall-directory :is(th,td):nth-child(3){grid-column:span 1}
+  .overall-directory thead th:nth-child(n+4){display:none}
+  .overall-directory td:nth-child(n+4){font-size:14px;min-height:32px}
+  .overall-directory td:nth-child(n+4)::before{display:block;color:var(--muted);font-size:10px;font-weight:550;line-height:1.1;margin-bottom:3px;white-space:nowrap}
+  .overall-directory td:nth-child(4)::before{content:"TT Rank"}
+  .overall-directory td:nth-child(5)::before{content:"TT Pts"}
+  .overall-directory td:nth-child(6)::before{content:"WRs"}
+  .overall-directory td:nth-child(7)::before{content:"GP Pts"}
+  .overall-directory td:nth-child(8)::before{content:"Built"}
+  .overall-directory td:nth-child(2) a{font-size:17px;overflow-wrap:anywhere}
+  .overall-directory td:nth-child(3){font-size:20px;letter-spacing:-.04em}
+  .overall-directory td:first-child{font-size:15px}
+}
 .overall-method{margin-bottom:10px}
 .overall-method summary{display:inline-block;background:transparent;border:0;padding:0;color:var(--gold);font-size:12px;margin:0}
 .overall-method p{font-size:13px;margin:8px 0}

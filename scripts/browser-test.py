@@ -73,6 +73,17 @@ with sync_playwright() as pw:
     assert scores and scores==sorted(scores,reverse=True) and all(0<=score<=100 for score in scores)
     assert p.locator('.overall-directory tbody tr td:first-child').first.inner_text()=='#1'
     assert p.locator('#member-filters input').is_visible()==js
+    metrics=p.locator('.overall-directory tbody tr').first
+    assert metrics.evaluate("""(row) => {
+      const cells = [...row.cells].map(cell => cell.getBoundingClientRect());
+      const box = row.getBoundingClientRect();
+      return cells.every(cell => cell.left >= box.left - 1 && cell.right <= box.right + 1);
+    }""")
+    if width<=720:
+     assert metrics.evaluate("(row)=>row.cells[3].getBoundingClientRect().top > row.cells[1].getBoundingClientRect().top")
+     assert p.locator('.overall-directory .scroll').evaluate("(el)=>el.scrollWidth <= el.clientWidth + 1")
+    else:
+     assert metrics.evaluate("(row)=>row.cells[3].getBoundingClientRect().top === row.cells[1].getBoundingClientRect().top")
     if js:
      p.locator('#member-filters select').select_option('Builder')
      assert p.locator('tbody tr:visible').count()>0
