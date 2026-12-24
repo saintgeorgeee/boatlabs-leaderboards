@@ -94,9 +94,12 @@ function makeSlides(report){
  const circle=['BoltDaCatgirl','_Hutspot','Lapis_Lettuce'];
  const [a,b,c]=circle;
  const circleValid=d[a]?.buddy?.[0]===b&&d[b]?.buddy?.[0]===a&&d[b]?.love?.[0]===c&&d[c]?.buddy?.[0]===b&&d[c]?.twin?.[0]===a&&d[a]?.twin?.[0]===c&&d[c]?.love?.[0]===a;
- const categoryPeople=[new Set(buddies.flatMap(x=>[x.a,x.b])),new Set(rival?[rival.a,rival.b]:[]),new Set(popular.map(x=>x[0])),new Set(rivals.map(x=>x[0])),new Set(circleValid?circle:[])];
- const scores=Object.keys(d).map(n=>[n,categoryPeople.filter(s=>s.has(n)).length]).sort((a,b)=>b[1]-a[1]||a[0].localeCompare(b[0]));
- const [mvp]=scores[0];
+ // Count each appearance in the two individual awards, including repeat drivers.
+ const totals=new Map();
+ for(const kind of ['buddy','love']){
+  for(const [name,count] of occurrences(d,kind))totals.set(name,(totals.get(name)||0)+count);
+ }
+ const [mvp]=[...totals].sort((a,b)=>b[1]-a[1]||a[0].localeCompare(b[0]))[0];
  const slides=[];
  const add=(theme,ms,kind,html,opening='')=>slides.push({theme,ms,kind,html,opening});
  add('blue',3000,'intro','<div class="intro"><h1><button id="start" aria-label="Start awards">&apos;26 Awards</button></h1></div>');
@@ -123,7 +126,7 @@ function makeSlides(report){
  }
  const feature=(theme,kind,title,opening,n,pose)=>add(theme,7200,kind,heading(title)+'<div class="mvp-art">'+skin(n,'right',pose)+'</div><div class="mvp-name">'+esc(nick(n))+'</div>',opening);
  feature('gold','mvp','Checkpoint MVP','',mvp,'champion');
- feature('pink','mention','Always there, as a true teddy <3','Honourable Mention','Teddyishappyl','showoff');
+ feature('pink','mention',"Of course it's you again.",'Honourable Mention','BoltDaCatgirl' ,'showoff');
  const ttWinner=Object.keys(d).sort((a,b)=>d[a].rank-d[b].rank)[0];
  feature('lime','mention','#1 in Time Trial','Honourable Mention 2',ttWinner,'champion');
  add('blue',Infinity,'outro','<div class="intro">'+heading('Thank you.')+'<button id="restart" class="cta">Replay</button><a class="checkpoint-link" href="../">Your Checkpoint</a></div>');
@@ -239,19 +242,6 @@ function reveal(){
   enter(slide.querySelector('.quote span'),6480,'translateY(10px)',450);
   enter(slide.querySelector('.quote b'),7350,'translateY(14px) scale(.96)',520);
  }else if(kind==='mvp'||kind==='mention'){
-  if(kind==='mvp'){
-   const confetti=document.createElement('div');
-   confetti.className='confetti';confetti.setAttribute('aria-hidden','true');
-   slide.append(confetti);
-   for(let i=0;i<42;i++){
-    const piece=document.createElement('i');
-    piece.style.left=(i%2?78:0)+(i*13%22)+'%';
-    piece.style.background=[blue,pink,ink,paper][i%4];
-    confetti.append(piece);
-    play(piece,[{transform:'rotate(0deg)'},{transform:'translate('+((i%7-3)*9)+'px,110dvh) rotate('+(360+i*19)+'deg) rotateY(540deg)'}],
-     {delay:contentDelay+320+i%11*92,duration:2100+i%6*160,easing:'ease-in',fill:'both'});
-   }
-  }
   enter(slide.querySelector('.mvp-art'),contentDelay,'translateY(45px) scale(.65) rotate(-8deg)',1000);
   enter(slide.querySelector('.mvp-name'),contentDelay+650,'translateY(24px) scale(.95)');
  }else if(kind==='circle'){
