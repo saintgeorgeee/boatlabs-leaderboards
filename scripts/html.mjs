@@ -47,16 +47,17 @@ ${index?"":'<meta name="robots" content="noindex">'}
 <meta property="og:type" content="website"><meta property="og:site_name" content="BoatLabs Leaderboards">
 <meta property="og:title" content="${escape(name)}"><meta property="og:description" content="${escape(description)}"><meta property="og:url" content="${url}">
 <script type="application/ld+json">${JSON.stringify(schema).replace(/</g,"\\u003c")}</script>
-<style>.archive{display:flex;flex-wrap:wrap;justify-content:center;gap:21px;font-weight:700;font-size:14px;margin:14px 0}.archive a,.detail-title a{color:#ffc85c;text-decoration:none}a.row,a.mark{text-decoration:none}.row[hidden]{display:none!important}.mark{flex:none}.mark .brand-boat{display:block;width:100%;height:100%;object-fit:contain;float:none;margin:0;border-radius:0}</style>
+<style>.archive{display:flex;flex-wrap:wrap;justify-content:center;gap:21px;font-weight:700;font-size:14px;margin:14px 0}.archive a,.detail-title a{color:#253afa;text-decoration:none}a.row,a.mark{text-decoration:none}.row[hidden]{display:none!important}.mark{flex:none}.mark .brand-boat{display:block;width:100%;height:100%;object-fit:contain;float:none;margin:0;border-radius:0}</style>
 <style>
-body footer,body footer.foot{color:rgb(163 175 191 / 71%);font-size:12px;border-top-color:rgb(163 175 191 / 10%)}
-body footer a,body footer.foot a{color:rgb(163 175 191 / 80%);text-decoration:underline;text-decoration-color:rgb(163 175 191 / 30%);text-underline-offset:3px}
-body footer a:is(:hover,:focus-visible),body footer.foot a:is(:hover,:focus-visible){color:#d3af37;text-decoration-color:currentColor}
+body footer,body footer.foot{color:rgb(59 60 81 / 71%);font-size:12px;border-top-color:rgb(59 60 81 / 10%)}
+body footer a,body footer.foot a{color:rgb(59 60 81 / 80%);text-decoration:underline;text-decoration-color:rgb(59 60 81 / 30%);text-underline-offset:3px}
+body footer a:is(:hover,:focus-visible),body footer.foot a:is(:hover,:focus-visible){color:#253afa;text-decoration-color:currentColor}
 </style>
 <noscript><style>.tools,#detail{display:none!important}.layout{grid-template-columns:1fr!important;grid-template-rows:1fr!important}</style></noscript>`;
-  if(html) return html.replace(/<title>.*?<\/title>|<meta name="description"[^>]*>/gi,"").replace("</head>",()=>tags+"</head>");
+  const theme = `<link rel="stylesheet" href="${root}theme.css?v=1">`;
+  if(html) return html.replace(/<title>.*?<\/title>|<meta name="description"[^>]*>/gi,"").replace("</head>",()=>tags+theme+"</head>");
   return `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-${tags}<link rel="stylesheet" href="${root}stats.css?v=2"></head><body>
+${tags}<link rel="stylesheet" href="${root}stats.css?v=3">${theme}</head><body>
 <header><div class="brand">${homeButton}${link("",brand)}</div>${navigation(path)}</header>
 <main class="${type==="AboutPage"?"methods":type==="CollectionPage"?"directory":"detail"}">
 ${parent?`<nav class="crumb" aria-label="Breadcrumb">${link("","Home")} / ${link(...parent)}</nav>`:""}
