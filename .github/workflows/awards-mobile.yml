@@ -9,23 +9,25 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
-      - uses: actions/checkout@v4
-        with:
-          persist-credentials: false
       - run: python -m pip install playwright
       - run: |
-          cd scripts
-          python -m http.server 8111 --bind 127.0.0.1 &
           python - <<'PY'
           from playwright.sync_api import sync_playwright
           import shutil
+          import time,urllib.request
+          for i in range(32):
+              try:
+                  if b'id="playback"' in urllib.request.urlopen('https://saintgeorgeee.github.io/boatlabs-leaderboards/2026/awards/?v=17',timeout=6).read(): break
+              except OSError: pass
+              time.sleep(5)
+          else: raise RuntimeError("Published controls missing")
           with sync_playwright() as pw:
               browser=pw.chromium.launch(executable_path=shutil.which("google-chrome"))
               for w,h in [(360,640),(390,844),(412,915)]:
                   p=browser.new_page(viewport=dict(width=w,height=h),is_mobile=True,has_touch=True,device_scale_factor=2)
                   errors=[]
                   p.on("pageerror",lambda e: errors.append(str(e)))
-                  p.goto("http://127.0.0.1:8111/2026/awards/",wait_until="domcontentloaded")
+                  p.goto("https://saintgeorgeee.github.io/boatlabs-leaderboards/2026/awards/",wait_until="domcontentloaded")
                   p.wait_for_selector("#next")
                   p.touchscreen.tap(w//2,h//2)
                   assert p.evaluate("!paused && index===0")
