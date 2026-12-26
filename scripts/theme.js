@@ -5,8 +5,8 @@
   const settings = document.querySelector(".theme-settings");
   const buttons = settings ? [...settings.querySelectorAll("[data-theme-option]")] : [];
   function read() {
-    try { const saved = localStorage.getItem(key); return allowed.includes(saved) ? saved : "system"; }
-    catch { return "system"; }
+    try { const saved = localStorage.getItem(key); return allowed.includes(saved) ? saved : "light"; }
+    catch { return "light"; }
   }
   let preference = read();
   function apply() {
