@@ -179,6 +179,33 @@ with sync_playwright() as pw:
     assert not rows.first.is_visible()
    assert not errors,errors
   if js:
+   # Theme stays light by default, persists across pages, and doesn't alter
+   # the annual Checkpoint's separate visual identity.
+   p.goto(base)
+   p.wait_for_selector('.theme-settings:not([hidden])')
+   appearance=p.locator('.theme-settings')
+   assert p.locator('html').get_attribute('data-theme')=='light'
+   appearance.locator('summary').click()
+   assert appearance.locator('[data-theme-option="light"]').get_attribute('aria-pressed')=='true'
+   p.get_by_role('button',name='Dark',exact=True).click()
+   assert p.locator('html').get_attribute('data-theme')=='dark'
+   assert p.locator('.choice').first.evaluate("(e)=>getComputedStyle(e).backgroundColor")=='rgb(34, 36, 41)'
+   for themed_path in ['tt/','wr/','builders-average/','tracks-most-played/','players/','about/']:
+    p.goto(base+themed_path)
+    assert p.locator('html').get_attribute('data-theme')=='dark'
+    assert p.evaluate('document.documentElement.scrollWidth<=innerWidth'),themed_path
+    assert p.locator('body').evaluate("(e)=>getComputedStyle(e).backgroundColor")=='rgb(24, 25, 28)'
+   p.goto(base)
+   appearance.locator('summary').click()
+   p.get_by_role('button',name='System',exact=True).click()
+   p.emulate_media(color_scheme="dark")
+   p.wait_for_function("document.documentElement.dataset.theme==='dark'")
+   p.emulate_media(color_scheme="light")
+   p.wait_for_function("document.documentElement.dataset.theme==='light'")
+   appearance.locator('summary').click()
+   p.get_by_role('button',name='Light',exact=True).click()
+   assert p.locator('html').get_attribute('data-theme')=='light'
+   assert not errors,errors
    import json
    wrapped=json.loads(Path('site/2026/report.json').read_text())['drivers']
    for driver,entry in wrapped.items():

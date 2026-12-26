@@ -52,3 +52,76 @@ body #rows .row:is(:hover,[aria-expanded=true]){background:#e5e9ff}
 body .avatar{display:grid;place-items:center;background:#e8eaff;color:#343777;font-size:12px;font-weight:800}
 body header .archive a[aria-current]{color:var(--blue)}body .brand .mark{width:36px;height:36px}body .scroll{overflow:auto}body .directory .scroll{max-width:100%}body .directory table{background:white}
 @media(max-width:600px){body .directory th{overflow-wrap:normal;letter-spacing:0;padding:10px 4px}body .directory td{padding-inline:4px}body .directory table{table-layout:auto}body .directory th:first-child,body .directory td:first-child{width:auto}}
+
+/* Dark appearance */
+:root[data-theme=dark]{
+ color-scheme:dark;--bg:#18191c;--panel:#222429;--line:#393b42;--text:#eaeaf0;--ink:#eaeaf0;--muted:#a5a7b3;--gold:#a6b0ff;--blue:#a6b0ff;--green:#80d7ad;--surface-raised:#292c33;--surface-hover:#303441;--table-head:#2b2e3b;--outline:#50535d;--shadow:#0d0e10
+}
+:root[data-theme=dark] body{background:var(--bg);color:var(--ink);accent-color:var(--blue)}
+:root[data-theme=dark] .mark .brand-boat{filter:brightness(0) invert(93%)}
+:root[data-theme=dark] body .panel,:root[data-theme=dark] body .scroll,:root[data-theme=dark] .home .choice{background:var(--panel);border-color:var(--outline);box-shadow:0 3px var(--shadow)}
+:root[data-theme=dark] .home .choice:hover{background:var(--panel);border-color:#74798a;box-shadow:0 5px var(--shadow)}
+:root[data-theme=dark] .home .choice:active{box-shadow:0 1px var(--shadow)}
+:root[data-theme=dark] .home header{border-color:var(--outline)}
+:root[data-theme=dark] .home .preview-row,:root[data-theme=dark] .home h3,:root[data-theme=dark] .home .preview-row+.preview-row{border-color:var(--line)}
+:root[data-theme=dark] .home section{--accent:#353e6b}
+:root[data-theme=dark] .home section:nth-child(2){--accent:#654139}
+:root[data-theme=dark] .home section:nth-child(3){--accent:#3d5437}
+:root[data-theme=dark] .home .preview-row:first-child .rank{color:#f3f2f8}
+:root[data-theme=dark] .home .preview-row .rank{color:var(--muted)}
+:root[data-theme=dark] .home .checkpoint-banner{background:#3447d5;border-color:#6374f1;box-shadow:0 3px var(--shadow)}
+:root[data-theme=dark] .home .checkpoint-banner:hover{box-shadow:0 5px var(--shadow)}
+:root[data-theme=dark] .home .checkpoint-banner:active{box-shadow:0 1px var(--shadow)}
+:root[data-theme=dark] .home .avatar,:root[data-theme=dark] .home .preview-row img{background:#363943!important}
+:root[data-theme=dark] body .avatar{background:#363943;color:#d9dbe5}
+:root[data-theme=dark] body .row,:root[data-theme=dark] body .directory table{background:var(--panel);color:var(--ink);border-color:var(--line)}
+:root[data-theme=dark] body #rows .row:is(.podium-gold,.podium-silver,.podium-bronze){background:var(--panel);border-color:var(--line)}
+:root[data-theme=dark] body #rows .row.podium-gold{background:#2b3045}
+:root[data-theme=dark] body .row:is(:hover,[aria-expanded=true]),:root[data-theme=dark] body #rows .row:is(:hover,[aria-expanded=true]),:root[data-theme=dark] body tbody tr:hover,:root[data-theme=dark] tr:hover td{background:var(--surface-hover)}
+:root[data-theme=dark] body .list-head,:root[data-theme=dark] body th,:root[data-theme=dark] .overall-directory thead tr{background:var(--table-head);color:#c4c6d6}
+:root[data-theme=dark] body input[type=search],:root[data-theme=dark] body .search,:root[data-theme=dark] body select{background:var(--panel);border-color:var(--outline);box-shadow:0 3px var(--shadow);color:var(--ink)}
+:root[data-theme=dark] .tt-points-details,:root[data-theme=dark] .site-nav,:root[data-theme=dark] .points span,:root[data-theme=dark] .method-copy,:root[data-theme=dark] .wip{background:var(--panel);border-color:var(--line);color:var(--ink)}
+:root[data-theme=dark] .site-nav a:hover,:root[data-theme=dark] .close:hover{background:var(--surface-hover)}
+:root[data-theme=dark] .site-nav a.active{background:#a6b0ff;color:#171c3a;box-shadow:none}
+:root[data-theme=dark] .detail-title a,:root[data-theme=dark] .method-copy b{color:var(--blue)}
+:root[data-theme=dark] .card{background:var(--surface-raised);border-color:var(--line)}
+:root[data-theme=dark] .badge,:root[data-theme=dark] .place{background:#3a3f51;color:#dce1ff}
+:root[data-theme=dark] .badge.beginner{background:#254637;color:#a6e8c5}
+:root[data-theme=dark] .badge.easy{background:#25474d;color:#a5edf0}
+:root[data-theme=dark] .badge.medium{background:#514426;color:#f8d990}
+:root[data-theme=dark] .badge.hard{background:#54332f;color:#ffb6a8}
+:root[data-theme=dark] .badge.expert{background:#49365c;color:#e4bafa}
+:root[data-theme=dark] .facts div,:root[data-theme=dark] summary,:root[data-theme=dark] #member-filters input,:root[data-theme=dark] #member-filters select{background:var(--panel);border-color:var(--line)}
+:root[data-theme=dark] .overall-method summary{background:transparent}
+:root[data-theme=dark] p,:root[data-theme=dark] td a,:root[data-theme=dark] .contents a,:root[data-theme=dark] .gp-nav a,:root[data-theme=dark] .splits,:root[data-theme=dark] .scale b{color:var(--ink)}
+:root[data-theme=dark] td,:root[data-theme=dark] .overall-directory tbody tr{border-color:var(--line)}
+:root[data-theme=dark] b{color:var(--green)}
+:root[data-theme=dark] .points b{color:var(--blue)}
+:root[data-theme=dark] body footer,:root[data-theme=dark] body footer.foot{border-color:var(--line)}
+:root[data-theme=dark] body footer a,:root[data-theme=dark] body footer.foot a{color:var(--muted);text-decoration-color:var(--line)}
+:root[data-theme=dark] body footer a:is(:hover,:focus-visible),:root[data-theme=dark] body footer.foot a:is(:hover,:focus-visible){color:var(--blue)}
+:root[data-theme=dark] #rows,:root[data-theme=dark] .cards{scrollbar-color:#555865 transparent}
+/* The existing footer holds the only appearance control; mobile leaderboards
+   retain the full-height list and use the home footer for changes. */
+body footer:not(.foot):has(.theme-settings:not([hidden])),body .foot:has(.theme-settings:not([hidden])){display:flex;align-items:center;gap:8px;justify-content:space-between}
+.home footer .footer-copy{margin-left:auto}
+.theme-settings[hidden]{display:none!important}
+.theme-settings{position:relative;flex:none;margin:0;color:var(--muted);text-align:left}
+body .theme-settings>summary{display:grid;place-items:center;list-style:none;margin:0;padding:0;width:32px;height:32px;background:transparent;border:0;border-radius:8px;color:var(--muted);cursor:pointer}
+.theme-settings>summary::-webkit-details-marker{display:none}
+body .theme-settings>summary:hover,body .theme-settings[open]>summary{background:var(--line);color:var(--ink)}
+.theme-settings svg{width:17px;height:17px;stroke:currentColor;fill:none;stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round}
+.theme-settings .sun-icon{display:none}
+:root[data-theme=dark] .theme-settings .moon-icon{display:none}
+:root[data-theme=dark] .theme-settings .sun-icon{display:inline}
+.theme-options{position:absolute;z-index:20;right:0;bottom:calc(100% + 5px);width:132px;padding:4px;background:var(--panel);border:1px solid var(--line);border-radius:9px;box-shadow:0 3px 12px #0001}
+.theme-options button{display:flex;align-items:center;justify-content:space-between;width:100%;border:0;background:transparent;color:var(--ink);font:600 13px/1.2 Inter,system-ui,sans-serif;text-align:left;padding:9px 10px;border-radius:5px;cursor:pointer}
+.theme-options button:hover{background:var(--line)}
+.theme-options button[aria-pressed=true]{color:var(--blue)}
+.theme-options button[aria-pressed=true]::after{content:"✓"}
+:root[data-theme=dark] .theme-options{border-color:var(--outline);box-shadow:0 3px 12px #0006}
+@media(max-width:620px){body .foot:has(.theme-settings:not([hidden])){display:none}}
+:root[data-theme=dark] .method-copy p,:root[data-theme=dark] .wip p{color:var(--muted)}
+:root[data-theme=dark] .detail-empty,:root[data-theme=dark] .empty,:root[data-theme=dark] .stamp,:root[data-theme=dark] .counts{color:var(--muted)}
+:root[data-theme=dark] .gp-nav a[aria-current],:root[data-theme=dark] td a:hover,:root[data-theme=dark] .contents a:hover{color:var(--blue)}
+:root[data-theme=dark] body .row[aria-expanded=true]{box-shadow:inset 3px 0 var(--blue)}

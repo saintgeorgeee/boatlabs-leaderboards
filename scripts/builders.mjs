@@ -110,7 +110,7 @@ function builderAvatar(player, size, timestamp, preview = false) {
 }
 
 function trackRankingLink(prefix) {
-  return `<a href="${prefix}tracks-most-played/" style="display:flex;flex:none;align-items:center;justify-content:space-between;gap:8px;margin-top:12px;padding:9px 12px;border:1px solid var(--line);border-radius:9px;background:#ffffff;color:#111325;text-decoration:none;text-align:left;font-size:12px"><strong>View all tracks by playtime</strong><span aria-hidden="true">→</span></a>`;
+  return `<a href="${prefix}tracks-most-played/" style="display:flex;flex:none;align-items:center;justify-content:space-between;gap:8px;margin-top:12px;padding:9px 12px;border:1px solid var(--line);border-radius:9px;background:var(--panel);color:var(--ink);text-decoration:none;text-align:left;font-size:12px"><strong>View all tracks by playtime</strong><span aria-hidden="true">→</span></a>`;
 }
 
 export function builderPreviews(data) {
