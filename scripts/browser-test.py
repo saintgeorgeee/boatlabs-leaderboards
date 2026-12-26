@@ -179,14 +179,17 @@ with sync_playwright() as pw:
     assert not rows.first.is_visible()
    assert not errors,errors
   if js:
-   # Theme stays light by default, persists across pages, and doesn't alter
+   # Theme follows the browser by default, persists across pages, and doesn't alter
    # the annual Checkpoint's separate visual identity.
+   p.emulate_media(color_scheme="dark")
    p.goto(base)
    p.wait_for_selector('.theme-settings:not([hidden])')
    appearance=p.locator('.theme-settings')
-   assert p.locator('html').get_attribute('data-theme')=='light'
+   assert p.locator('html').get_attribute('data-theme')=='dark'
+   p.emulate_media(color_scheme="light")
+   p.wait_for_function("document.documentElement.dataset.theme==='light'")
    appearance.locator('summary').click()
-   assert appearance.locator('[data-theme-option="light"]').get_attribute('aria-pressed')=='true'
+   assert appearance.locator('[data-theme-option="system"]').get_attribute('aria-pressed')=='true'
    p.get_by_role('button',name='Dark',exact=True).click()
    assert p.locator('html').get_attribute('data-theme')=='dark'
    assert p.locator('.choice').first.evaluate("(e)=>getComputedStyle(e).backgroundColor")=='rgb(34, 36, 41)'
@@ -197,7 +200,7 @@ with sync_playwright() as pw:
     assert p.locator('body').evaluate("(e)=>getComputedStyle(e).backgroundColor")=='rgb(24, 25, 28)'
    p.goto(base)
    appearance.locator('summary').click()
-   p.get_by_role('button',name='System',exact=True).click()
+   p.get_by_role('button',name='Browser',exact=True).click()
    p.emulate_media(color_scheme="dark")
    p.wait_for_function("document.documentElement.dataset.theme==='dark'")
    p.emulate_media(color_scheme="light")
