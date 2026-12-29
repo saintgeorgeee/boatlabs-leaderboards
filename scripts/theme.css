@@ -55,7 +55,7 @@ body header .archive a[aria-current]{color:var(--blue)}body .brand .mark{width:3
 
 /* Dark appearance */
 :root[data-theme=dark]{
- color-scheme:dark;--bg:#191c29;--panel:#272c40;--line:#44495e;--text:#fff9e9;--ink:#fff9e9;--muted:#b7bcce;--gold:#95a5ff;--blue:#95a5ff;--green:#a4e6b1;--surface-raised:#30364c;--surface-hover:#353d58;--table-head:#30364c;--outline:#b5bbd4;--shadow:#b5bbd4
+ color-scheme:dark;--bg:#191c29;--panel:#272c40;--line:#44495e;--text:#fff9e9;--ink:#fff9e9;--muted:#b7bcce;--gold:#95a5ff;--blue:#95a5ff;--green:#a4e6b1;--surface-raised:#30364c;--surface-hover:#353d58;--table-head:#30364c;--outline:#494b53;--shadow:#101116
 }
 :root[data-theme=dark] body{background:var(--bg);color:var(--ink);accent-color:var(--blue)}
 :root[data-theme=dark] .mark .brand-boat{filter:brightness(0) invert(96%) sepia(10%) saturate(450%) hue-rotate(335deg)}
