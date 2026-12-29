@@ -193,7 +193,7 @@ with sync_playwright() as pw:
    assert p.locator('.choice').first.evaluate("(e)=>getComputedStyle(e).backgroundColor")=='rgb(39, 44, 64)'
    assert p.locator('.choice').first.evaluate("(e)=>getComputedStyle(e).borderTopColor")=='rgb(73, 75, 83)'
    assert p.locator('.choice .preview-row:first-child .rank').first.evaluate("(e)=>getComputedStyle(e).backgroundColor")=='rgb(52, 61, 88)'
-   assert 'rgb(16, 17, 22)' in p.locator('.choice').first.evaluate("(e)=>getComputedStyle(e).boxShadow")
+   p.wait_for_function("getComputedStyle(document.querySelector('.choice')).boxShadow.includes('rgb(16, 17, 22)')")
    for themed_path in ['tt/','wr/','builders-average/','tracks-most-played/','players/','about/']:
     p.goto(base+themed_path)
     assert p.locator('html').get_attribute('data-theme')=='dark'
