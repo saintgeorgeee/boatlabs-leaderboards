@@ -55,7 +55,7 @@ body header .archive a[aria-current]{color:var(--blue)}body .brand .mark{width:3
 
 /* Dark appearance */
 :root[data-theme=dark]{
- color-scheme:dark;--bg:#191c29;--panel:#272c40;--line:#44495e;--text:#fff9e9;--ink:#fff9e9;--muted:#b7bcce;--gold:#95a5ff;--blue:#95a5ff;--green:#a4e6b1;--surface-raised:#30364c;--surface-hover:#353d58;--table-head:#30364c;--outline:#494b53;--shadow:#101116
+ color-scheme:dark;--bg:#1b1b19;--panel:#282825;--line:#373733;--text:#fff9e9;--ink:#fff9e9;--muted:#b6b3a9;--gold:#9ca6ff;--blue:#9ca6ff;--green:#a4e6b1;--surface-raised:#30302c;--surface-hover:#363631;--table-head:#30302c;--outline:#484741;--shadow:#10100f
 }
 :root[data-theme=dark] body{background:var(--bg);color:var(--ink);accent-color:var(--blue)}
 :root[data-theme=dark] .mark .brand-boat{filter:brightness(0) invert(96%) sepia(10%) saturate(450%) hue-rotate(335deg)}
@@ -63,29 +63,30 @@ body header .archive a[aria-current]{color:var(--blue)}body .brand .mark{width:3
 :root[data-theme=dark] .home .choice:hover{background:var(--panel);border-color:var(--outline);box-shadow:0 5px var(--shadow)}
 :root[data-theme=dark] .home .choice:active{box-shadow:0 1px var(--shadow)}
 :root[data-theme=dark] .home header{border-color:var(--outline)}
+:root[data-theme=dark] .gp-driver img{background:var(--surface-raised)}
 :root[data-theme=dark] .home .preview-row,:root[data-theme=dark] .home h3,:root[data-theme=dark] .home .preview-row+.preview-row{border-color:var(--line)}
-:root[data-theme=dark] .home section{--accent:#343d58}
-:root[data-theme=dark] .home section:nth-child(2){--accent:#4b3b40}
-:root[data-theme=dark] .home section:nth-child(3){--accent:#38483d}
-:root[data-theme=dark] .home .preview-row:first-child .rank{color:var(--ink)}
+:root[data-theme=dark] .home section{--accent:#373b55}
+:root[data-theme=dark] .home section:nth-child(2){--accent:#503a34}
+:root[data-theme=dark] .home section:nth-child(3){--accent:#394632}
 :root[data-theme=dark] .home .preview-row .rank{color:var(--muted)}
+:root[data-theme=dark] .home .preview-row:first-child .rank{color:#fff9e9}
 :root[data-theme=dark] .home .checkpoint-banner{background:#253afa;border-color:var(--outline);box-shadow:0 3px var(--shadow)}
 :root[data-theme=dark] .home .checkpoint-banner:hover{box-shadow:0 5px var(--shadow)}
 :root[data-theme=dark] .home .checkpoint-banner:active{box-shadow:0 1px var(--shadow)}
-:root[data-theme=dark] .home .avatar,:root[data-theme=dark] .home .preview-row img{background:#444b63!important}
-:root[data-theme=dark] body .avatar{background:#444b63;color:#d9dbe5}
+:root[data-theme=dark] .home .avatar,:root[data-theme=dark] .home .preview-row img{background:#393934!important}
+:root[data-theme=dark] body .avatar{background:#393934;color:var(--ink)}
 :root[data-theme=dark] body .row,:root[data-theme=dark] body .directory table{background:var(--panel);color:var(--ink);border-color:var(--line)}
 :root[data-theme=dark] body #rows .row:is(.podium-gold,.podium-silver,.podium-bronze){background:var(--panel);border-color:var(--line)}
-:root[data-theme=dark] body #rows .row.podium-gold{background:#333b58}
+:root[data-theme=dark] body #rows .row.podium-gold{background:#303347}
 :root[data-theme=dark] body .row:is(:hover,[aria-expanded=true]),:root[data-theme=dark] body #rows .row:is(:hover,[aria-expanded=true]),:root[data-theme=dark] body tbody tr:hover,:root[data-theme=dark] tr:hover td{background:var(--surface-hover)}
-:root[data-theme=dark] body .list-head,:root[data-theme=dark] body th,:root[data-theme=dark] .overall-directory thead tr{background:var(--table-head);color:#c4c6d6}
+:root[data-theme=dark] body .list-head,:root[data-theme=dark] body th,:root[data-theme=dark] .overall-directory thead tr{background:var(--table-head);color:var(--muted)}
 :root[data-theme=dark] body input[type=search],:root[data-theme=dark] body .search,:root[data-theme=dark] body select{background:var(--panel);border-color:var(--outline);box-shadow:0 3px var(--shadow);color:var(--ink)}
 :root[data-theme=dark] .tt-points-details,:root[data-theme=dark] .site-nav,:root[data-theme=dark] .points span,:root[data-theme=dark] .method-copy,:root[data-theme=dark] .wip{background:var(--panel);border-color:var(--line);color:var(--ink)}
 :root[data-theme=dark] .site-nav a:hover,:root[data-theme=dark] .close:hover{background:var(--surface-hover)}
-:root[data-theme=dark] .site-nav a.active{background:var(--blue);color:#171c3a;box-shadow:none}
+:root[data-theme=dark] .site-nav a.active{background:#253afa;color:#fff9e9;box-shadow:none}
 :root[data-theme=dark] .detail-title a,:root[data-theme=dark] .method-copy b{color:var(--blue)}
 :root[data-theme=dark] .card{background:var(--surface-raised);border-color:var(--line)}
-:root[data-theme=dark] .badge,:root[data-theme=dark] .place{background:#3a3f51;color:#dce1ff}
+:root[data-theme=dark] .badge,:root[data-theme=dark] .place{background:#393934;color:var(--ink)}
 :root[data-theme=dark] .badge.beginner{background:#254637;color:#a6e8c5}
 :root[data-theme=dark] .badge.easy{background:#25474d;color:#a5edf0}
 :root[data-theme=dark] .badge.medium{background:#514426;color:#f8d990}
@@ -100,7 +101,7 @@ body header .archive a[aria-current]{color:var(--blue)}body .brand .mark{width:3
 :root[data-theme=dark] body footer,:root[data-theme=dark] body footer.foot{border-color:var(--line)}
 :root[data-theme=dark] body footer a,:root[data-theme=dark] body footer.foot a{color:var(--muted);text-decoration-color:var(--line)}
 :root[data-theme=dark] body footer a:is(:hover,:focus-visible),:root[data-theme=dark] body footer.foot a:is(:hover,:focus-visible){color:var(--blue)}
-:root[data-theme=dark] #rows,:root[data-theme=dark] .cards{scrollbar-color:#626a83 transparent}
+:root[data-theme=dark] #rows,:root[data-theme=dark] .cards{scrollbar-color:#53534c transparent}
 /* The existing footer holds the only appearance control; mobile leaderboards
    retain the full-height list and use the home footer for changes. */
 body footer:not(.foot):has(.theme-settings:not([hidden])),body .foot:has(.theme-settings:not([hidden])){display:flex;align-items:center;gap:8px;justify-content:space-between}

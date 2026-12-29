@@ -190,15 +190,17 @@ with sync_playwright() as pw:
    assert appearance.locator('[data-theme-option="light"]').get_attribute('aria-pressed')=='true'
    p.get_by_role('button',name='Dark',exact=True).click()
    assert p.locator('html').get_attribute('data-theme')=='dark'
-   assert p.locator('.choice').first.evaluate("(e)=>getComputedStyle(e).backgroundColor")=='rgb(39, 44, 64)'
-   assert p.locator('.choice').first.evaluate("(e)=>getComputedStyle(e).borderTopColor")=='rgb(73, 75, 83)'
-   assert p.locator('.choice .preview-row:first-child .rank').first.evaluate("(e)=>getComputedStyle(e).backgroundColor")=='rgb(52, 61, 88)'
-   p.wait_for_function("getComputedStyle(document.querySelector('.choice')).boxShadow.includes('rgb(16, 17, 22)')")
+   assert p.locator('.choice').first.evaluate("(e)=>getComputedStyle(e).backgroundColor")=='rgb(40, 40, 37)'
+   assert p.locator('.choice').first.evaluate("(e)=>getComputedStyle(e).borderTopColor")=='rgb(72, 71, 65)'
+   assert p.locator('.choice .preview-row:first-child .rank').first.evaluate("(e)=>getComputedStyle(e).backgroundColor")=='rgb(55, 59, 85)'
+   p.wait_for_function("getComputedStyle(document.querySelector('.choice')).boxShadow.includes('rgb(16, 16, 15)')")
+   assert p.locator('.choice h3').first.evaluate("(e)=>getComputedStyle(e).borderBottomColor")=='rgb(55, 55, 51)'
+   assert p.locator('.checkpoint-banner').evaluate("(e)=>getComputedStyle(e).backgroundColor")=='rgb(37, 58, 250)'
    for themed_path in ['tt/','wr/','builders-average/','tracks-most-played/','players/','about/']:
     p.goto(base+themed_path)
     assert p.locator('html').get_attribute('data-theme')=='dark'
     assert p.evaluate('document.documentElement.scrollWidth<=innerWidth'),themed_path
-    assert p.locator('body').evaluate("(e)=>getComputedStyle(e).backgroundColor")=='rgb(25, 28, 41)'
+    assert p.locator('body').evaluate("(e)=>getComputedStyle(e).backgroundColor")=='rgb(27, 27, 25)'
    p.goto(base)
    appearance.locator('summary').click()
    p.get_by_role('button',name='Browser',exact=True).click()
