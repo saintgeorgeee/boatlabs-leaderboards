@@ -186,21 +186,29 @@ with sync_playwright() as pw:
    p.wait_for_selector('.theme-settings:not([hidden])')
    appearance=p.locator('.theme-settings')
    assert p.locator('html').get_attribute('data-theme')=='light'
+   geometry="els=>els.map(e=>[e.offsetWidth,e.offsetHeight,getComputedStyle(e).borderRadius,getComputedStyle(e).borderTopWidth])"
+   surfaces=p.locator('.choice,.checkpoint-banner,.preview-row,.preview-row .rank')
+   light_geometry=surfaces.evaluate_all(geometry)
    appearance.locator('summary').click()
    assert appearance.locator('[data-theme-option="light"]').get_attribute('aria-pressed')=='true'
    p.get_by_role('button',name='Dark',exact=True).click()
    assert p.locator('html').get_attribute('data-theme')=='dark'
-   assert p.locator('.choice').first.evaluate("(e)=>getComputedStyle(e).backgroundColor")=='rgb(40, 40, 37)'
-   assert p.locator('.choice').first.evaluate("(e)=>getComputedStyle(e).borderTopColor")=='rgb(72, 71, 65)'
-   assert p.locator('.choice .preview-row:first-child .rank').first.evaluate("(e)=>getComputedStyle(e).backgroundColor")=='rgb(55, 59, 85)'
-   p.wait_for_function("getComputedStyle(document.querySelector('.choice')).boxShadow.includes('rgb(16, 16, 15)')")
-   assert p.locator('.choice h3').first.evaluate("(e)=>getComputedStyle(e).borderBottomColor")=='rgb(55, 55, 51)'
+   assert p.locator('.choice').first.evaluate("(e)=>getComputedStyle(e).backgroundColor")=='rgb(39, 44, 64)'
+   assert p.locator('.choice').first.evaluate("(e)=>getComputedStyle(e).borderTopColor")=='rgb(80, 87, 107)'
+   assert p.locator('.choice .preview-row:first-child .rank').first.evaluate("(e)=>getComputedStyle(e).backgroundColor")=='rgb(56, 69, 112)'
+   p.wait_for_function("getComputedStyle(document.querySelector('.choice')).boxShadow.includes('rgb(14, 16, 25)')")
+   assert p.locator('.choice h3').first.evaluate("(e)=>getComputedStyle(e).borderBottomColor")=='rgb(69, 76, 98)'
    assert p.locator('.checkpoint-banner').evaluate("(e)=>getComputedStyle(e).backgroundColor")=='rgb(37, 58, 250)'
-   for themed_path in ['tt/','wr/','builders-average/','tracks-most-played/','players/','about/']:
+   assert surfaces.evaluate_all(geometry)==light_geometry
+   assert p.locator('.choice,.checkpoint-banner').evaluate_all("els=>els.every(e=>getComputedStyle(e).borderTopColor==='rgb(80, 87, 107)')")
+   assert p.locator('.preview-row+.preview-row').evaluate_all("els=>els.every(e=>getComputedStyle(e).borderTopColor==='rgb(57, 63, 83)')")
+   assert p.locator('.preview-row:first-child .rank').evaluate_all("els=>new Set(els.map(e=>getComputedStyle(e).backgroundColor)).size") == 3
+   for themed_path in ['tt/','wr/','builders-average/','tracks-most-played/','players/','about/','tracks/','events/']:
     p.goto(base+themed_path)
     assert p.locator('html').get_attribute('data-theme')=='dark'
     assert p.evaluate('document.documentElement.scrollWidth<=innerWidth'),themed_path
-    assert p.locator('body').evaluate("(e)=>getComputedStyle(e).backgroundColor")=='rgb(27, 27, 25)'
+    assert p.locator('body').evaluate("(e)=>getComputedStyle(e).backgroundColor")=='rgb(25, 28, 41)'
+    assert p.locator('.panel,.scroll,.search,input[type=search],#member-filters select').evaluate_all("els=>els.every(e=>getComputedStyle(e).borderTopColor==='rgb(80, 87, 107)')"),themed_path
    p.goto(base)
    appearance.locator('summary').click()
    p.get_by_role('button',name='Browser',exact=True).click()
